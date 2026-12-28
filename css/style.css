@@ -608,7 +608,10 @@ img {
   letter-spacing: -0.035em;
   white-space: nowrap;
   max-width: 100%;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
+  padding-bottom: 0.2em;
+  padding-right: 4px;
   pointer-events: auto;
   transition: -webkit-text-stroke-color 0.18s ease, color 0.18s ease;
 }
@@ -2469,14 +2472,18 @@ img {
     top: 0;
     font-size: clamp(3.1rem, 13vw, 4.4rem);
     max-width: 100%;
-    overflow: hidden;
+    overflow-x: clip;
+    overflow-y: visible;
+    padding-bottom: 0.2em;
+    padding-right: 4px;
   }
 
   .wm-home-bg,
   .wm-cat-bg {
     font-size: clamp(2.2rem, 10.5vw, 3.2rem);
     max-width: 100%;
-    overflow: hidden;
+    overflow-x: clip;
+    overflow-y: visible;
   }
 
   .wm-year-rows {
