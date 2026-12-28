@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Tag: 推理 — NullSpace</title>
   <meta name="description" content="Reading notes, mathematical structures, engineering thoughts, and quiet essays." />
   <meta name="author" content="bifnudo" />
@@ -18,7 +18,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
 
   <script>
     (function () {
@@ -66,10 +66,25 @@
             <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
             <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
           </button>
+          <button class="icon-btn mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav">
+            <svg class="icon-menu" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
         </div>
       </nav>
     </div>
   </header>
+
+  <div class="mobile-nav-backdrop" id="mobile-nav-backdrop" data-close-mobile-nav aria-hidden="true"></div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile Navigation" aria-hidden="true">
+    <div class="mobile-nav-inner">
+      <a class="mobile-nav-link" href="/archives/"><span class="mobile-nav-num">01</span><span class="mobile-nav-label">Archives</span></a>
+        <a class="mobile-nav-link" href="/categories/"><span class="mobile-nav-num">02</span><span class="mobile-nav-label">Categories</span></a>
+        <a class="mobile-nav-link is-active" href="/tags/"><span class="mobile-nav-num">03</span><span class="mobile-nav-label">Tags</span></a>
+        <a class="mobile-nav-link" href="/gallery/"><span class="mobile-nav-num">04</span><span class="mobile-nav-label">Gallery</span></a>
+        <a class="mobile-nav-link" href="/about/"><span class="mobile-nav-num">05</span><span class="mobile-nav-label">About</span></a>
+    </div>
+  </nav>
 
   <main class="site-main">
     
@@ -128,6 +143,7 @@
 
   <!-- Lightbox Overlay -->
   <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Close lightbox">✕</button>
     <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
     <img id="lightbox-img" src="" alt="" />
     <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>

@@ -3,6 +3,7 @@
 .graph2d-container {
   display: block;
   margin: 20px auto;
+  max-width: 100%;
   border: 1px solid #e0e0e0;
   border-radius: 0;
   overflow: hidden;
@@ -19,6 +20,14 @@
   border-radius: 0;
   border-left: none;
   border-right: none;
+}
+
+@media (max-width: 680px) {
+  .graph2d-fullwidth {
+    width: 100% !important;
+    left: 0;
+    transform: none;
+  }
 }
 
 .graph2d-canvas {

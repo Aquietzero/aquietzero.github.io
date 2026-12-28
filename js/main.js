@@ -2,6 +2,80 @@
   'use strict'
 
   /* ========================================================================
+     0. Viewport & Scroll-Lock Helpers + Mobile Navigation Drawer
+     ======================================================================== */
+  var mobileMenuToggle = document.getElementById('mobile-menu-toggle')
+  var mobileNav = document.getElementById('mobile-nav')
+  var mobileNavBackdrop = document.getElementById('mobile-nav-backdrop')
+  var tocTrigger = document.getElementById('toc-trigger')
+  var tocDrawer = document.getElementById('toc-drawer')
+  var tocBackdrop = document.getElementById('toc-backdrop')
+  var tocList = document.getElementById('toc-list')
+  var searchModal = document.getElementById('search-modal')
+  var lightbox = document.getElementById('lightbox')
+
+  function isMobileViewport() {
+    return window.innerWidth <= 680
+  }
+
+  function syncScrollLock() {
+    var navOpen = Boolean(mobileNav && mobileNav.classList.contains('is-open'))
+    var tocOpenMobile = Boolean(tocDrawer && tocDrawer.classList.contains('is-open') && isMobileViewport())
+    var searchOpen = Boolean(searchModal && searchModal.classList.contains('is-open'))
+    var lbOpen = Boolean(lightbox && lightbox.classList.contains('is-open'))
+    document.documentElement.classList.toggle('is-scroll-locked', navOpen || tocOpenMobile || searchOpen || lbOpen)
+  }
+
+  function closeMobileNav() {
+    if (!mobileNav) return
+    mobileNav.classList.remove('is-open')
+    mobileNav.setAttribute('aria-hidden', 'true')
+    if (mobileNavBackdrop) {
+      mobileNavBackdrop.classList.remove('is-open')
+      mobileNavBackdrop.setAttribute('aria-hidden', 'true')
+    }
+    if (mobileMenuToggle) mobileMenuToggle.setAttribute('aria-expanded', 'false')
+    syncScrollLock()
+  }
+
+  function openMobileNav() {
+    if (!mobileNav) return
+    if (tocDrawer && tocDrawer.classList.contains('is-open') && isMobileViewport()) closeToc()
+    mobileNav.classList.add('is-open')
+    mobileNav.setAttribute('aria-hidden', 'false')
+    if (mobileNavBackdrop) {
+      mobileNavBackdrop.classList.add('is-open')
+      mobileNavBackdrop.setAttribute('aria-hidden', 'false')
+    }
+    if (mobileMenuToggle) mobileMenuToggle.setAttribute('aria-expanded', 'true')
+    syncScrollLock()
+  }
+
+  if (mobileMenuToggle && mobileNav) {
+    mobileMenuToggle.addEventListener('click', function () {
+      if (mobileNav.classList.contains('is-open')) closeMobileNav()
+      else openMobileNav()
+    })
+    document.querySelectorAll('[data-close-mobile-nav]').forEach(function (el) {
+      el.addEventListener('click', closeMobileNav)
+    })
+    mobileNav.querySelectorAll('a').forEach(function (a) {
+      a.addEventListener('click', closeMobileNav)
+    })
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && mobileNav.classList.contains('is-open')) closeMobileNav()
+    })
+  }
+
+  window.addEventListener('resize', function () {
+    if (!isMobileViewport() && mobileNav && mobileNav.classList.contains('is-open')) {
+      closeMobileNav()
+    } else {
+      syncScrollLock()
+    }
+  })
+
+  /* ========================================================================
      1. Theme Toggle (White Gallery ↔ Nocturne)
      ======================================================================== */
   var themeToggle = document.getElementById('theme-toggle')
@@ -50,12 +124,8 @@
   }
 
   /* ========================================================================
-     3. Bottom-Left Non-Blocking TOC Panel + Scroll-Spy
+     3. Bottom-Left Non-Blocking TOC Panel (Desktop) / Bottom Sheet (Mobile) + Scroll-Spy
      ======================================================================== */
-  var tocTrigger = document.getElementById('toc-trigger')
-  var tocDrawer = document.getElementById('toc-drawer')
-  var tocList = document.getElementById('toc-list')
-
   if (tocTrigger) {
     document.body.classList.add('has-toc-fab')
   }
@@ -64,14 +134,34 @@
     if (!tocDrawer) return
     tocDrawer.classList.remove('is-open')
     tocDrawer.setAttribute('aria-hidden', 'true')
+    if (tocBackdrop) {
+      tocBackdrop.classList.remove('is-open')
+      tocBackdrop.setAttribute('aria-hidden', 'true')
+    }
     if (tocTrigger) tocTrigger.setAttribute('aria-expanded', 'false')
+    syncScrollLock()
   }
 
   function openToc() {
     if (!tocDrawer) return
+    if (mobileNav && mobileNav.classList.contains('is-open')) closeMobileNav()
     tocDrawer.classList.add('is-open')
     tocDrawer.setAttribute('aria-hidden', 'false')
+    if (tocBackdrop) {
+      tocBackdrop.classList.add('is-open')
+      tocBackdrop.setAttribute('aria-hidden', 'false')
+    }
     if (tocTrigger) tocTrigger.setAttribute('aria-expanded', 'true')
+    syncScrollLock()
+
+    if (tocList) {
+      var activeLink = tocList.querySelector('a.is-active')
+      if (activeLink && activeLink.scrollIntoView) {
+        setTimeout(function () {
+          activeLink.scrollIntoView({ block: 'nearest' })
+        }, 60)
+      }
+    }
   }
 
   if (tocTrigger && tocDrawer) {
@@ -146,14 +236,14 @@
   })
 
   /* ========================================================================
-     5. Image Lightbox (Prose & Gallery with ← / → Navigation)
+     5. Image Lightbox (Prose & Gallery with ← / → & Touch Swipe Navigation)
      ======================================================================== */
-  var lightbox = document.getElementById('lightbox')
   var lightboxImg = document.getElementById('lightbox-img')
   var lightboxCaption = document.getElementById('lightbox-caption')
   var lightboxLink = document.getElementById('lightbox-link')
   var lightboxPrev = document.getElementById('lightbox-prev')
   var lightboxNext = document.getElementById('lightbox-next')
+  var lightboxClose = document.getElementById('lightbox-close')
   var lbItems = []
   var lbIndex = 0
 
@@ -184,11 +274,13 @@
       renderLightboxAt(startIdx || 0)
       lightbox.classList.add('is-open')
       lightbox.setAttribute('aria-hidden', 'false')
+      syncScrollLock()
     }
 
     function closeLightbox() {
       lightbox.classList.remove('is-open')
       lightbox.setAttribute('aria-hidden', 'true')
+      syncScrollLock()
     }
 
     // Expose lightbox helper for dynamic Gallery stage
@@ -217,10 +309,34 @@
         renderLightboxAt(lbIndex + 1)
       })
     }
+    if (lightboxClose) {
+      lightboxClose.addEventListener('click', function (e) {
+        e.stopPropagation()
+        closeLightbox()
+      })
+    }
     lightboxImg.addEventListener('click', function (e) { e.stopPropagation() })
     if (lightboxLink) {
       lightboxLink.addEventListener('click', function (e) { e.stopPropagation() })
     }
+
+    // Touch swipe left/right navigation on mobile
+    var lbTouchStartX = 0
+    var lbTouchStartY = 0
+    lightbox.addEventListener('touchstart', function (e) {
+      if (!e.touches || e.touches.length !== 1) return
+      lbTouchStartX = e.touches[0].clientX
+      lbTouchStartY = e.touches[0].clientY
+    }, { passive: true })
+
+    lightbox.addEventListener('touchend', function (e) {
+      if (lbItems.length <= 1 || !e.changedTouches || !e.changedTouches.length) return
+      var dx = e.changedTouches[0].clientX - lbTouchStartX
+      var dy = e.changedTouches[0].clientY - lbTouchStartY
+      if (Math.abs(dx) >= 44 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        renderLightboxAt(dx < 0 ? lbIndex + 1 : lbIndex - 1)
+      }
+    }, { passive: true })
 
     lightbox.addEventListener('click', closeLightbox)
     document.addEventListener('keydown', function (e) {
@@ -520,7 +636,6 @@
   /* ========================================================================
      9. Command Palette Search (⌘K / Ctrl+K / '/')
      ======================================================================== */
-  var searchModal = document.getElementById('search-modal')
   var searchTrigger = document.getElementById('search-trigger')
   var searchInput = document.getElementById('search-input')
   var searchResults = document.getElementById('search-results')
@@ -601,8 +716,11 @@
 
   function openSearch() {
     if (!searchModal) return
+    if (mobileNav && mobileNav.classList.contains('is-open')) closeMobileNav()
+    if (tocDrawer && tocDrawer.classList.contains('is-open') && isMobileViewport()) closeToc()
     searchModal.classList.add('is-open')
     searchModal.setAttribute('aria-hidden', 'false')
+    syncScrollLock()
     loadSearchIndex().then(function () {
       if (searchInput && searchInput.value) renderSearchMatches(searchInput.value)
     })
@@ -616,6 +734,7 @@
     if (!searchModal) return
     searchModal.classList.remove('is-open')
     searchModal.setAttribute('aria-hidden', 'true')
+    syncScrollLock()
   }
 
   if (searchTrigger) searchTrigger.addEventListener('click', openSearch)
