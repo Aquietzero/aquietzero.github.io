@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>域扩张：走向伽罗瓦理论的桥梁 — NullSpace</title>
+  <meta name="description" content="域扩张是伽罗瓦理论的基础。简单来说，域扩张就是在一个域中添加新元素，从而得到一个&quot;更大&quot;的域。理解域扩张的次数和代数性，是进入伽罗瓦理论的关键一步。 域扩张的定义 定义 设 K 和 F 是两个域，若 F \subseteq K（F 是 K 的子域），则称 K 是 F 的一个 域扩张 ，记作 K/F。 此时，K 可以自然地看作 F 上的 向量空间 ——K 中的元素是&quot;向量&quot;，F 中的元素是&quot;标量&quot;，…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2026/04/01/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-10-%E5%9F%9F%E6%89%A9%E5%BC%A0%EF%BC%9A%E8%B5%B0%E5%90%91%E4%BC%BD%E7%BD%97%E7%93%A6%E7%90%86%E8%AE%BA%E7%9A%84%E6%A1%A5%E6%A2%81/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="域扩张：走向伽罗瓦理论的桥梁 — NullSpace" />
+  <meta property="og:description" content="域扩张是伽罗瓦理论的基础。简单来说，域扩张就是在一个域中添加新元素，从而得到一个&quot;更大&quot;的域。理解域扩张的次数和代数性，是进入伽罗瓦理论的关键一步。 域扩张的定义 定义 设 K 和 F 是两个域，若 F \subseteq K（F 是 K 的子域），则称 K 是 F 的一个 域扩张 ，记作 K/F。 此时，K 可以自然地看作 F 上的 向量空间 ——K 中的元素是&quot;向量&quot;，F 中的元素是&quot;标量&quot;，…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2026/04/01/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-10-%E5%9F%9F%E6%89%A9%E5%BC%A0%EF%BC%9A%E8%B5%B0%E5%90%91%E4%BC%BD%E7%BD%97%E7%93%A6%E7%90%86%E8%AE%BA%E7%9A%84%E6%A1%A5%E6%A2%81/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Math/">Math</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2026-04-01T00:00:00.000Z">2026.04.01</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>2.1k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 6 分钟</span>
+      </div>
+      <h1 class="article-title">域扩张：走向伽罗瓦理论的桥梁</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>域扩张是伽罗瓦理论的基础。简单来说，域扩张就是在一个域中添加新元素，从而得到一个&quot;更大&quot;的域。理解域扩张的次数和代数性，是进入伽罗瓦理论的关键一步。</p>
+<h1 id="域扩张的定义">域扩张的定义</h1>
+<h2 id="定义">定义</h2>
+<p>设 <span class="math-inline">$K$</span> 和 <span class="math-inline">$F$</span> 是两个域，若 <span class="math-inline">$F \subseteq K$</span>（<span class="math-inline">$F$</span> 是 <span class="math-inline">$K$</span> 的子域），则称 <span class="math-inline">$K$</span> 是 <span class="math-inline">$F$</span> 的一个<strong>域扩张</strong>，记作 <span class="math-inline">$K/F$</span>。</p>
+<p>此时，<span class="math-inline">$K$</span> 可以自然地看作 <span class="math-inline">$F$</span> 上的<strong>向量空间</strong>——<span class="math-inline">$K$</span> 中的元素是&quot;向量&quot;，<span class="math-inline">$F$</span> 中的元素是&quot;标量&quot;，向量加法就是 <span class="math-inline">$K$</span> 中的加法，标量乘法就是 <span class="math-inline">$F$</span> 中元素乘 <span class="math-inline">$K$</span> 中元素。</p>
+<h2 id="通俗解释">通俗解释</h2>
+<p>域扩张就是&quot;扩大&quot;数的范围——你觉得手头的数不够用了，就往里面&quot;丢&quot;一个新元素进去：</p>
+<ul>
+<li>从有理数 <span class="math-inline">$\mathbb{Q}$</span> 扩张到 <span class="math-inline">$\mathbb{Q}(\sqrt{2}) = \{a + b\sqrt{2} \mid a, b \in \mathbb{Q}\}$</span>：把 <span class="math-inline">$\sqrt{2}$</span> 丢进去</li>
+<li>从实数 <span class="math-inline">$\mathbb{R}$</span> 扩张到复数 <span class="math-inline">$\mathbb{C}$</span>：把虚数单位 <span class="math-inline">$i$</span> 丢进去</li>
+<li>从有理数 <span class="math-inline">$\mathbb{Q}$</span> 扩张到实数 <span class="math-inline">$\mathbb{R}$</span>：一次性把所有&quot;洞&quot;都填上</li>
+</ul>
+<p>域扩张就像&quot;打补丁&quot;：原本的域可能缺少某些数（比如 <span class="math-inline">$\sqrt{2}$</span> 不在 <span class="math-inline">$\mathbb{Q}$</span> 中），我们把它&quot;扔&quot;进去，连带所有必须加进去的元素（为了保持域的运算封闭性），就得到了一个新域。</p>
+<h1 id="扩张的次数">扩张的次数</h1>
+<h2 id="定义-2">定义</h2>
+<p>设 <span class="math-inline">$K/F$</span> 是域扩张。<span class="math-inline">$K$</span> 作为 <span class="math-inline">$F$</span> 上的向量空间的<strong>维数</strong>，称为<strong>扩张次数</strong>（degree of extension），记作 <span class="math-inline">$[K : F]$</span>。</p>
+<p>若 <span class="math-inline">$[K : F]$</span> 有限，则称 <span class="math-inline">$K/F$</span> 是<strong>有限扩张</strong>；否则是<strong>无限扩张</strong>。</p>
+<h2 id="例子">例子</h2>
+<h3 id="例1mathbbqsqrt2mathbbq">例1：<span class="math-inline">$\mathbb{Q}(\sqrt{2})/\mathbb{Q}$</span></h3>
+<div class="math-display">$$\mathbb{Q}(\sqrt{2}) = \{a + b\sqrt{2} \mid a, b \in \mathbb{Q}\}$$</div>
+<p>每个元素都可以唯一地写成 <span class="math-inline">$a \cdot 1 + b \cdot \sqrt{2}$</span> 的形式，所以 <span class="math-inline">$\{1, \sqrt{2}\}$</span> 就是这个向量空间的一组基。</p>
+<div class="math-display">$$[\mathbb{Q}(\sqrt{2}) : \mathbb{Q}] = 2$$</div>
+<h3 id="例2mathbbqsqrt2-sqrt3mathbbq">例2：<span class="math-inline">$\mathbb{Q}(\sqrt{2}, \sqrt{3})/\mathbb{Q}$</span></h3>
+<p>这个域包含形如 <span class="math-inline">$a + b\sqrt{2} + c\sqrt{3} + d\sqrt{6}$</span> 的所有数（其中 <span class="math-inline">$\sqrt{6} = \sqrt{2}\cdot\sqrt{3}$</span> 是乘法封闭性要求的）。</p>
+<p>基为 <span class="math-inline">$\{1, \sqrt{2}, \sqrt{3}, \sqrt{6}\}$</span>，故：</p>
+<div class="math-display">$$[\mathbb{Q}(\sqrt{2}, \sqrt{3}) : \mathbb{Q}] = 4$$</div>
+<h3 id="例3mathbbcmathbbr">例3：<span class="math-inline">$\mathbb{C}/\mathbb{R}$</span></h3>
+<p><span class="math-inline">$\mathbb{C} = \{a + bi \mid a, b \in \mathbb{R}\}$</span>，基为 <span class="math-inline">$\{1, i\}$</span>，故 <span class="math-inline">$[\mathbb{C} : \mathbb{R}] = 2$</span>。</p>
+<h3 id="例4mathbbrmathbbq">例4：<span class="math-inline">$\mathbb{R}/\mathbb{Q}$</span></h3>
+<p><span class="math-inline">$[\mathbb{R} : \mathbb{Q}] = \infty$</span>——这是无限扩张。<span class="math-inline">$\mathbb{R}$</span> 作为 <span class="math-inline">$\mathbb{Q}$</span>-向量空间是无限维的（因为 <span class="math-inline">$\mathbb{R}$</span> 不可数，而 <span class="math-inline">$\mathbb{Q}$</span> 的有限维向量空间一定可数）。</p>
+<h1 id="次数的可乘性">次数的可乘性</h1>
+<h2 id="定理次数可乘公式塔定理">定理：次数可乘公式（塔定理）</h2>
+<p>若 <span class="math-inline">$F \subseteq E \subseteq K$</span> 是域，且 <span class="math-inline">$E/F$</span> 和 <span class="math-inline">$K/E$</span> 都是有限扩张，则 <span class="math-inline">$K/F$</span> 也是有限扩张，并且：</p>
+<div class="math-display">$$[K : F] = [K : E] \cdot [E : F]$$</div>
+<aside class="editorial-aside"><p><strong>证明</strong>：</p>
+<p>设 <span class="math-inline">$\{e_1, \ldots, e_m\}$</span> 是 <span class="math-inline">$E$</span> 在 <span class="math-inline">$F$</span> 上的基（<span class="math-inline">$m = [E:F]$</span>），<span class="math-inline">$\{k_1, \ldots, k_n\}$</span> 是 <span class="math-inline">$K$</span> 在 <span class="math-inline">$E$</span> 上的基（<span class="math-inline">$n = [K:E]$</span>）。</p>
+<p>我们证明 <span class="math-inline">$\{e_i k_j \mid 1 \leq i \leq m, 1 \leq j \leq n\}$</span> 是 <span class="math-inline">$K$</span> 在 <span class="math-inline">$F$</span> 上的基。</p>
+<p><strong>生成性</strong>：对任意 <span class="math-inline">$\alpha \in K$</span>，先用 <span class="math-inline">$K/E$</span> 的基展开：<span class="math-inline">$\alpha = \sum_j a_j k_j$</span>（<span class="math-inline">$a_j \in E$</span>）。再把每个 <span class="math-inline">$a_j$</span> 用 <span class="math-inline">$E/F$</span> 的基展开：<span class="math-inline">$a_j = \sum_i b_{ij} e_i$</span>（<span class="math-inline">$b_{ij} \in F$</span>）。于是 <span class="math-inline">$\alpha = \sum_{i,j} b_{ij} e_i k_j$</span>。</p>
+<p><strong>线性无关</strong>：若 <span class="math-inline">$\sum_{i,j} b_{ij} e_i k_j = 0$</span>（<span class="math-inline">$b_{ij} \in F$</span>），写成 <span class="math-inline">$\sum_j (\sum_i b_{ij} e_i) k_j = 0$</span>。由于 <span class="math-inline">$\{k_j\}$</span> 在 <span class="math-inline">$E$</span> 上线性无关，每个系数 <span class="math-inline">$\sum_i b_{ij} e_i = 0$</span>。再由 <span class="math-inline">$\{e_i\}$</span> 在 <span class="math-inline">$F$</span> 上线性无关，得 <span class="math-inline">$b_{ij} = 0$</span>。</p>
+<p>故基有 <span class="math-inline">$mn$</span> 个元素，<span class="math-inline">$[K:F] = mn = [K:E][E:F]$</span>。</p>
+</aside>
+<h2 id="通俗理解">通俗理解</h2>
+<p>塔定理说的是：域扩张的次数可以&quot;逐层累乘&quot;。</p>
+<p>想象盖楼：从 <span class="math-inline">$F$</span> 到 <span class="math-inline">$E$</span> 盖了 <span class="math-inline">$m$</span> 层，从 <span class="math-inline">$E$</span> 到 <span class="math-inline">$K$</span> 又盖了 <span class="math-inline">$n$</span> 层。但这不是简单的 <span class="math-inline">$m + n$</span> 层——每一层 <span class="math-inline">$E \to K$</span> 的&quot;楼层&quot;在 <span class="math-inline">$F$</span> 看来都有 <span class="math-inline">$m$</span> 个&quot;房间&quot;，所以总共是 <span class="math-inline">$m \times n$</span> 个&quot;房间&quot;。</p>
+<h2 id="例子-2">例子</h2>
+<div class="math-display">$$\mathbb{Q} \subseteq \mathbb{Q}(\sqrt{2}) \subseteq \mathbb{Q}(\sqrt{2}, \sqrt{3})$$</div>
+<ul>
+<li><span class="math-inline">$[\mathbb{Q}(\sqrt{2}) : \mathbb{Q}] = 2$</span></li>
+<li><span class="math-inline">$[\mathbb{Q}(\sqrt{2}, \sqrt{3}) : \mathbb{Q}(\sqrt{2})] = 2$</span>（因为 <span class="math-inline">$\sqrt{3} \notin \mathbb{Q}(\sqrt{2})$</span>，其最小多项式 <span class="math-inline">$x^2 - 3$</span> 在 <span class="math-inline">$\mathbb{Q}(\sqrt{2})$</span> 上不可约）</li>
+<li><span class="math-inline">$[\mathbb{Q}(\sqrt{2}, \sqrt{3}) : \mathbb{Q}] = 2 \times 2 = 4$</span> ✓</li>
+</ul>
+<h2 id="塔定理的应用">塔定理的应用</h2>
+<p>塔定理是证明&quot;某些数不可能用尺规作图构造&quot;的关键工具。</p>
+<p>尺规作图每一步只能构造 <span class="math-inline">$2$</span> 次扩张（取交点或画圆），所以经过有限步后得到的扩张次数一定是 <span class="math-inline">$2$</span> 的幂。如果某个数的最小多项式次数不是 <span class="math-inline">$2$</span> 的幂，它就不能被尺规作图构造。</p>
+<p>例如，倍立方体问题要求构造 <span class="math-inline">$\sqrt[3]{2}$</span>，但 <span class="math-inline">$[\mathbb{Q}(\sqrt[3]{2}):\mathbb{Q}] = 3$</span>（最小多项式 <span class="math-inline">$x^3 - 2$</span> 不可约）。<span class="math-inline">$3$</span> 不是 <span class="math-inline">$2$</span> 的幂，所以<strong>倍立方体问题不可解</strong>！</p>
+<h1 id="代数元与超越元">代数元与超越元</h1>
+<h2 id="定义-3">定义</h2>
+<p>设 <span class="math-inline">$K/F$</span> 是域扩张，<span class="math-inline">$\alpha \in K$</span>。</p>
+<ul>
+<li>若存在非零多项式 <span class="math-inline">$f(x) \in F[x]$</span> 使得 <span class="math-inline">$f(\alpha) = 0$</span>，则称 <span class="math-inline">$\alpha$</span> 是 <span class="math-inline">$F$</span> 上的<strong>代数元</strong></li>
+<li>否则称 <span class="math-inline">$\alpha$</span> 是 <span class="math-inline">$F$</span> 上的<strong>超越元</strong></li>
+</ul>
+<p>若 <span class="math-inline">$K$</span> 中所有元素都是 <span class="math-inline">$F$</span> 上的代数元，则称 <span class="math-inline">$K/F$</span> 是<strong>代数扩张</strong>。</p>
+<h2 id="通俗解释-2">通俗解释</h2>
+<p>代数元是&quot;乖&quot;的——它满足某个多项式方程，可以用有限的代数关系描述。超越元是&quot;野&quot;的——没有任何有理系数多项式方程能&quot;抓住&quot;它。</p>
+<h2 id="例子-3">例子</h2>
+<ul>
+<li><span class="math-inline">$\sqrt{2}$</span> 是 <span class="math-inline">$\mathbb{Q}$</span> 上的代数元：<span class="math-inline">$x^2 - 2 = 0$</span> ✓</li>
+<li><span class="math-inline">$i$</span> 是 <span class="math-inline">$\mathbb{Q}$</span> 上的代数元：<span class="math-inline">$x^2 + 1 = 0$</span> ✓</li>
+<li><span class="math-inline">$\sqrt[3]{5}$</span> 是 <span class="math-inline">$\mathbb{Q}$</span> 上的代数元：<span class="math-inline">$x^3 - 5 = 0$</span> ✓</li>
+<li><span class="math-inline">$\pi$</span> 是 <span class="math-inline">$\mathbb{Q}$</span> 上的超越元（林德曼 1882 年证明）</li>
+<li><span class="math-inline">$e$</span> 是 <span class="math-inline">$\mathbb{Q}$</span> 上的超越元（埃尔米特 1873 年证明）</li>
+</ul>
+<aside class="editorial-aside"><p>💡 有限扩张一定是代数扩张（但反过来不一定）。证明很简单：若 <span class="math-inline">$[K:F] = n$</span>，则对任意 <span class="math-inline">$\alpha \in K$</span>，<span class="math-inline">$1, \alpha, \alpha^2, \ldots, \alpha^n$</span> 这 <span class="math-inline">$n+1$</span> 个元素在 <span class="math-inline">$n$</span> 维空间中必然线性相关，于是存在非平凡的关系 <span class="math-inline">$c_0 + c_1\alpha + \cdots + c_n\alpha^n = 0$</span>，这就是 <span class="math-inline">$\alpha$</span> 满足的多项式方程。</p>
+</aside>
+<h1 id="单扩张与最小多项式">单扩张与最小多项式</h1>
+<h2 id="定义-4">定义</h2>
+<p>若 <span class="math-inline">$K = F(\alpha)$</span>，即 <span class="math-inline">$K$</span> 由 <span class="math-inline">$F$</span> 添加一个元素 <span class="math-inline">$\alpha$</span> 生成（<span class="math-inline">$K$</span> 是包含 <span class="math-inline">$F$</span> 和 <span class="math-inline">$\alpha$</span> 的最小域），则称 <span class="math-inline">$K/F$</span> 是<strong>单扩张</strong>。</p>
+<h2 id="定义最小多项式">定义：最小多项式</h2>
+<p>设 <span class="math-inline">$\alpha$</span> 是 <span class="math-inline">$F$</span> 上的代数元。次数最低的使得 <span class="math-inline">$m(\alpha) = 0$</span> 的首一多项式 <span class="math-inline">$m(x) \in F[x]$</span>，称为 <span class="math-inline">$\alpha$</span> 在 <span class="math-inline">$F$</span> 上的<strong>最小多项式</strong>，记作 <span class="math-inline">$m_\alpha(x)$</span> 或 <span class="math-inline">$\text{irr}(\alpha, F)$</span>。</p>
+<p>最小多项式一定是不可约的（否则可以分解为更低次的因子，其中某个因子也以 <span class="math-inline">$\alpha$</span> 为根，矛盾）。</p>
+<h2 id="定理单代数扩张的结构">定理：单代数扩张的结构</h2>
+<p>若 <span class="math-inline">$\alpha$</span> 是 <span class="math-inline">$F$</span> 上的代数元，最小多项式为 <span class="math-inline">$m_\alpha(x)$</span>，<span class="math-inline">$\deg m_\alpha = n$</span>，则：</p>
+<div class="math-display">$$F(\alpha) \cong F[x]/(m_\alpha(x))$$</div>
+<p>并且 <span class="math-inline">$[F(\alpha) : F] = n$</span>，基为 <span class="math-inline">$\{1, \alpha, \alpha^2, \ldots, \alpha^{n-1}\}$</span>。</p>
+<aside class="editorial-aside"><p><strong>证明</strong>：</p>
+<p>定义环同态 <span class="math-inline">$\phi: F[x] \to F(\alpha)$</span>，<span class="math-inline">$f(x) \mapsto f(\alpha)$</span>（&quot;代入 <span class="math-inline">$\alpha$</span>&quot;映射）。</p>
+<p><strong>核</strong>：<span class="math-inline">$\ker(\phi) = \{f(x) \in F[x] \mid f(\alpha) = 0\}$</span>。由于 <span class="math-inline">$F[x]$</span> 是主理想环，<span class="math-inline">$\ker(\phi) = (m_\alpha(x))$</span>（最小多项式生成了所有以 <span class="math-inline">$\alpha$</span> 为根的多项式构成的理想）。</p>
+<p><strong>像</strong>：<span class="math-inline">$\operatorname{Im}(\phi) = F[\alpha] = \{c_0 + c_1\alpha + \cdots + c_k\alpha^k \mid c_i \in F\}$</span>。由于 <span class="math-inline">$\alpha$</span> 是代数元，可以证明 <span class="math-inline">$F[\alpha] = F(\alpha)$</span>（<span class="math-inline">$F[\alpha]$</span> 本身已经是域）。</p>
+<p>由第一同构定理：<span class="math-inline">$F[x]/(m_\alpha(x)) \cong F(\alpha)$</span>。</p>
+<p>维数方面：<span class="math-inline">$(m_\alpha(x))$</span> 中的元素至少 <span class="math-inline">$n$</span> 次，所以 <span class="math-inline">$F[x]/(m_\alpha(x))$</span> 中每个元素都可以用次数 <span class="math-inline">$&lt; n$</span> 的多项式表示，基为 <span class="math-inline">$\{1, x, x^2, \ldots, x^{n-1}\}$</span>，对应 <span class="math-inline">$F(\alpha)$</span> 中的基 <span class="math-inline">$\{1, \alpha, \alpha^2, \ldots, \alpha^{n-1}\}$</span>。</p>
+</aside>
+<h2 id="通俗理解-2">通俗理解</h2>
+<p>这个定理是域扩张理论中最核心的结构定理。它说：</p>
+<blockquote>
+<p>添加一个代数元 <span class="math-inline">$\alpha$</span>，等价于在多项式环里&quot;把最小多项式当成零&quot;。</p>
+</blockquote>
+<p>在 <span class="math-inline">$F[x]/(m_\alpha(x))$</span> 中，变量 <span class="math-inline">$x$</span> 扮演了 <span class="math-inline">$\alpha$</span> 的角色。由于 <span class="math-inline">$m_\alpha(x) = 0$</span>（在商环中），<span class="math-inline">$x$</span> 的高次幂可以用低次幂表示——这就是为什么扩张是有限维的。</p>
+<h2 id="例子mathbbqsqrt2-的结构">例子：<span class="math-inline">$\mathbb{Q}(\sqrt{2})$</span> 的结构</h2>
+<p><span class="math-inline">$\sqrt{2}$</span> 的最小多项式是 <span class="math-inline">$m(x) = x^2 - 2$</span>（不可约，因为 <span class="math-inline">$\sqrt{2} \notin \mathbb{Q}$</span>）。</p>
+<div class="math-display">$$\mathbb{Q}(\sqrt{2}) \cong \mathbb{Q}[x]/(x^2 - 2)$$</div>
+<p>基为 <span class="math-inline">$\{1, \sqrt{2}\}$</span>，<span class="math-inline">$\sqrt{2}$</span> 满足 <span class="math-inline">$(\sqrt{2})^2 = 2$</span>。</p>
+<p>在商环 <span class="math-inline">$\mathbb{Q}[x]/(x^2 - 2)$</span> 中：<span class="math-inline">$x^2 = 2$</span>，所以：</p>
+<div class="math-display">$$(3 + 2x)(1 - x) = 3 - 3x + 2x - 2x^2 = 3 - x - 4 = -1 - x$$</div>
+<p>对应到 <span class="math-inline">$\mathbb{Q}(\sqrt{2})$</span> 中：</p>
+<div class="math-display">$$(3 + 2\sqrt{2})(1 - \sqrt{2}) = 3 - 3\sqrt{2} + 2\sqrt{2} - 4 = -1 - \sqrt{2}$$</div>
+<p>完全一致 ✓</p>
+<h2 id="例子构造-mathbbf_4四元域">例子：构造 <span class="math-inline">$\mathbb{F}_4$</span>（四元域）</h2>
+<p>取 <span class="math-inline">$\mathbb{F}_2 = \{0, 1\}$</span>（二元域），多项式 <span class="math-inline">$x^2 + x + 1$</span> 在 <span class="math-inline">$\mathbb{F}_2$</span> 上不可约（代入 <span class="math-inline">$0$</span> 和 <span class="math-inline">$1$</span> 都不是根）。</p>
+<div class="math-display">$$\mathbb{F}_4 = \mathbb{F}_2[x]/(x^2 + x + 1) = \{0, 1, \alpha, 1+\alpha\}$$</div>
+<p>其中 <span class="math-inline">$\alpha$</span> 满足 <span class="math-inline">$\alpha^2 + \alpha + 1 = 0$</span>，即 <span class="math-inline">$\alpha^2 = \alpha + 1$</span>（在 <span class="math-inline">$\mathbb{F}_2$</span> 中 <span class="math-inline">$-1 = 1$</span>）。</p>
+<p>这个四元域的乘法表：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><span class="math-inline">$\times$</span></th>
+<th><span class="math-inline">$0$</span></th>
+<th><span class="math-inline">$1$</span></th>
+<th><span class="math-inline">$\alpha$</span></th>
+<th><span class="math-inline">$1+\alpha$</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">$0$</span></td>
+<td><span class="math-inline">$0$</span></td>
+<td><span class="math-inline">$0$</span></td>
+<td><span class="math-inline">$0$</span></td>
+<td><span class="math-inline">$0$</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">$1$</span></td>
+<td><span class="math-inline">$0$</span></td>
+<td><span class="math-inline">$1$</span></td>
+<td><span class="math-inline">$\alpha$</span></td>
+<td><span class="math-inline">$1+\alpha$</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">$\alpha$</span></td>
+<td><span class="math-inline">$0$</span></td>
+<td><span class="math-inline">$\alpha$</span></td>
+<td><span class="math-inline">$1+\alpha$</span></td>
+<td><span class="math-inline">$1$</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">$1+\alpha$</span></td>
+<td><span class="math-inline">$0$</span></td>
+<td><span class="math-inline">$1+\alpha$</span></td>
+<td><span class="math-inline">$1$</span></td>
+<td><span class="math-inline">$\alpha$</span></td>
+</tr>
+</tbody>
+</table></div>
+<aside class="editorial-aside"><p>💡 这展示了一个深刻的事实：有限域的构造完全依赖于不可约多项式。每个 <span class="math-inline">$p^n$</span> 阶有限域都可以通过 <span class="math-inline">$\mathbb{F}_p[x]/(f(x))$</span> 构造，其中 <span class="math-inline">$f(x)$</span> 是 <span class="math-inline">$n$</span> 次不可约多项式。</p>
+</aside>
+<h1 id="代数闭域与代数闭包">代数闭域与代数闭包</h1>
+<h2 id="定义-5">定义</h2>
+<p>若域 <span class="math-inline">$F$</span> 满足：<span class="math-inline">$F$</span> 上的每个非常数多项式都在 <span class="math-inline">$F$</span> 中有根，则称 <span class="math-inline">$F$</span> 是<strong>代数闭域</strong>。</p>
+<p>等价地说：<span class="math-inline">$F$</span> 上的每个非常数多项式都可以在 <span class="math-inline">$F[x]$</span> 中分解为一次因式的乘积。</p>
+<h2 id="例子-4">例子</h2>
+<ul>
+<li><span class="math-inline">$\mathbb{C}$</span> 是代数闭域（<strong>代数基本定理</strong>：<span class="math-inline">$\mathbb{C}$</span> 上每个 <span class="math-inline">$n$</span> 次多项式恰有 <span class="math-inline">$n$</span> 个根，计重数）</li>
+<li><span class="math-inline">$\mathbb{R}$</span> 不是代数闭域（<span class="math-inline">$x^2 + 1 = 0$</span> 无实数根）</li>
+<li><span class="math-inline">$\mathbb{Q}$</span> 不是代数闭域（<span class="math-inline">$x^2 - 2 = 0$</span> 无有理根）</li>
+<li><span class="math-inline">$\mathbb{F}_p$</span> 不是代数闭域（<span class="math-inline">$x^p - x - 1 = 0$</span> 无 <span class="math-inline">$\mathbb{F}_p$</span> 中的根）</li>
+</ul>
+<h2 id="定义代数闭包">定义：代数闭包</h2>
+<p><span class="math-inline">$F$</span> 的<strong>代数闭包</strong> <span class="math-inline">$\bar{F}$</span> 是满足以下条件的域：</p>
+<ol>
+<li><span class="math-inline">$\bar{F}/F$</span> 是代数扩张</li>
+<li><span class="math-inline">$\bar{F}$</span> 是代数闭域</li>
+</ol>
+<p>代数闭包可以理解为&quot;把所有缺失的代数数全部补上&quot;。</p>
+<ul>
+<li><span class="math-inline">$\overline{\mathbb{Q}}$</span>（所有代数数构成的域）是 <span class="math-inline">$\mathbb{Q}$</span> 的代数闭包</li>
+<li><span class="math-inline">$\mathbb{C}$</span> 是 <span class="math-inline">$\mathbb{R}$</span> 的代数闭包</li>
+</ul>
+<aside class="editorial-aside"><p>💡 <span class="math-inline">$\overline{\mathbb{Q}}$</span> 和 <span class="math-inline">$\mathbb{C}$</span> 完全不同！<span class="math-inline">$\overline{\mathbb{Q}}$</span> 是可数的（代数数可数），而 <span class="math-inline">$\mathbb{C}$</span> 不可数。<span class="math-inline">$\mathbb{C}$</span> 中的超越数（如 <span class="math-inline">$\pi, e$</span>）都不在 <span class="math-inline">$\overline{\mathbb{Q}}$</span> 中。</p>
+</aside>
+<h1 id="分裂域">分裂域</h1>
+<h2 id="定义-6">定义</h2>
+<p>设 <span class="math-inline">$f(x) \in F[x]$</span> 是非常数多项式。若存在扩张 <span class="math-inline">$E/F$</span> 使得：</p>
+<ol>
+<li><span class="math-inline">$f(x)$</span> 在 <span class="math-inline">$E[x]$</span> 中完全分解为一次因式的乘积：<span class="math-inline">$f(x) = a(x-\alpha_1)(x-\alpha_2)\cdots(x-\alpha_n)$</span></li>
+<li><span class="math-inline">$E = F(\alpha_1, \alpha_2, \ldots, \alpha_n)$</span>（<span class="math-inline">$E$</span> 由 <span class="math-inline">$F$</span> 和所有根生成，不多不少）</li>
+</ol>
+<p>则称 <span class="math-inline">$E$</span> 是 <span class="math-inline">$f(x)$</span> 在 <span class="math-inline">$F$</span> 上的<strong>分裂域</strong>（splitting field）。</p>
+<h2 id="通俗解释-3">通俗解释</h2>
+<p>分裂域是&quot;让多项式完全分解所需的最小域&quot;。你需要把多项式的所有根都&quot;收集&quot;起来，但不多收——只要刚好够让多项式分裂成一次因式。</p>
+<h2 id="例子-5">例子</h2>
+<h3 id="例1x2-2-在-mathbbq-上的分裂域">例1：<span class="math-inline">$x^2 - 2$</span> 在 <span class="math-inline">$\mathbb{Q}$</span> 上的分裂域</h3>
+<p>根为 <span class="math-inline">$\pm\sqrt{2}$</span>。分裂域是 <span class="math-inline">$\mathbb{Q}(\sqrt{2}, -\sqrt{2}) = \mathbb{Q}(\sqrt{2})$</span>（<span class="math-inline">$-\sqrt{2}$</span> 已经在 <span class="math-inline">$\mathbb{Q}(\sqrt{2})$</span> 中了）。</p>
+<div class="math-display">$$[\mathbb{Q}(\sqrt{2}) : \mathbb{Q}] = 2$$</div>
+<h3 id="例2x2-1-在-mathbbr-上的分裂域">例2：<span class="math-inline">$x^2 + 1$</span> 在 <span class="math-inline">$\mathbb{R}$</span> 上的分裂域</h3>
+<p>根为 <span class="math-inline">$\pm i$</span>。分裂域是 <span class="math-inline">$\mathbb{R}(i) = \mathbb{C}$</span>。</p>
+<div class="math-display">$$[\mathbb{C} : \mathbb{R}] = 2$$</div>
+<h3 id="例3x3-2-在-mathbbq-上的分裂域">例3：<span class="math-inline">$x^3 - 2$</span> 在 <span class="math-inline">$\mathbb{Q}$</span> 上的分裂域</h3>
+<p>三个根为 <span class="math-inline">$\sqrt[3]{2}$</span>、<span class="math-inline">$\omega\sqrt[3]{2}$</span>、<span class="math-inline">$\omega^2\sqrt[3]{2}$</span>，其中 <span class="math-inline">$\omega = e^{2\pi i/3} = -\frac{1}{2} + \frac{\sqrt{3}}{2}i$</span> 是三次本原单位根。</p>
+<p>分裂域是 <span class="math-inline">$\mathbb{Q}(\sqrt[3]{2}, \omega)$</span>。利用塔定理：</p>
+<div class="math-display">$$\mathbb{Q} \subseteq \mathbb{Q}(\sqrt[3]{2}) \subseteq \mathbb{Q}(\sqrt[3]{2}, \omega)$$</div>
+<ul>
+<li><span class="math-inline">$[\mathbb{Q}(\sqrt[3]{2}) : \mathbb{Q}] = 3$</span>（最小多项式 <span class="math-inline">$x^3 - 2$</span>）</li>
+<li><span class="math-inline">$[\mathbb{Q}(\sqrt[3]{2}, \omega) : \mathbb{Q}(\sqrt[3]{2})] = 2$</span>（<span class="math-inline">$\omega$</span> 满足 <span class="math-inline">$x^2 + x + 1 = 0$</span>）</li>
+</ul>
+<div class="math-display">$$[\mathbb{Q}(\sqrt[3]{2}, \omega) : \mathbb{Q}] = 3 \times 2 = 6$$</div>
+<aside class="editorial-aside"><p>💡 注意 <span class="math-inline">$\mathbb{Q}(\sqrt[3]{2})$</span> 本身<strong>不是</strong>分裂域！它只包含一个实数根 <span class="math-inline">$\sqrt[3]{2}$</span>，另外两个复数根 <span class="math-inline">$\omega\sqrt[3]{2}, \omega^2\sqrt[3]{2}$</span> 不在其中。必须添加 <span class="math-inline">$\omega$</span> 才能让多项式完全分裂。这个分裂域将在伽罗瓦理论中扮演关键角色——它的伽罗瓦群恰好是 <span class="math-inline">$S_3$</span>。</p>
+</aside>
+<h1 id="小结">小结</h1>
+<ul>
+<li><strong>域扩张</strong> <span class="math-inline">$K/F$</span>：<span class="math-inline">$F \subseteq K$</span>，<span class="math-inline">$K$</span> 是 <span class="math-inline">$F$</span> 上的向量空间</li>
+<li><strong>扩张次数</strong> <span class="math-inline">$[K:F]$</span> 是 <span class="math-inline">$K$</span> 作为 <span class="math-inline">$F$</span>-向量空间的维数</li>
+<li><strong>塔定理</strong>：<span class="math-inline">$[K:F] = [K:E] \cdot [E:F]$</span>，次数逐层相乘</li>
+<li><strong>代数元</strong>满足多项式方程；<strong>超越元</strong>不满足</li>
+<li><strong>单代数扩张</strong>：<span class="math-inline">$F(\alpha) \cong F[x]/(m_\alpha(x))$</span>，次数等于最小多项式的次数</li>
+<li><strong>分裂域</strong>是&quot;让多项式完全分解&quot;的最小扩张</li>
+</ul>
+<p>域扩张是伽罗瓦理论的舞台。下一篇文章我们将看到：每个域扩张都对应一个伽罗瓦群，群的子群与中间域之间存在完美的对应关系——这就是伽罗瓦理论的核心！</p>
+<h1 id="概念关系图">概念关系图</h1>
+<p>下图展示了本篇核心概念——域扩张、扩张次数、代数元、单扩张、分裂域——及其相互关系：</p>
+<div class="concept-graph" data-src="/assets/data/graphs/field-extension.json"></div>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%95%B0%E5%AD%A6/">#数学</a><a class="tag-inline" href="/tags/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/">#抽象代数</a><a class="tag-inline" href="/tags/%E5%9F%9F%E8%AE%BA/">#域论</a><a class="tag-inline" href="/tags/%E5%9F%9F%E6%89%A9%E5%BC%A0/">#域扩张</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2026/03/27/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-27-%E5%BE%AA%E7%8E%AF%E7%BE%A4%E4%B8%8E%E7%94%9F%E6%88%90%E5%85%83/"><span class="pager-dir">← 上一篇</span><span class="pager-title">循环群与生成元：最&quot;简单&quot;的群</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2026/04/02/computer/AI-Coding/2026-04-02-%E5%B7%B2%E6%9C%89%E9%A1%B9%E7%9B%AE%E5%BC%95%E5%85%A5HarnessEngineering/"><span class="pager-dir">下一篇 →</span><span class="pager-title">已有项目引入 Harness Engineering</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2026/04/02/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-10-%E4%BC%BD%E7%BD%97%E7%93%A6%E7%90%86%E8%AE%BA%EF%BC%9A%E7%BE%A4%E4%B8%8E%E6%96%B9%E7%A8%8B%E7%9A%84%E5%8D%83%E5%B9%B4%E8%B0%9C%E9%A2%98/">
+          <span class="related-date">2026.04.02</span>
+          <span class="related-title">伽罗瓦理论：群与方程的千年谜题</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/index/">
+          <span class="related-date">2026.03.25</span>
+          <span class="related-title">抽象代数概览</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E7%BE%A4/">
+          <span class="related-date">2026.03.26</span>
+          <span class="related-title">群 - 从具体到抽象</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/04/10/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-10-%E7%8E%AF%E4%B8%8E%E5%9F%9F/">
+          <span class="related-date">2026.04.10</span>
+          <span class="related-title">环与域：两个运算的世界</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-25-%E9%9B%86%E5%90%88/">
+          <span class="related-date">2026.03.25</span>
+          <span class="related-title">集合论 - 映射与运算</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-25-%E7%AD%89%E4%BB%B7%E5%85%B3%E7%B3%BB%E4%B8%8E%E5%88%92%E5%88%86/">
+          <span class="related-date">2026.03.25</span>
+          <span class="related-title">等价关系与划分 - 抽象的分类法</span>
+          <span class="related-cat">Math</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2026/04/01/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-10-%E5%9F%9F%E6%89%A9%E5%BC%A0%EF%BC%9A%E8%B5%B0%E5%90%91%E4%BC%BD%E7%BD%97%E7%93%A6%E7%90%86%E8%AE%BA%E7%9A%84%E6%A1%A5%E6%A2%81/" data-page-id="2026/04/01/math/数学漫步/抽象代数/2026-04-10-域扩张：走向伽罗瓦理论的桥梁/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 39</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#域扩张的定义">域扩张的定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义">定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#通俗解释">通俗解释</a></li>
+<li class="toc-item toc-depth-0"><a href="#扩张的次数">扩张的次数</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义-2">定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#例子">例子</a></li>
+<li class="toc-item toc-depth-2"><a href="#例1mathbbqsqrt2mathbbq">例1：$\mathbb{Q}(\sqrt{2})/\mathbb{Q}$</a></li>
+<li class="toc-item toc-depth-2"><a href="#例2mathbbqsqrt2-sqrt3mathbbq">例2：$\mathbb{Q}(\sqrt{2}, \sqrt{3})/\mathbb{Q}$</a></li>
+<li class="toc-item toc-depth-2"><a href="#例3mathbbcmathbbr">例3：$\mathbb{C}/\mathbb{R}$</a></li>
+<li class="toc-item toc-depth-2"><a href="#例4mathbbrmathbbq">例4：$\mathbb{R}/\mathbb{Q}$</a></li>
+<li class="toc-item toc-depth-0"><a href="#次数的可乘性">次数的可乘性</a></li>
+<li class="toc-item toc-depth-1"><a href="#定理次数可乘公式塔定理">定理：次数可乘公式（塔定理）</a></li>
+<li class="toc-item toc-depth-1"><a href="#通俗理解">通俗理解</a></li>
+<li class="toc-item toc-depth-1"><a href="#例子-2">例子</a></li>
+<li class="toc-item toc-depth-1"><a href="#塔定理的应用">塔定理的应用</a></li>
+<li class="toc-item toc-depth-0"><a href="#代数元与超越元">代数元与超越元</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义-3">定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#通俗解释-2">通俗解释</a></li>
+<li class="toc-item toc-depth-1"><a href="#例子-3">例子</a></li>
+<li class="toc-item toc-depth-0"><a href="#单扩张与最小多项式">单扩张与最小多项式</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义-4">定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义最小多项式">定义：最小多项式</a></li>
+<li class="toc-item toc-depth-1"><a href="#定理单代数扩张的结构">定理：单代数扩张的结构</a></li>
+<li class="toc-item toc-depth-1"><a href="#通俗理解-2">通俗理解</a></li>
+<li class="toc-item toc-depth-1"><a href="#例子mathbbqsqrt2-的结构">例子：$\mathbb{Q}(\sqrt{2})$ 的结构</a></li>
+<li class="toc-item toc-depth-1"><a href="#例子构造-mathbbf_4四元域">例子：构造 $\mathbb{F}_4$（四元域）</a></li>
+<li class="toc-item toc-depth-0"><a href="#代数闭域与代数闭包">代数闭域与代数闭包</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义-5">定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#例子-4">例子</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义代数闭包">定义：代数闭包</a></li>
+<li class="toc-item toc-depth-0"><a href="#分裂域">分裂域</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义-6">定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#通俗解释-3">通俗解释</a></li>
+<li class="toc-item toc-depth-1"><a href="#例子-5">例子</a></li>
+<li class="toc-item toc-depth-2"><a href="#例1x2-2-在-mathbbq-上的分裂域">例1：$x^2 - 2$ 在 $\mathbb{Q}$ 上的分裂域</a></li>
+<li class="toc-item toc-depth-2"><a href="#例2x2-1-在-mathbbr-上的分裂域">例2：$x^2 + 1$ 在 $\mathbb{R}$ 上的分裂域</a></li>
+<li class="toc-item toc-depth-2"><a href="#例3x3-2-在-mathbbq-上的分裂域">例3：$x^3 - 2$ 在 $\mathbb{Q}$ 上的分裂域</a></li>
+<li class="toc-item toc-depth-0"><a href="#小结">小结</a></li>
+<li class="toc-item toc-depth-0"><a href="#概念关系图">概念关系图</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script src="/assets/lib/concept-graph/concept-graph-loader.js"></script>
+</body>
+</html>

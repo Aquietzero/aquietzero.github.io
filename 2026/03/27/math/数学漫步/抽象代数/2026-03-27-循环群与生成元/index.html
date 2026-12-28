@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>循环群与生成元：最&quot;简单&quot;的群 — NullSpace</title>
+  <meta name="description" content="循环群是最简单的一类群，它们由一个元素反复运算生成。循环群的结构完全清晰——它们要么同构于整数加法群，要么同构于模 n 剩余类加法群。理解循环群是理解更复杂群结构的起点。 循环群的定义 定义 若存在 a \in G，使得 G = \langle a \rangle = \{a^n \mid n \in \mathbb{Z}\}，则称 G 是 循环群 ，a 称为 G 的一个 生成元 。 通俗解释 循…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2026/03/27/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-27-%E5%BE%AA%E7%8E%AF%E7%BE%A4%E4%B8%8E%E7%94%9F%E6%88%90%E5%85%83/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="循环群与生成元：最&quot;简单&quot;的群 — NullSpace" />
+  <meta property="og:description" content="循环群是最简单的一类群，它们由一个元素反复运算生成。循环群的结构完全清晰——它们要么同构于整数加法群，要么同构于模 n 剩余类加法群。理解循环群是理解更复杂群结构的起点。 循环群的定义 定义 若存在 a \in G，使得 G = \langle a \rangle = \{a^n \mid n \in \mathbb{Z}\}，则称 G 是 循环群 ，a 称为 G 的一个 生成元 。 通俗解释 循…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2026/03/27/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-27-%E5%BE%AA%E7%8E%AF%E7%BE%A4%E4%B8%8E%E7%94%9F%E6%88%90%E5%85%83/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Math/">Math</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2026-03-27T00:00:00.000Z">2026.03.27</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>906 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 3 分钟</span>
+      </div>
+      <h1 class="article-title">循环群与生成元：最&quot;简单&quot;的群</h1>
+    </header>
+
+    <div class="prose post-body">
+      <script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="/assets/lib/2d-graph/graph2d.js"></script>
+<link rel="stylesheet" href="/assets/lib/2d-graph/graph2d.css">
+<p>循环群是最简单的一类群，它们由一个元素反复运算生成。循环群的结构完全清晰——它们要么同构于整数加法群，要么同构于模 <span class="math-inline">$n$</span> 剩余类加法群。理解循环群是理解更复杂群结构的起点。</p>
+<h1 id="循环群的定义">循环群的定义</h1>
+<h2 id="定义">定义</h2>
+<p>若存在 <span class="math-inline">$a \in G$</span>，使得 <span class="math-inline">$G = \langle a \rangle = \{a^n \mid n \in \mathbb{Z}\}$</span>，则称 <span class="math-inline">$G$</span> 是<strong>循环群</strong>，<span class="math-inline">$a$</span> 称为 <span class="math-inline">$G$</span> 的一个<strong>生成元</strong>。</p>
+<h2 id="通俗解释">通俗解释</h2>
+<p>循环群就是可以&quot;绕圈&quot;的群。从一个元素 <span class="math-inline">$a$</span> 出发，不断做运算 <span class="math-inline">$a, a^2, a^3, \ldots$</span>，如果最后能回到单位元，那就形成一个有限的&quot;圈&quot;；如果永远回不来，那就是一个无限的&quot;链&quot;。</p>
+<blockquote>
+<p>💡 想象一个时钟：指针从 <span class="math-inline">$12$</span> 点出发，转到 <span class="math-inline">$1$</span> 点、再转到 <span class="math-inline">$2$</span> 点……转了一圈后又回到 <span class="math-inline">$12$</span> 点。</p>
+</blockquote>
+<h1 id="循环群的例子">循环群的例子</h1>
+<h2 id="整数加法群-mathbbz">整数加法群 <span class="math-inline">$\mathbb{Z}$</span></h2>
+<p><span class="math-inline">$\mathbb{Z} = \langle 1 \rangle = \{\ldots, -2, -1, 0, 1, 2, \ldots\}$</span>，是无限循环群。</p>
+<p>注意 <span class="math-inline">$\langle 1 \rangle = \{1^n \mid n \in \mathbb{Z}\}$</span>，这里 <span class="math-inline">$1^n$</span> 在加法群中就是 <span class="math-inline">$n \cdot 1 = n$</span>。关键在于 <span class="math-inline">$n$</span> 取遍<strong>所有整数</strong>，不只是正整数：</p>
+<ul>
+<li><span class="math-inline">$n = 1, 2, 3, \ldots$</span> 得到 <span class="math-inline">$1, 2, 3, \ldots$</span>（反复加 <span class="math-inline">$1$</span>）</li>
+<li><span class="math-inline">$n = 0$</span> 得到 <span class="math-inline">$0$</span>（单位元）</li>
+<li><span class="math-inline">$n = -1, -2, -3, \ldots$</span> 得到 <span class="math-inline">$-1, -2, -3, \ldots$</span>（反复加 <span class="math-inline">$1$</span> 的逆元 <span class="math-inline">$-1$</span>）</li>
+</ul>
+<p>所以&quot;生成&quot;不只是朝一个方向累加，还包括朝逆方向累加——<span class="math-inline">$-1$</span> 正是 <span class="math-inline">$1$</span> 的逆元，<span class="math-inline">$-2$</span> 就是两次加逆元，以此类推。</p>
+<p>同理，<span class="math-inline">$(-1)$</span> 也是生成元，因为 <span class="math-inline">$\langle -1 \rangle = \{\ldots, 2, 1, 0, -1, -2, \ldots\} = \mathbb{Z}$</span>。</p>
+<h2 id="模-n-加法群-mathbbz_n">模 <span class="math-inline">$n$</span> 加法群 <span class="math-inline">$\mathbb{Z}_n$</span></h2>
+<p><span class="math-inline">$\mathbb{Z}_n = \{[0], [1], \ldots, [n-1]\}$</span> 在加法下是 <span class="math-inline">$n$</span> 阶循环群。</p>
+<p>例如 <span class="math-inline">$\mathbb{Z}_6 = \langle [1] \rangle$</span>：</p>
+<ul>
+<li><span class="math-inline">$[1]^1 = [1]$</span></li>
+<li><span class="math-inline">$[1]^2 = [2]$</span></li>
+<li><span class="math-inline">$[1]^3 = [3]$</span></li>
+<li><span class="math-inline">$[1]^4 = [4]$</span></li>
+<li><span class="math-inline">$[1]^5 = [5]$</span></li>
+<li><span class="math-inline">$[1]^6 = [6] = [0]$</span></li>
+</ul>
+<p><span class="math-inline">$[2]$</span> 不是生成元，因为 <span class="math-inline">$\langle [2] \rangle = \{[0], [2], [4]\}$</span>。</p>
+<h2 id="n-次单位根群"><span class="math-inline">$n$</span> 次单位根群</h2>
+<p>复数乘法群 <span class="math-inline">$\mathbb{C}^\times$</span> 中的 <span class="math-inline">$n$</span> 次单位根：</p>
+<div class="math-display">$$\mu_n = \{e^{2\pi i k/n} \mid k = 0, 1, \ldots, n-1\}$$</div>
+<p>在乘法下构成 <span class="math-inline">$n$</span> 阶循环群，生成元是 <span class="math-inline">$e^{2\pi i/n}$</span>。</p>
+<p>以 <span class="math-inline">$n = 6$</span> 为例，6 次单位根均匀分布在复平面的单位圆上：</p>
+<div id="unit-roots-graph"></div>
+<script>
+  ;(function () {
+    const n = 6
+    const g = new Graph2D('#unit-roots-graph', {
+      width: 460,
+      height: 460,
+      xRange: [-1.6, 1.6],
+      yRange: [-1.6, 1.6],
+      padding: 40,
+      background: '#fafbfc',
+      defaultStroke: '#b0b8c4',
+      defaultLineWidth: 1,
+      pointColor: '#4a90d9',
+      pointRadius: 5,
+    })
+
+    // 坐标轴 + 单位圆
+    g.drawGrid({ color: '#f0f0f0' })
+    g.drawAxes({ xLabel: 'Re', yLabel: 'Im' })
+    g.circle(0, 0, 1, { stroke: '#b0b8c4', lineWidth: 1, fill: false })
+
+    // 画各个单位根以及连线
+    const roots = []
+    for (let k = 0; k < n; k++) {
+      const angle = (2 * Math.PI * k) / n
+      roots.push([Math.cos(angle), Math.sin(angle)])
+    }
+
+    // 连接相邻单位根（展示循环结构）
+    for (let k = 0; k < n; k++) {
+      const [x1, y1] = roots[k]
+      const [x2, y2] = roots[(k + 1) % n]
+      g.line(x1, y1, x2, y2, { stroke: '#4a90d9', lineWidth: 1, dash: [4, 3] })
+    }
+
+    // 从原点到生成元的向量
+    g.line(0, 0, roots[1][0], roots[1][1], {
+      stroke: '#e74c3c',
+      lineWidth: 1.5,
+    })
+
+    // 标注每个单位根
+    const labels = [
+      '$1$',
+      '$e^{2\\pi i/6}$',
+      '$e^{4\\pi i/6}$',
+      '$e^{6\\pi i/6}$',
+      '$e^{8\\pi i/6}$',
+      '$e^{10\\pi i/6}$',
+    ]
+    const offsets = [
+      [8, -8],     // k=0 (1,0) → 右上
+      [8, -12],    // k=1 → 右上
+      [-90, -12],  // k=2 → 左上
+      [-20, 10],   // k=3 (-1,0) → 左下
+      [-90, 8],    // k=4 → 左下
+      [8, 8],      // k=5 → 右下
+    ]
+
+    for (let k = 0; k < n; k++) {
+      const [x, y] = roots[k]
+      g.point(x, y, {
+        color: '#4a90d9',
+        label: labels[k],
+        labelOffset: offsets[k],
+        labelColor: '#333',
+      })
+    }
+
+    g.render()
+  })()
+</script>
+<h1 id="循环群的结构">循环群的结构</h1>
+<h2 id="定理循环群同构定理">定理：循环群同构定理</h2>
+<ol>
+<li><strong>无限循环群</strong>：无限循环群同构于 <span class="math-inline">$(\mathbb{Z}, +)$</span></li>
+<li><strong>有限循环群</strong>：<span class="math-inline">$n$</span> 阶循环群同构于 <span class="math-inline">$(\mathbb{Z}_n, +)$</span></li>
+</ol>
+<aside data-title="证明" class="editorial-aside"><p>设 <span class="math-inline">$G = \langle a \rangle$</span> 是循环群。</p>
+<p>定义映射 <span class="math-inline">$\phi: \mathbb{Z} \to G$</span>，<span class="math-inline">$n \mapsto a^n$</span>：</p>
+<ul>
+<li>若 <span class="math-inline">$G$</span> 无限，则 <span class="math-inline">$\phi$</span> 是双射，且 <span class="math-inline">$\phi(m+n) = a^{m+n} = a^m a^n = \phi(m)\phi(n)$</span>，故 <span class="math-inline">$G \cong \mathbb{Z}$</span></li>
+<li>若 <span class="math-inline">$|G| = n$</span>，则 <span class="math-inline">$a^n = e$</span>，令 <span class="math-inline">$\bar{n}$</span> 表示 <span class="math-inline">$n$</span> 的等价类，则 <span class="math-inline">$\phi(\bar{k}) = a^k$</span>，易验证这是双射且保持运算，故 <span class="math-inline">$G \cong \mathbb{Z}_n$</span></li>
+</ul>
+</aside>
+<p>这个定理告诉我们：所有循环群&quot;本质上&quot;就是 <span class="math-inline">$\mathbb{Z}$</span> 或 <span class="math-inline">$\mathbb{Z}_n$</span>！所以循环群的结构是完全清楚的。</p>
+<h1 id="生成元的判定">生成元的判定</h1>
+<h2 id="定理mathbbz_n-的生成元">定理：<span class="math-inline">$\mathbb{Z}_n$</span> 的生成元</h2>
+<p>在 <span class="math-inline">$\mathbb{Z}_n$</span> 中，<span class="math-inline">$[a]$</span> 是生成元当且仅当 <span class="math-inline">$\gcd(a, n) = 1$</span>。</p>
+<aside data-title="证明" class="editorial-aside"><p><span class="math-inline">$\langle [a] \rangle = \{[ka] \mid k \in \mathbb{Z}\}$</span>。
+若 <span class="math-inline">$\gcd(a, n) = d &gt; 1$</span>，则 <span class="math-inline">$a = d \cdot a&#39;$</span>，<span class="math-inline">$n = d \cdot n&#39;$</span>，有 <span class="math-inline">$na = d \cdot n&#39; \cdot a&#39; = 0$</span> 在 <span class="math-inline">$\mathbb{Z}_n$</span> 中，所以循环子群的阶为 <span class="math-inline">$n/d &lt; n$</span>，不能生成整个群。</p>
+<p>若 <span class="math-inline">$\gcd(a, n) = 1$</span>，则存在整数 <span class="math-inline">$s, t$</span> 使得 <span class="math-inline">$sa + tn = 1$</span>（贝祖定理），于是 <span class="math-inline">$[1] = [sa + tn] = [s][a]$</span>，故 <span class="math-inline">$[1]$</span> 可以由 <span class="math-inline">$[a]$</span> 的幂表示，故整个群可以生成。</p>
+</aside>
+<h2 id="推论欧拉函数">推论：欧拉函数</h2>
+<p><span class="math-inline">$\mathbb{Z}_n^\times = \{[a] \in \mathbb{Z}_n \mid \gcd(a, n) = 1\}$</span> 是乘法群，其阶为 <span class="math-inline">$\varphi(n)$</span>（欧拉函数）。</p>
+<p>例如：</p>
+<ul>
+<li><span class="math-inline">$\mathbb{Z}_6^\times = \{[1], [5]\}$</span>，<span class="math-inline">$\varphi(6) = 2$</span></li>
+<li><span class="math-inline">$\mathbb{Z}_7^\times = \{[1], [2], [3], [4], [5], [6]\}$</span>，<span class="math-inline">$\varphi(7) = 6$</span>（因为 <span class="math-inline">$7$</span> 是素数）</li>
+</ul>
+<blockquote>
+<p>💡 费马小定理：若 <span class="math-inline">$\gcd(a, p) = 1$</span>，则 <span class="math-inline">$a^{p-1} \equiv 1 \pmod{p}$</span>，这正是 <span class="math-inline">$| \mathbb{Z}_p^\times | = p-1$</span> 的拉格朗日定理的直接推论！</p>
+</blockquote>
+<h1 id="循环群的子群">循环群的子群</h1>
+<h2 id="定理循环群的子群">定理：循环群的子群</h2>
+<p>设 <span class="math-inline">$G = \langle a \rangle$</span> 是循环群。</p>
+<ol>
+<li><span class="math-inline">$G$</span> 的每个子群都是循环群</li>
+<li>若 <span class="math-inline">$|G| = n$</span>，则对每个 <span class="math-inline">$d \mid n$</span>，恰好有一个 <span class="math-inline">$d$</span> 阶子群</li>
+</ol>
+<aside data-title="证明" class="editorial-aside"><p>设 <span class="math-inline">$H \leq G$</span>。若 <span class="math-inline">$H = \{e\}$</span>，则 <span class="math-inline">$H = \langle e \rangle$</span> 是循环群。</p>
+<p>若 <span class="math-inline">$H \neq \{e\}$</span>，设 <span class="math-inline">$k$</span> 是使得 <span class="math-inline">$a^k \in H$</span> 的最小正整数。先证 <span class="math-inline">$H = \langle a^k \rangle$</span>：</p>
+<ul>
+<li>由构造，<span class="math-inline">$a^k \in H$</span>，故 <span class="math-inline">$\langle a^k \rangle \subseteq H$</span></li>
+<li>对任意 <span class="math-inline">$a^m \in H$</span>，用带余除法 <span class="math-inline">$m = qk + r$</span>，其中 <span class="math-inline">$0 \leq r &lt; k$</span>，则 <span class="math-inline">$a^r = a^{m-qk} \in H$</span>，由 <span class="math-inline">$k$</span> 的最小性得 <span class="math-inline">$r = 0$</span>，故 <span class="math-inline">$a^m = (a^k)^q \in \langle a^k \rangle$</span></li>
+</ul>
+<p>故 <span class="math-inline">$H = \langle a^k \rangle$</span> 是循环群。</p>
+<p>若 <span class="math-inline">$|G| = n$</span>，设 <span class="math-inline">$H = \langle a^k \rangle$</span>，则 <span class="math-inline">$|H| = n / \gcd(k, n)$</span>。反之，对每个 <span class="math-inline">$d \mid n$</span>，取 <span class="math-inline">$k = n/d$</span>，则 <span class="math-inline">$a^k$</span> 生成的子群阶为 <span class="math-inline">$n/k = d$</span>。</p>
+</aside>
+<h2 id="例子mathbbz_12-的子群">例子：<span class="math-inline">$\mathbb{Z}_{12}$</span> 的子群</h2>
+<p><span class="math-inline">$12$</span> 的因子有 <span class="math-inline">$1, 2, 3, 4, 6, 12$</span>，故 <span class="math-inline">$\mathbb{Z}_{12}$</span> 有唯一的：</p>
+<ul>
+<li><span class="math-inline">$1$</span> 阶子群：<span class="math-inline">$\{[0]\}$</span></li>
+<li><span class="math-inline">$2$</span> 阶子群：<span class="math-inline">$\{[0], [6]\}$</span></li>
+<li><span class="math-inline">$3$</span> 阶子群：<span class="math-inline">$\{[0], [4], [8]\}$</span></li>
+<li><span class="math-inline">$4$</span> 阶子群：<span class="math-inline">$\{[0], [3], [6], [9]\}$</span></li>
+<li><span class="math-inline">$6$</span> 阶子群：<span class="math-inline">$\{[0], [2], [4], [6], [8], [10]\}$</span></li>
+<li><span class="math-inline">$12$</span> 阶子群：<span class="math-inline">$\mathbb{Z}_{12}$</span> 本身</li>
+</ul>
+<h1 id="中国剩余定理循环群的应用">中国剩余定理：循环群的应用</h1>
+<h2 id="定理中国剩余定理群论版本">定理：中国剩余定理（群论版本）</h2>
+<p>若 <span class="math-inline">$\gcd(m, n) = 1$</span>，则 <span class="math-inline">$\mathbb{Z}_{mn} \cong \mathbb{Z}_m \times \mathbb{Z}_n$</span>。</p>
+<aside data-title="证明" class="editorial-aside"><p>定义 <span class="math-inline">$\phi: \mathbb{Z}_{mn} \to \mathbb{Z}_m \times \mathbb{Z}_n$</span>，<span class="math-inline">$[k]_{mn} \mapsto ([k]_m, [k]_n)$</span>。</p>
+<p>由于 <span class="math-inline">$\gcd(m, n) = 1$</span>，映射是：</p>
+<ul>
+<li><strong>单射</strong>：若 <span class="math-inline">$\phi([k]) = \phi([l])$</span>，则 <span class="math-inline">$k \equiv l \pmod{m}$</span> 且 <span class="math-inline">$k \equiv l \pmod{n}$</span>，由中国剩余定理，<span class="math-inline">$k \equiv l \pmod{mn}$</span>，故 <span class="math-inline">$[k] = [l]$</span></li>
+<li><strong>满射</strong>：两个有限群阶相等 (<span class="math-inline">$mn = mn$</span>)，单射即满射</li>
+</ul>
+<p>故为同构。</p>
+</aside>
+<h2 id="推论欧拉函数的乘法公式">推论：欧拉函数的乘法公式</h2>
+<p>若 <span class="math-inline">$\gcd(m, n) = 1$</span>，则 <span class="math-inline">$\varphi(mn) = \varphi(m) \cdot \varphi(n)$</span>。</p>
+<p>因为 <span class="math-inline">$|\mathbb{Z}_{mn}^\times| = \varphi(mn)$</span>，而 <span class="math-inline">$|\mathbb{Z}_m^\times \times \mathbb{Z}_n^\times| = \varphi(m)\varphi(n)$</span>，同构给出相等。</p>
+<h1 id="小结">小结</h1>
+<ul>
+<li>循环群由一个元素生成，结构完全清楚</li>
+<li>无限循环群同构于 <span class="math-inline">$\mathbb{Z}$</span>，<span class="math-inline">$n$</span> 阶循环群同构于 <span class="math-inline">$\mathbb{Z}_n$</span></li>
+<li><span class="math-inline">$\mathbb{Z}_n$</span> 的生成元是那些与 <span class="math-inline">$n$</span> 互质的元素，个数为 <span class="math-inline">$\varphi(n)$</span></li>
+<li>循环群的子群仍是循环群，对每个因子 <span class="math-inline">$d \mid n$</span>，有唯一的 <span class="math-inline">$d$</span> 阶子群</li>
+<li>循环群是理解更复杂群结构的基石</li>
+</ul>
+<h1 id="概念关系图">概念关系图</h1>
+<p>下图展示了本篇核心概念——循环群、生成元、结构定理、子群、应用——及其内部结构和相互关系：</p>
+<div class="concept-graph" data-src="/assets/data/graphs/cyclic-group-generator.json"></div>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%95%B0%E5%AD%A6/">#数学</a><a class="tag-inline" href="/tags/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/">#抽象代数</a><a class="tag-inline" href="/tags/%E7%BE%A4%E8%AE%BA/">#群论</a><a class="tag-inline" href="/tags/%E5%BE%AA%E7%8E%AF%E7%BE%A4/">#循环群</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E7%BE%A4/"><span class="pager-dir">← 上一篇</span><span class="pager-title">群 - 从具体到抽象</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2026/04/01/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-10-%E5%9F%9F%E6%89%A9%E5%BC%A0%EF%BC%9A%E8%B5%B0%E5%90%91%E4%BC%BD%E7%BD%97%E7%93%A6%E7%90%86%E8%AE%BA%E7%9A%84%E6%A1%A5%E6%A2%81/"><span class="pager-dir">下一篇 →</span><span class="pager-title">域扩张：走向伽罗瓦理论的桥梁</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E7%BE%A4/">
+          <span class="related-date">2026.03.26</span>
+          <span class="related-title">群 - 从具体到抽象</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/index/">
+          <span class="related-date">2026.03.25</span>
+          <span class="related-title">抽象代数概览</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/04/09/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-09-%E7%BE%A4%E5%90%8C%E6%80%81%E4%B8%8E%E5%90%8C%E6%9E%84/">
+          <span class="related-date">2026.04.09</span>
+          <span class="related-title">群同态与同构：群之间的映射</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E5%AD%90%E7%BE%A4%E4%B8%8E%E9%99%AA%E9%9B%86/">
+          <span class="related-date">2026.03.26</span>
+          <span class="related-title">子群与陪集：群的内部结构</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/04/10/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-10-%E7%8E%AF%E4%B8%8E%E5%9F%9F/">
+          <span class="related-date">2026.04.10</span>
+          <span class="related-title">环与域：两个运算的世界</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/04/08/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-08-%E6%AD%A3%E8%A7%84%E5%AD%90%E7%BE%A4%E4%B8%8E%E5%95%86%E7%BE%A4/">
+          <span class="related-date">2026.04.08</span>
+          <span class="related-title">正规子群与商群：陪集的代数结构</span>
+          <span class="related-cat">Math</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2026/03/27/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-27-%E5%BE%AA%E7%8E%AF%E7%BE%A4%E4%B8%8E%E7%94%9F%E6%88%90%E5%85%83/" data-page-id="2026/03/27/math/数学漫步/抽象代数/2026-03-27-循环群与生成元/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 20</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#循环群的定义">循环群的定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义">定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#通俗解释">通俗解释</a></li>
+<li class="toc-item toc-depth-0"><a href="#循环群的例子">循环群的例子</a></li>
+<li class="toc-item toc-depth-1"><a href="#整数加法群-mathbbz">整数加法群 $\mathbb{Z}$</a></li>
+<li class="toc-item toc-depth-1"><a href="#模-n-加法群-mathbbz_n">模 $n$ 加法群 $\mathbb{Z}_n$</a></li>
+<li class="toc-item toc-depth-1"><a href="#n-次单位根群">$n$ 次单位根群</a></li>
+<li class="toc-item toc-depth-0"><a href="#循环群的结构">循环群的结构</a></li>
+<li class="toc-item toc-depth-1"><a href="#定理循环群同构定理">定理：循环群同构定理</a></li>
+<li class="toc-item toc-depth-0"><a href="#生成元的判定">生成元的判定</a></li>
+<li class="toc-item toc-depth-1"><a href="#定理mathbbz_n-的生成元">定理：$\mathbb{Z}_n$ 的生成元</a></li>
+<li class="toc-item toc-depth-1"><a href="#推论欧拉函数">推论：欧拉函数</a></li>
+<li class="toc-item toc-depth-0"><a href="#循环群的子群">循环群的子群</a></li>
+<li class="toc-item toc-depth-1"><a href="#定理循环群的子群">定理：循环群的子群</a></li>
+<li class="toc-item toc-depth-1"><a href="#例子mathbbz_12-的子群">例子：$\mathbb{Z}_{12}$ 的子群</a></li>
+<li class="toc-item toc-depth-0"><a href="#中国剩余定理循环群的应用">中国剩余定理：循环群的应用</a></li>
+<li class="toc-item toc-depth-1"><a href="#定理中国剩余定理群论版本">定理：中国剩余定理（群论版本）</a></li>
+<li class="toc-item toc-depth-1"><a href="#推论欧拉函数的乘法公式">推论：欧拉函数的乘法公式</a></li>
+<li class="toc-item toc-depth-0"><a href="#小结">小结</a></li>
+<li class="toc-item toc-depth-0"><a href="#概念关系图">概念关系图</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script src="/assets/lib/concept-graph/concept-graph-loader.js"></script>
+</body>
+</html>

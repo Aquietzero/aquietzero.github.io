@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tags — NullSpace</title>
+  <meta name="description" content="Reading notes, mathematical structures, engineering thoughts, and quiet essays." />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/tags/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="Tags — NullSpace" />
+  <meta property="og:description" content="Reading notes, mathematical structures, engineering thoughts, and quiet essays." />
+  <meta property="og:url" content="https://aquietzero.github.io/tags/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="website" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-tags">
+  
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link is-active" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <section class="page-head page-head-flex">
+    <div>
+      <div class="page-kicker">LEXICON</div>
+      <h1 class="page-title">Tags <span class="page-title-count" id="tags-visible-count">105</span></h1>
+    </div>
+    <div class="tag-filter-wrap">
+      <input id="tag-filter-input" class="tag-filter-input" type="text" placeholder="筛选标签…" autocomplete="off" spellcheck="false" />
+    </div>
+  </section>
+
+  <div id="tags-container">
+    <section class="ma-tags-featured" id="tags-featured">
+      <a class="ma-ft" href="/tags/AI/" data-tag-item data-tag-name="ai">AI<sup>44</sup></a>
+      <a class="ma-ft" href="/tags/%E7%94%9F%E6%B4%BB/" data-tag-item data-tag-name="生活">生活<sup>32</sup></a>
+      <a class="ma-ft" href="/tags/%E5%AD%A6%E4%B9%A0/" data-tag-item data-tag-name="学习">学习<sup>26</sup></a>
+      <a class="ma-ft" href="/tags/%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0/" data-tag-item data-tag-name="强化学习">强化学习<sup>26</sup></a>
+      <a class="ma-ft" href="/tags/%E6%95%B0%E5%AD%A6/" data-tag-item data-tag-name="数学">数学<sup>26</sup></a>
+      <a class="ma-ft" href="/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/" data-tag-item data-tag-name="读书笔记">读书笔记<sup>23</sup></a>
+      <a class="ma-ft" href="/tags/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/" data-tag-item data-tag-name="深度学习">深度学习<sup>21</sup></a>
+      <a class="ma-ft" href="/tags/%E9%9A%8F%E7%AC%94/" data-tag-item data-tag-name="随笔">随笔<sup>20</sup></a>
+      <a class="ma-ft" href="/tags/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/" data-tag-item data-tag-name="抽象代数">抽象代数<sup>19</sup></a>
+      <a class="ma-ft" href="/tags/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E/" data-tag-item data-tag-name="游戏引擎">游戏引擎<sup>19</sup></a>
+      <a class="ma-ft" href="/tags/%E6%80%BB%E7%BB%93/" data-tag-item data-tag-name="总结">总结<sup>17</sup></a>
+      <a class="ma-ft" href="/tags/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/" data-tag-item data-tag-name="人工智能">人工智能<sup>14</sup></a>
+    </section>
+
+    <section class="ma-tags-grid" id="tags-grid">
+      
+      <a class="ma-t" href="/tags/%E7%BE%A4%E8%AE%BA/" data-tag-item data-tag-name="群论">
+        <span class="ma-t-name">群论</span>
+        <span class="ma-t-count">12</span>
+      </a>
+      <a class="ma-t" href="/tags/%E7%A2%B0%E6%92%9E%E6%A3%80%E6%B5%8B/" data-tag-item data-tag-name="碰撞检测">
+        <span class="ma-t-name">碰撞检测</span>
+        <span class="ma-t-count">11</span>
+      </a>
+      <a class="ma-t" href="/tags/%E9%92%A2%E7%90%B4/" data-tag-item data-tag-name="钢琴">
+        <span class="ma-t-name">钢琴</span>
+        <span class="ma-t-count">11</span>
+      </a>
+      <a class="ma-t" href="/tags/%E8%AF%AD%E8%A8%80/" data-tag-item data-tag-name="语言">
+        <span class="ma-t-name">语言</span>
+        <span class="ma-t-count">10</span>
+      </a>
+      <a class="ma-t" href="/tags/%E6%96%B9%E6%B3%95%E8%AE%BA/" data-tag-item data-tag-name="方法论">
+        <span class="ma-t-name">方法论</span>
+        <span class="ma-t-count">09</span>
+      </a>
+      <a class="ma-t" href="/tags/%E6%9E%B6%E6%9E%84/" data-tag-item data-tag-name="架构">
+        <span class="ma-t-name">架构</span>
+        <span class="ma-t-count">09</span>
+      </a>
+      <a class="ma-t" href="/tags/%E6%B8%B8%E6%88%8F/" data-tag-item data-tag-name="游戏">
+        <span class="ma-t-name">游戏</span>
+        <span class="ma-t-count">09</span>
+      </a>
+      <a class="ma-t" href="/tags/RNN/" data-tag-item data-tag-name="rnn">
+        <span class="ma-t-name">RNN</span>
+        <span class="ma-t-count">06</span>
+      </a>
+      <a class="ma-t" href="/tags/%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA/" data-tag-item data-tag-name="光线追踪">
+        <span class="ma-t-name">光线追踪</span>
+        <span class="ma-t-count">06</span>
+      </a>
+      <a class="ma-t" href="/tags/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90/" data-tag-item data-tag-name="数学分析">
+        <span class="ma-t-name">数学分析</span>
+        <span class="ma-t-count">06</span>
+      </a>
+      <a class="ma-t" href="/tags/%E6%A8%A1%E5%9E%8B/" data-tag-item data-tag-name="模型">
+        <span class="ma-t-name">模型</span>
+        <span class="ma-t-count">06</span>
+      </a>
+      <a class="ma-t" href="/tags/%E8%83%B6%E4%BD%AC/" data-tag-item data-tag-name="胶佬">
+        <span class="ma-t-name">胶佬</span>
+        <span class="ma-t-count">06</span>
+      </a>
+      <a class="ma-t" href="/tags/%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/" data-tag-item data-tag-name="自然语言处理">
+        <span class="ma-t-name">自然语言处理</span>
+        <span class="ma-t-count">06</span>
+      </a>
+      <a class="ma-t" href="/tags/%E8%A5%BF%E8%AF%AD/" data-tag-item data-tag-name="西语">
+        <span class="ma-t-name">西语</span>
+        <span class="ma-t-count">06</span>
+      </a>
+      <a class="ma-t" href="/tags/%E9%AB%98%E7%AD%89%E6%95%B0%E5%AD%A6/" data-tag-item data-tag-name="高等数学">
+        <span class="ma-t-name">高等数学</span>
+        <span class="ma-t-count">06</span>
+      </a>
+      <a class="ma-t" href="/tags/%E9%AB%98%E8%BE%BE/" data-tag-item data-tag-name="高达">
+        <span class="ma-t-name">高达</span>
+        <span class="ma-t-count">06</span>
+      </a>
+      <a class="ma-t" href="/tags/%E6%97%85%E6%B8%B8/" data-tag-item data-tag-name="旅游">
+        <span class="ma-t-name">旅游</span>
+        <span class="ma-t-count">05</span>
+      </a>
+      <a class="ma-t" href="/tags/%E6%B8%B2%E6%9F%93/" data-tag-item data-tag-name="渲染">
+        <span class="ma-t-name">渲染</span>
+        <span class="ma-t-count">05</span>
+      </a>
+      <a class="ma-t" href="/tags/%E6%B8%B8%E6%88%8F%E6%8A%80%E6%9C%AF/" data-tag-item data-tag-name="游戏技术">
+        <span class="ma-t-name">游戏技术</span>
+        <span class="ma-t-count">05</span>
+      </a>
+      <a class="ma-t" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA/" data-tag-item data-tag-name="计算机">
+        <span class="ma-t-name">计算机</span>
+        <span class="ma-t-count">05</span>
+      </a>
+      <a class="ma-t" href="/tags/AI%20Coding/" data-tag-item data-tag-name="ai coding">
+        <span class="ma-t-name">AI Coding</span>
+        <span class="ma-t-count">04</span>
+      </a>
+      <a class="ma-t" href="/tags/%E8%A3%85%E4%BF%AE/" data-tag-item data-tag-name="装修">
+        <span class="ma-t-name">装修</span>
+        <span class="ma-t-count">04</span>
+      </a>
+      <a class="ma-t" href="/tags/%E9%80%BB%E8%BE%91/" data-tag-item data-tag-name="逻辑">
+        <span class="ma-t-name">逻辑</span>
+        <span class="ma-t-count">04</span>
+      </a>
+      <a class="ma-t" href="/tags/GAN/" data-tag-item data-tag-name="gan">
+        <span class="ma-t-name">GAN</span>
+        <span class="ma-t-count">03</span>
+      </a>
+      <a class="ma-t" href="/tags/Harness%20Engineering/" data-tag-item data-tag-name="harness engineering">
+        <span class="ma-t-name">Harness Engineering</span>
+        <span class="ma-t-count">03</span>
+      </a>
+      <a class="ma-t" href="/tags/Transformer/" data-tag-item data-tag-name="transformer">
+        <span class="ma-t-name">Transformer</span>
+        <span class="ma-t-count">03</span>
+      </a>
+      <a class="ma-t" href="/tags/%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E6%9E%B6%E6%9E%84/" data-tag-item data-tag-name="大语言模型架构">
+        <span class="ma-t-name">大语言模型架构</span>
+        <span class="ma-t-count">03</span>
+      </a>
+      <a class="ma-t" href="/tags/%E6%97%A5%E8%AF%AD/" data-tag-item data-tag-name="日语">
+        <span class="ma-t-name">日语</span>
+        <span class="ma-t-count">03</span>
+      </a>
+      <a class="ma-t" href="/tags/%E7%89%A9%E7%90%86/" data-tag-item data-tag-name="物理">
+        <span class="ma-t-name">物理</span>
+        <span class="ma-t-count">03</span>
+      </a>
+      <a class="ma-t" href="/tags/%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B6/" data-tag-item data-tag-name="自注意力机制">
+        <span class="ma-t-name">自注意力机制</span>
+        <span class="ma-t-count">03</span>
+      </a>
+      <a class="ma-t" href="/tags/Godot/" data-tag-item data-tag-name="godot">
+        <span class="ma-t-name">Godot</span>
+        <span class="ma-t-count">02</span>
+      </a>
+      <a class="ma-t" href="/tags/jupyter%20notebook/" data-tag-item data-tag-name="jupyter notebook">
+        <span class="ma-t-name">jupyter notebook</span>
+        <span class="ma-t-count">02</span>
+      </a>
+      <a class="ma-t" href="/tags/%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B/" data-tag-item data-tag-name="大语言模型">
+        <span class="ma-t-name">大语言模型</span>
+        <span class="ma-t-count">02</span>
+      </a>
+      <a class="ma-t" href="/tags/%E5%BA%94%E7%94%A8/" data-tag-item data-tag-name="应用">
+        <span class="ma-t-name">应用</span>
+        <span class="ma-t-count">02</span>
+      </a>
+      <a class="ma-t" href="/tags/%E6%90%9C%E7%B4%A2/" data-tag-item data-tag-name="搜索">
+        <span class="ma-t-name">搜索</span>
+        <span class="ma-t-count">02</span>
+      </a>
+      <a class="ma-t" href="/tags/%E6%97%A5%E6%9C%AC/" data-tag-item data-tag-name="日本">
+        <span class="ma-t-name">日本</span>
+        <span class="ma-t-count">02</span>
+      </a>
+      <a class="ma-t" href="/tags/%E7%8E%AF%E8%AE%BA/" data-tag-item data-tag-name="环论">
+        <span class="ma-t-name">环论</span>
+        <span class="ma-t-count">02</span>
+      </a>
+      <a class="ma-t" href="/tags/%E9%85%8D%E7%BD%AE/" data-tag-item data-tag-name="配置">
+        <span class="ma-t-name">配置</span>
+        <span class="ma-t-count">02</span>
+      </a>
+      <a class="ma-t" href="/tags/Actor-Critic%E6%96%B9%E6%B3%95/" data-tag-item data-tag-name="actor-critic方法">
+        <span class="ma-t-name">Actor-Critic方法</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/AlphaGo/" data-tag-item data-tag-name="alphago">
+        <span class="ma-t-name">AlphaGo</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/AlphaGo%20Zero/" data-tag-item data-tag-name="alphago zero">
+        <span class="ma-t-name">AlphaGo Zero</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/APP/" data-tag-item data-tag-name="app">
+        <span class="ma-t-name">APP</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/ComfyUI/" data-tag-item data-tag-name="comfyui">
+        <span class="ma-t-name">ComfyUI</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/conda/" data-tag-item data-tag-name="conda">
+        <span class="ma-t-name">conda</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/D2C/" data-tag-item data-tag-name="d2c">
+        <span class="ma-t-name">D2C</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/GEB/" data-tag-item data-tag-name="geb">
+        <span class="ma-t-name">GEB</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/python/" data-tag-item data-tag-name="python">
+        <span class="ma-t-name">python</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/Q%E5%AD%A6%E4%B9%A0/" data-tag-item data-tag-name="q学习">
+        <span class="ma-t-name">Q学习</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/VAE/" data-tag-item data-tag-name="vae">
+        <span class="ma-t-name">VAE</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/Vibe%20Coding/" data-tag-item data-tag-name="vibe coding">
+        <span class="ma-t-name">Vibe Coding</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E4%BA%A4%E6%98%93/" data-tag-item data-tag-name="交易">
+        <span class="ma-t-name">交易</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E4%BA%BA%E7%B1%BB%E5%AF%B9%E9%BD%90/" data-tag-item data-tag-name="人类对齐">
+        <span class="ma-t-name">人类对齐</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E4%BB%B7%E6%A0%BC%E8%A1%8C%E4%B8%BA/" data-tag-item data-tag-name="价格行为">
+        <span class="ma-t-name">价格行为</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E4%BC%BD%E7%BD%97%E7%93%A6%E7%90%86%E8%AE%BA/" data-tag-item data-tag-name="伽罗瓦理论">
+        <span class="ma-t-name">伽罗瓦理论</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E5%8A%A8%E7%94%BB/" data-tag-item data-tag-name="动画">
+        <span class="ma-t-name">动画</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E5%90%8C%E6%80%81/" data-tag-item data-tag-name="同态">
+        <span class="ma-t-name">同态</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E5%90%8C%E6%9E%84/" data-tag-item data-tag-name="同构">
+        <span class="ma-t-name">同构</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E5%95%86%E7%8E%AF/" data-tag-item data-tag-name="商环">
+        <span class="ma-t-name">商环</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E5%95%86%E7%BE%A4/" data-tag-item data-tag-name="商群">
+        <span class="ma-t-name">商群</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E5%9B%9E%E5%BF%86/" data-tag-item data-tag-name="回忆">
+        <span class="ma-t-name">回忆</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E5%9F%9F/" data-tag-item data-tag-name="域">
+        <span class="ma-t-name">域</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E5%9F%9F%E6%89%A9%E5%BC%A0/" data-tag-item data-tag-name="域扩张">
+        <span class="ma-t-name">域扩张</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E5%9F%9F%E8%AE%BA/" data-tag-item data-tag-name="域论">
+        <span class="ma-t-name">域论</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E8%AE%AD%E7%BB%83/" data-tag-item data-tag-name="大模型训练">
+        <span class="ma-t-name">大模型训练</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E8%AE%AD%E7%BB%83/" data-tag-item data-tag-name="大语言模型训练">
+        <span class="ma-t-name">大语言模型训练</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E5%AD%90%E7%BE%A4/" data-tag-item data-tag-name="子群">
+        <span class="ma-t-name">子群</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E5%BE%80%E4%BA%8B/" data-tag-item data-tag-name="往事">
+        <span class="ma-t-name">往事</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E5%BE%AA%E7%8E%AF%E7%BE%A4/" data-tag-item data-tag-name="循环群">
+        <span class="ma-t-name">循环群</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E5%BE%B7%E8%AF%AD/" data-tag-item data-tag-name="德语">
+        <span class="ma-t-name">德语</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E5%BF%83%E7%90%86%E5%AD%A6/" data-tag-item data-tag-name="心理学">
+        <span class="ma-t-name">心理学</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E6%88%90%E5%8A%9F%E5%AD%A6/" data-tag-item data-tag-name="成功学">
+        <span class="ma-t-name">成功学</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E6%8C%87%E4%BB%A4%E5%BE%AE%E8%B0%83/" data-tag-item data-tag-name="指令微调">
+        <span class="ma-t-name">指令微调</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E6%8E%A8%E7%90%86/" data-tag-item data-tag-name="推理">
+        <span class="ma-t-name">推理</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E6%95%B0%E5%AD%97%E4%BA%BA/" data-tag-item data-tag-name="数字人">
+        <span class="ma-t-name">数字人</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E6%96%87%E6%9C%AC%E8%AF%AD%E9%9F%B3%E8%BD%AC%E6%8D%A2/" data-tag-item data-tag-name="文本语音转换">
+        <span class="ma-t-name">文本语音转换</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E6%99%BA%E8%83%BD%E4%BD%93/" data-tag-item data-tag-name="智能体">
+        <span class="ma-t-name">智能体</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E6%AD%A3%E8%A7%84%E5%AD%90%E7%BE%A4/" data-tag-item data-tag-name="正规子群">
+        <span class="ma-t-name">正规子群</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E6%B7%B1%E5%BA%A6Q%E5%AD%A6%E4%B9%A0/" data-tag-item data-tag-name="深度q学习">
+        <span class="ma-t-name">深度Q学习</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E6%B8%B2%E6%9F%93%E5%BC%95%E6%93%8E/" data-tag-item data-tag-name="渲染引擎">
+        <span class="ma-t-name">渲染引擎</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E6%BC%AB%E7%94%BB/" data-tag-item data-tag-name="漫画">
+        <span class="ma-t-name">漫画</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E7%90%86%E6%83%B3/" data-tag-item data-tag-name="理想">
+        <span class="ma-t-name">理想</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E7%AD%89%E4%BB%B7%E5%85%B3%E7%B3%BB/" data-tag-item data-tag-name="等价关系">
+        <span class="ma-t-name">等价关系</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/" data-tag-item data-tag-name="系统架构">
+        <span class="ma-t-name">系统架构</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E7%BD%AE%E6%8D%A2%E7%BE%A4/" data-tag-item data-tag-name="置换群">
+        <span class="ma-t-name">置换群</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E8%92%99%E5%9C%B0%E5%8D%A1%E7%BD%97%E6%A0%91/" data-tag-item data-tag-name="蒙地卡罗树">
+        <span class="ma-t-name">蒙地卡罗树</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E8%A5%BF%E7%8F%AD%E7%89%99/" data-tag-item data-tag-name="西班牙">
+        <span class="ma-t-name">西班牙</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E8%A7%A3%E7%A0%81/" data-tag-item data-tag-name="解码">
+        <span class="ma-t-name">解码</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E8%AE%AD%E7%BB%83/" data-tag-item data-tag-name="训练">
+        <span class="ma-t-name">训练</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E8%AE%B0%E5%BF%86/" data-tag-item data-tag-name="记忆">
+        <span class="ma-t-name">记忆</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/" data-tag-item data-tag-name="设计模式">
+        <span class="ma-t-name">设计模式</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E9%81%97%E4%BC%A0%E7%AE%97%E6%B3%95/" data-tag-item data-tag-name="遗传算法">
+        <span class="ma-t-name">遗传算法</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E9%99%AA%E9%9B%86/" data-tag-item data-tag-name="陪集">
+        <span class="ma-t-name">陪集</span>
+        <span class="ma-t-count">01</span>
+      </a>
+      <a class="ma-t" href="/tags/%E9%9B%86%E5%90%88%E8%AE%BA/" data-tag-item data-tag-name="集合论">
+        <span class="ma-t-name">集合论</span>
+        <span class="ma-t-count">01</span>
+      </a>
+    </section>
+  </div>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

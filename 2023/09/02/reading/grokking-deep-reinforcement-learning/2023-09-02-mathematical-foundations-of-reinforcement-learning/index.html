@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mathematical foundations of reinforcement learning — NullSpace</title>
+  <meta name="description" content="Complex sequential decision-making under uncertainty. - Complex : the agents may be learning in environments with vast state and action spaces. - Sequantial : in many problems, there are delayed conse…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2023/09/02/reading/grokking-deep-reinforcement-learning/2023-09-02-mathematical-foundations-of-reinforcement-learning/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="Mathematical foundations of reinforcement learning — NullSpace" />
+  <meta property="og:description" content="Complex sequential decision-making under uncertainty. - Complex : the agents may be learning in environments with vast state and action spaces. - Sequantial : in many problems, there are delayed conse…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2023/09/02/reading/grokking-deep-reinforcement-learning/2023-09-02-mathematical-foundations-of-reinforcement-learning/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        
+        <time datetime="2023-09-02T00:00:00.000Z">2023.09.02</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.3k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 5 分钟</span>
+      </div>
+      <h1 class="article-title">Mathematical foundations of reinforcement learning</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>Complex sequential decision-making under uncertainty.</p>
+<ul>
+<li><strong>Complex</strong>: the agents may be learning in environments with vast state and action spaces.</li>
+<li><strong>Sequantial</strong>: in many problems, there are delayed consequences.</li>
+<li><strong>Uncertainty</strong>: we don’t know the actual inner workings of the world to understand how our actions affect it.</li>
+</ul>
+<p>A mathematical framework known as <strong>Markov decision processes (MDPs)</strong> is used to represent these kinds of problems. The general framework of MDPs allows us to model virtually any complex sequential decision-making problem under uncertainty in a way that RL agents can interact with and learn to solve solely through experience.</p>
+<h2 id="components-of-reinforcement-learning">Components of reinforcement learning</h2>
+<p>The two core components in RL are the <strong>agent</strong> and the <strong>environment</strong>. The agetn is the decision maker, and is the solution to a problem. The environment is the representation of a problem.</p>
+<p><img src="/assets/images/2023-09-02-mathematical-foundations-of-reinforcement-learning/the-reinforcement-learning-interaction-cycle.png" alt="the-reinforcement-learning-interaction-cycle" loading="lazy"></p>
+<h3 id="the-agent-the-decision-maker">The agent: The decision maker</h3>
+<p>Most agents have a three-step process:</p>
+<ul>
+<li><strong>Interaction</strong>: a way to gather data for learning</li>
+<li><strong>Evaluate</strong>: current behavior</li>
+<li><strong>Improve</strong>: inner components that allows them to improve their overall performance</li>
+</ul>
+<p><img src="/assets/images/2023-09-02-mathematical-foundations-of-reinforcement-learning/three-internal-steps.png" alt="three-internal-steps" loading="lazy"></p>
+<h3 id="the-environment-everything-else">The environment: everything else</h3>
+<p>Most real-world decision-making problems can be expressed as RL environments. A common way to represent decision-making processes in RL is by modeling the problem using a mathematical framework known as <strong>Markov decision processes (MDPs)</strong>. <em>In RL, we assume all environments have an MDP working under the hood</em>.</p>
+<p>The environment is represented by a set of variables related to the problem. <em>The combination of all the possible values this set of variables can take is referred to as the <strong>state space</strong>.</em> A <strong>state</strong> is a specific set of values the variables take at any given time.</p>
+<p>The set of variables the agent perceives at any given time is called an <strong>observation</strong>. The combination of all possible values these variables can take is the <strong>observation space</strong>.</p>
+<p>At every state, the environment makes available a set of actions the agent can choose from. The set of all actions in all states is referred to as the <strong>action space</strong>.</p>
+<p>The agent attempts to influence the environment through these actions. The environment may change states as a response to the agent’s action. The function that is responsible for this transition is called the <strong>transition function</strong>.</p>
+<p>After a transition, the environment emits a new observation. The environment may also provide a reward signal as a response. The function responsible for this mapping is called the <strong>reward function</strong>. The set of transition and reward function is referred to as the <strong>model</strong> **of the environment.</p>
+<h3 id="agent-environment-interaction-cycle">Agent-environment interaction cycle</h3>
+<p>To represent the ability to interact with an environment in an MDP, we need states, observations, actions, a transition, and a reward function.</p>
+<p><img src="/assets/images/2023-09-02-mathematical-foundations-of-reinforcement-learning/agent-environment-interaction.png" alt="agent-environment-interaction" loading="lazy"></p>
+<p>The interactions between the agent and the environment go on for several cycles. Each
+cycle is called a <strong>time step</strong>. The set of the observation (or state), the action, the reward, and the new observation (or new state) is called an <strong>experience tuple</strong>.</p>
+<h2 id="mdps-the-engine-of-the-environment">MDPs: The engine of the environment</h2>
+<h3 id="states-specific-configuarations-of-the-environment">States: Specific configuarations of the environment</h3>
+<p>A <strong>state</strong> is a unique and self-contained configuration of the problem. The set of all possible states, the state space, is defined as the set <span class="math-inline">$S$</span>.</p>
+<p>The probability of the next state, given the current state and action, is independent of the history of interactions. This memoryless property of MDPs is known as the Markov property.</p>
+<div class="math-display">$$
+P(S_{t + 1} | S_t, A_t) = P(S_{t+1}|S_t, A_t, S_{t-1}, A_{t-1}, \dots)
+$$</div>
+<p>The set of all states in the MDP is denoted <span class="math-inline">$S^+$</span>. The set of starting or initial states, denoted <span class="math-inline">$S^i$</span>. The set of all non-terminal states is denoted <span class="math-inline">$S$</span>.</p>
+<p><img src="/assets/images/2023-09-02-mathematical-foundations-of-reinforcement-learning/state-in-frozen-lake-env.png" alt="state-in-frozen-lake-env" loading="lazy"></p>
+<h3 id="actions-a-mechanism-to-influence-the-environment">Actions: A mechanism to influence the environment</h3>
+<p>MDPs make available a set of actions <span class="math-inline">$A$</span> that depends on the state. In fact, <span class="math-inline">$A$</span> is a function that takes a state as an argument, that is, <span class="math-inline">$A(s)$</span>. This function returns a set of available actions for state <span class="math-inline">$s$</span>.</p>
+<p><img src="/assets/images/2023-09-02-mathematical-foundations-of-reinforcement-learning/the-frozen-lake-env-actions.png" alt="the-frozen-lake-env-actions" loading="lazy"></p>
+<p><strong>For generalization, terminal states are defined as states with all actions with deterministic transitions to themselves.</strong></p>
+<h3 id="transition-function-consequences-of-agent-actions">Transition function: Consequences of agent actions</h3>
+<p>The way the environment changes as a response to actions is referred to as the <strong>state-trainsition probabilities</strong>, or, the <strong>transition function</strong>, and is denoted by <span class="math-inline">$T(s, a, s&#39;)$</span>. <em>The transition function <span class="math-inline">$T$</span> maps <span class="math-inline">$s, a, s&#39;$</span> to a probability</em>. It can also be represented as <span class="math-inline">$T(s, a)$</span> and return a dictionary with the next states for its keys and probabilities for its values.</p>
+<p>The transition function is defined as</p>
+<div class="math-display">$$
+p(s&#39;|s, a) = P(S_t = s&#39;|S_{t - 1} = s, A_{t - 1} = a) \\
+\sum_{s&#39; \in S} p(s&#39;|s, a) = 1, \forall s \in S, \forall a \in A(s)
+$$</div>
+<p><strong>One key assumption of many RL (and DRL) algorithms is that this distribution is stationary.</strong></p>
+<p><img src="/assets/images/2023-09-02-mathematical-foundations-of-reinforcement-learning/transition-functions-of-frozen-lake-env.png" alt="transition-functions-of-frozen-lake-env" loading="lazy"></p>
+<h3 id="reward-signal">Reward signal</h3>
+<p>The reward function <span class="math-inline">$R$</span> maps a transition tuple <span class="math-inline">$s, a, s&#39;$</span> to a scalar. The reward function gives a numeric signal of goodness to transitions. With that, we can compute the marginalization over next states in <span class="math-inline">$R(s,a,s&#39;)$</span> to obtain <span class="math-inline">$R(s,a)$</span>, and the marginalization over actions in <span class="math-inline">$R(s,a)$</span> to get <span class="math-inline">$R(s)$</span>.</p>
+<div class="math-display">$$
+r(s,a,s&#39;) = \Bbb E[R_t | S_{t-1} = s, A_{t-1} = a, S_t = s&#39;] \\
+R_t \in R \sub \R
+$$</div>
+<p>The reward of <span class="math-inline">$s, a, s&#39;$</span> tuple is the expectation of reward at time step <span class="math-inline">$t$</span> given the tuple. The reward at time step <span class="math-inline">$t$</span> comes from a set of all rewards <span class="math-inline">$R$</span>, which is a subset of all real numbers.</p>
+<p><img src="/assets/images/2023-09-02-mathematical-foundations-of-reinforcement-learning/reward-signal-for-states.png" alt="reward-signal-for-states" loading="lazy"></p>
+<h3 id="horizon-time-changes-whats-optimal">Horizon: Time changes what’s optimal</h3>
+<p>We can represent time in MDPs as well. A <strong>time step</strong> is a global clock syncing all parties and discretizing time. An <strong>episodic</strong> <strong>task</strong> is a task in which there’s a finite number of time steps, either because the clock stops or because the agent reaches a terminal state. There are also <strong>continuing tasks</strong>, which are tasks that go on forever.</p>
+<p>Episodic and continuing tasks can also be defined from the agent’s perspective. It is called <strong>planning horizon</strong>. On the other hand, a <strong>finite horizon</strong> is a planning horizon in which the agent knows that task will terminate in a finite number of time steps. On the other hand, an <strong>infinite horizon</strong> is when the agent doesn’t have a predetermined time step limit, so the agent plans for an infinite number of time steps.</p>
+<h3 id="discount-the-future-is-uncertain-value-it-less">Discount: The future is uncertain, value it less</h3>
+<p>Because of the possibility of infinite sequences of time steps in infinite horizon tasks, we need a way to discount the value of rewards over time. It is common to use a positive real value less than one to exponentially discount the value of future rewards.</p>
+<p>This number is called the <strong>discount factor</strong>, or <strong>gamma</strong>.</p>
+<p><img src="/assets/images/2023-09-02-mathematical-foundations-of-reinforcement-learning/effect-of-discount-factor.png" alt="effect-of-discount-factor" loading="lazy"></p>
+<p>💡 Interestingly, gamma is part of the MDP definition: the problem, and not the agent.</p>
+<p>The sum of all rewards obtained during the course of an episode is referred to as the return.</p>
+<div class="math-display">$$
+G_t = R_{t+1} + R_{t+2} + \cdots + R_T
+$$</div>
+<p>The discount factor is used to downweight rewards that occur later during the episode.</p>
+<div class="math-display">$$
+\begin{align*}
+G_t &amp;= R_{t+ 1} + \gamma R_{t+2} + \gamma^2 R_{t+3} + \cdots + \gamma^{T-1} R_T \\
+&amp;= \sum_{k=0}^\infty \gamma^k R_{t+k+1}
+\end{align*}
+$$</div>
+<p>It can also be represented by recursive definition.</p>
+<div class="math-display">$$
+G_t = R_{t+1} + \gamma G_{t+1}
+$$</div>
+<p>💡 MDPs vs. POMDPs</p>
+<p><span class="math-inline">$\textbf{MDP}(S, A, T, R, S_\theta, \gamma, H)$</span> have state space <span class="math-inline">$S$</span>, action space <span class="math-inline">$A$</span>, transition function <span class="math-inline">$T$</span>, reward signal <span class="math-inline">$R$</span>. They also has a set of initial states distribution <span class="math-inline">$S_\theta$</span>, the discount factor <span class="math-inline">$\gamma$</span>, and the horizon <span class="math-inline">$H$</span>.</p>
+<p><span class="math-inline">$\textbf{POMDP}(S, A, T, R, S_\theta, \gamma, H, O, \varepsilon)$</span> adds the observation space <span class="math-inline">$O$</span> and an emission probability <span class="math-inline">$\varepsilon$</span> that defines the probability of showing an observation <span class="math-inline">$o_t$</span> given a state <span class="math-inline">$s_t$</span>.</p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/AI/">#AI</a><a class="tag-inline" href="/tags/%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0/">#强化学习</a><a class="tag-inline" href="/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/">#读书笔记</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2023/08/25/reading/grokking-deep-reinforcement-learning/2023-08-25-introduction/"><span class="pager-dir">← 上一篇</span><span class="pager-title">Introduction</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2023/09/05/reading/grokking-deep-reinforcement-learning/2023-09-05-balancing-immediate-and-long-term-goals/"><span class="pager-dir">下一篇 →</span><span class="pager-title">Balancing immediate and long-term goals</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2023/08/25/reading/grokking-deep-reinforcement-learning/2023-08-25-introduction/">
+          <span class="related-date">2023.08.25</span>
+          <span class="related-title">Introduction</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2023/09/20/reading/grokking-deep-reinforcement-learning/2023-09-20-improving-agents-behaviors/">
+          <span class="related-date">2023.09.20</span>
+          <span class="related-title">Improving Agent&#39;s Behaviors</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2023/09/25/reading/grokking-deep-reinforcement-learning/2023-09-25-introduction-to-value-based-deep-reinforcement-learning/">
+          <span class="related-date">2023.09.25</span>
+          <span class="related-title">Introduction to value-based deep reinforcement learning</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2023/09/25/reading/grokking-deep-reinforcement-learning/2023-09-25-more-stable-value-based-methods/">
+          <span class="related-date">2023.09.25</span>
+          <span class="related-title">More stable value-based methods</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2023/09/05/reading/grokking-deep-reinforcement-learning/2023-09-05-balancing-immediate-and-long-term-goals/">
+          <span class="related-date">2023.09.05</span>
+          <span class="related-title">Balancing immediate and long-term goals</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2023/09/05/reading/grokking-deep-reinforcement-learning/index/">
+          <span class="related-date">2023.09.05</span>
+          <span class="related-title">Grokking Deep Reinforcement Learning</span>
+          <span class="related-cat">Reading</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2023/09/02/reading/grokking-deep-reinforcement-learning/2023-09-02-mathematical-foundations-of-reinforcement-learning/" data-page-id="2023/09/02/reading/grokking-deep-reinforcement-learning/2023-09-02-mathematical-foundations-of-reinforcement-learning/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 11</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#components-of-reinforcement-learning">Components of reinforcement learning</a></li>
+<li class="toc-item toc-depth-1"><a href="#the-agent-the-decision-maker">The agent: The decision maker</a></li>
+<li class="toc-item toc-depth-1"><a href="#the-environment-everything-else">The environment: everything else</a></li>
+<li class="toc-item toc-depth-1"><a href="#agent-environment-interaction-cycle">Agent-environment interaction cycle</a></li>
+<li class="toc-item toc-depth-0"><a href="#mdps-the-engine-of-the-environment">MDPs: The engine of the environment</a></li>
+<li class="toc-item toc-depth-1"><a href="#states-specific-configuarations-of-the-environment">States: Specific configuarations of the environment</a></li>
+<li class="toc-item toc-depth-1"><a href="#actions-a-mechanism-to-influence-the-environment">Actions: A mechanism to influence the environment</a></li>
+<li class="toc-item toc-depth-1"><a href="#transition-function-consequences-of-agent-actions">Transition function: Consequences of agent actions</a></li>
+<li class="toc-item toc-depth-1"><a href="#reward-signal">Reward signal</a></li>
+<li class="toc-item toc-depth-1"><a href="#horizon-time-changes-whats-optimal">Horizon: Time changes what’s optimal</a></li>
+<li class="toc-item toc-depth-1"><a href="#discount-the-future-is-uncertain-value-it-less">Discount: The future is uncertain, value it less</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

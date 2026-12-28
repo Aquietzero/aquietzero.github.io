@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>动画系统 — NullSpace</title>
+  <meta name="description" content="游戏会围绕一些角色进行——通常是人类或人性角色，有时候也会是动物或异形。引擎中的 角色动画系统（character animation system） 负责为角色灌输自然的动作。 角色动画的类型 赛璐璐动画 所有动画技术的前身是 传统动画 ，或 手绘动画 。这种动画的动感由连续快速显示一串静止图片所产生，这些图片称为 帧 。 赛璐璐动画（cel animation） 是传统动画的一个种类。赛璐璐是…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2022/03/04/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-03-04-%E5%8A%A8%E7%94%BB%E7%B3%BB%E7%BB%9F/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="动画系统 — NullSpace" />
+  <meta property="og:description" content="游戏会围绕一些角色进行——通常是人类或人性角色，有时候也会是动物或异形。引擎中的 角色动画系统（character animation system） 负责为角色灌输自然的动作。 角色动画的类型 赛璐璐动画 所有动画技术的前身是 传统动画 ，或 手绘动画 。这种动画的动感由连续快速显示一串静止图片所产生，这些图片称为 帧 。 赛璐璐动画（cel animation） 是传统动画的一个种类。赛璐璐是…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2022/03/04/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-03-04-%E5%8A%A8%E7%94%BB%E7%B3%BB%E7%BB%9F/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        
+        <time datetime="2022-03-04T00:00:00.000Z">2022.03.04</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>4.6k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 13 分钟</span>
+      </div>
+      <h1 class="article-title">动画系统</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>游戏会围绕一些角色进行——通常是人类或人性角色，有时候也会是动物或异形。引擎中的<strong>角色动画系统（character animation system）</strong>负责为角色灌输自然的动作。</p>
+<h1 id="角色动画的类型">角色动画的类型</h1>
+<h2 id="赛璐璐动画">赛璐璐动画</h2>
+<p>所有动画技术的前身是<strong>传统动画</strong>，或<strong>手绘动画</strong>。这种动画的动感由连续快速显示一串静止图片所产生，这些图片称为<strong>帧</strong>。<strong>赛璐璐动画（cel animation）</strong>是传统动画的一个种类。赛璐璐是透明的塑料片，上面可以绘画，把一连串含动画的赛璐璐放置在固定的手绘背景上，就能产生动感。</p>
+<h2 id="刚性层阶式动画">刚性层阶式动画</h2>
+<p>实现三维角色动画，最初的方法称为刚性层阶式动画（rigid hierarchical animation）。此方法中，角色由一堆刚性部分建模而成。</p>
+<h2 id="每顶点动画及变形目标">每顶点动画及变形目标</h2>
+<p><strong>每顶点动画（per-vertex animation）</strong>由画师为网格的顶点添加动画，这些动作数据导出游戏引擎之后，就能告诉引擎在运行时如何移动顶点。但由于这是一项数据密集的技术，所以在实时游戏中很少会用到。</p>
+<p><strong>变形目标动画（morph target animation）</strong>虽然也是由画师移动网格的顶点，但是仅制作相对少量的固定姿势，运行时将姿势混合，并且将过度状态进行线性插值。</p>
+<h2 id="蒙皮动画">蒙皮动画</h2>
+<p>**蒙皮动画（skinned animation）<strong>中，骨骼是由刚性的骨头构建而成的，这与刚性层阶动画一样，但是这些刚性的部件并不会显示，而是始终隐藏起来的。称为</strong>皮肤（skin）<strong>的圆滑三角形网格会绑定于骨骼上，其顶点会追踪</strong>关节（joint）**移动。蒙皮上的每个顶点按照权重绑定多个关节，当关节移动的时候，蒙皮可以自然拉伸。</p>
+<h1 id="骨骼">骨骼</h1>
+<p>**骨骼（skeleton）<strong>由刚性的</strong>关节（joint）**层阶结构所构成。由于骨骼是一个层级树状结构，所以可以通过关节树来表示。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-keyword">struct</span> <span class="hljs-title class_">Joint</span> {
+    Matrix4x3 m_invBindPose; <span class="hljs-comment">// 绑定姿势的逆变换</span>
+    <span class="hljs-type">const</span> <span class="hljs-type">char</span>* m_name; <span class="hljs-comment">// 人类可阅读的关节名字</span>
+    U8 m_iParent; <span class="hljs-comment">// 父索引</span>
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">Skeleton</span> {
+    U32 m_joinCount; <span class="hljs-comment">// 关节数目</span>
+    Joint* m_aJoint; <span class="hljs-comment">// 关节数组</span>
+}
+</code></pre></div>
+<h1 id="姿势">姿势</h1>
+<p>把关节任意旋转，平移，甚至缩放，就能为骨骼摆出各种姿势。一个关节的姿势定义为关节相对参考系的位置，定向和缩放。骨骼的姿势仅仅是其所有关节的姿势集合。</p>
+<h2 id="绑定姿势">绑定姿势</h2>
+<p><strong>绑定姿势（bind pose）</strong>是指把网格当做正常，没有蒙皮，完全不涉及骨骼的三角形网格来渲染的姿势。又叫 <strong>T 姿势（T-pose）</strong>，这是由于角色通常会站着，双腿稍微分开，双臂向左右伸直，形成 T 字形。</p>
+<h2 id="局部姿势">局部姿势</h2>
+<p>关节姿势最常见是相对于父关节指定的。相对父关节的姿势能令关节自然地移动。<strong>局部姿势（local pose）</strong>用于描述相对父的姿势，<strong>局部姿势存储为 SQT 格式（scale 缩放，quaternion 旋转以及 translation 平移）</strong>。</p>
+<p>关节姿势就是一个仿射变换，第 j 个关节可以表示为 <span class="math-inline">$4 \times 4$</span> 仿射变换矩阵 <span class="math-inline">$\textbf{P}_j$</span>，此矩阵由一个平移矢量 <span class="math-inline">$\textbf{T}_j$</span>，<span class="math-inline">$3 \times 3$</span> 对角缩放矩阵 <span class="math-inline">$\textbf{S}_j$</span>，及 <span class="math-inline">$3 \times 3$</span> 旋转矩阵 <span class="math-inline">$\textbf{R}_j$</span> 所构成，整个骨骼的姿势 <span class="math-inline">$\textbf{P}^{skeleton}$</span> 可以写成所有姿势 <span class="math-inline">$\textbf{P}_j$</span> 的集合。</p>
+<div class="math-display">$$
+\begin{align}
+\textbf{P}_j &amp;=
+\begin{bmatrix}
+\textbf{S}_j \textbf{R}_j &amp; \textbf{0} \\
+\textbf{T}_j &amp; 1
+\end{bmatrix} \\
+\textbf{P}^{skeleton} &amp;= \{ \textbf{P}_j \} \mid ^{N-1}_{j = 0}
+\end{align}
+$$</div>
+<aside class="editorial-aside"><p>💡 有些引擎不容许关节缩放，就会忽略 <span class="math-inline">$\textbf{S}_j$</span>，将其假定为单位矩阵。有些引擎会假设，如果用缩放，就使用统一缩放，即三个维度上缩放都相同。这样的好处是包围球不会变成椭球，也能减少存储空间。</p>
+</aside>
+<p>关节姿势表示如下：</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-keyword">struct</span> <span class="hljs-title class_">JointPose</span> {
+    Quaternion m_rot; <span class="hljs-comment">// Q</span>
+    Vector3 m_trans; <span class="hljs-comment">// T</span>
+    F32 m_scale; <span class="hljs-comment">// S 为统一缩放</span>
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">SkeletonPose</span> {
+  Skeleton* m_pSkeleton; <span class="hljs-comment">// 骨骼 + 关节数量</span>
+    JoinPose* m_aLocalPose; <span class="hljs-comment">// 多个局部关节姿势</span>
+}
+</code></pre></div>
+<h2 id="全局姿势">全局姿势</h2>
+<p>把关节姿势表示为模型空间或世界空间会很方便。这称为<strong>全局姿势（global pose）</strong>。任何关节的全局姿势（关节至模型空间的变换）可以写成：</p>
+<div class="math-display">$$
+\textbf{P}_{j \to M} = \prod^0_{i=j} \textbf{P}_{i \to \text{parent}(i)}
+$$</div>
+<p><code>SkeletonPose</code> 可以扩展为将全局姿势也存储在内。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-keyword">struct</span> <span class="hljs-title class_">SkeletonPose</span> {
+  Skeleton* m_pSkeleton; <span class="hljs-comment">// 骨骼 + 关节数量</span>
+    JoinPose* m_aLocalPose; <span class="hljs-comment">// 多个局部关节姿势</span>
+    Matrix44* m_aGlobalPose; <span class="hljs-comment">// 多个全局关节姿势</span>
+}
+</code></pre></div>
+<h1 id="动画片段">动画片段</h1>
+<p>游戏是互动体验，玩家能全权控制角色，因此游戏的动画不可能是一串很长的连续的帧。取而代之，游戏角色的移动都必须拆分为大量小粒度的动作。我们称这些个别的动作为<strong>动画片段（animation clip）</strong>，有时候简称动画。</p>
+<h2 id="局部时间线">局部时间线</h2>
+<p>每个动画片段各自有一条<strong>局部时间线（local timeline）</strong>，该时间线通常使用自变量 <span class="math-inline">$t$</span> 表示。变量 <span class="math-inline">$t$</span> 的每个值称为时间索引。</p>
+<p>动画师会在片段中指定的时间点上设置一些重要的姿势，这些姿势称为<strong>关键姿势（key pose）<strong>或</strong>关键帧（key frame）</strong>，然后计算机会采用线性或基于曲线的插值计算中间的姿势。由于动画引擎能够对姿势插值，我们实际上能在片段间的任何时间采样，不一定要在整数帧索引上采样。所以动画片段的时间线是<strong>连续</strong>的。</p>
+<h2 id="全局时间线">全局时间线</h2>
+<p>正如每个动画片段都有一个局部时间线，游戏里的每个角色都有一个全局时间线。要把动画片段映射至全局时间线，需要以下的信息：</p>
+<ul>
+<li>全局起始时间 <span class="math-inline">$\tau_{\text{start}}$</span></li>
+<li>其播放速率 <span class="math-inline">$R$</span></li>
+<li>其持续时间 <span class="math-inline">$T$</span></li>
+<li>循环次数 <span class="math-inline">$N$</span></li>
+</ul>
+<p>这样映射的方式如下，其中 <span class="math-inline">$t$</span> 为局部时间，<span class="math-inline">$\tau$</span> 为全局时间。</p>
+<div class="math-display">$$
+\begin{align}
+t &amp;= R(\tau - \tau_{\text{start}}) \\
+\tau &amp;= \tau_{\text{start}} + \frac{1}{R}t
+\end{align}
+$$</div>
+<h2 id="简单的动画数据格式">简单的动画数据格式</h2>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-keyword">struct</span> <span class="hljs-title class_">AnimationSample</span> {
+    JointPose* m_aJointPose; <span class="hljs-comment">// 关节姿势数组</span>
+}
+
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">AnimationClip</span> {
+    Skeleton* m_pSkeleton;
+    F32 m_framePerSecond;
+    U32 m_frameCount;
+    AnimationSample* m_aSamples; <span class="hljs-comment">// 采样数组</span>
+    <span class="hljs-type">bool</span> m_isLooping;
+}
+</code></pre></div>
+<h2 id="蒙皮及生成矩阵调色板">蒙皮及生成矩阵调色板</h2>
+<p>把三维网格顶点联系至骨骼的过程，称为<strong>蒙皮（skinning）</strong>。蒙皮用的网格是通过其顶点系上骨骼的，每个顶点可以绑定一个或多个关节。如果绑定一个关节，则其完全随关节移动，如果绑定至多个关节，则该顶点的位置就等于把它逐一绑至个别关节后的位置，再取加权平均。</p>
+<p>蒙皮的结构如下：</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-keyword">struct</span> <span class="hljs-title class_">SkinnedVertex</span> {
+    <span class="hljs-type">float</span> m_position[<span class="hljs-number">3</span>]; <span class="hljs-comment">// (Px, Py, Pz)</span>
+    <span class="hljs-type">float</span> m_normal[<span class="hljs-number">3</span>]; <span class="hljs-comment">// (Nx, Ny, Nz)</span>
+    <span class="hljs-type">float</span> m_u, m_v; <span class="hljs-comment">// 纹理坐标 (u, v)</span>
+    U8 m_jointIndx[<span class="hljs-number">4</span>]; <span class="hljs-comment">// 关节索引</span>
+    <span class="hljs-type">float</span> m_jointWeight[<span class="hljs-number">3</span>]; <span class="hljs-comment">// 关节权重，略去最后一个</span>
+}
+</code></pre></div>
+<h3 id="蒙皮矩阵">蒙皮矩阵</h3>
+<p>蒙皮网络的顶点会追随其绑定的关节而移动。<strong>蒙皮矩阵（skinning matrix）</strong>将网格顶点从原来的位置（绑定姿势）变换至骨骼的当前姿势。</p>
+<p>令模型空间下标为 <span class="math-inline">$M$</span>，唯一关节的空间为 <span class="math-inline">$J$</span>，最初的绑定姿势为 <span class="math-inline">$B$</span>，当前姿势为 <span class="math-inline">$C$</span>。考虑一个蒙皮至这个关节的顶点，在绑定姿势时，该顶点的空间位置为 <span class="math-inline">$\textbf{V}^B_M$</span>，蒙皮过程要计算出该顶点在当前姿势的模型空间位置 <span class="math-inline">$\textbf{V}^C_M$</span>。</p>
+<p><img src="/assets/images/2022-03-04-%E5%8A%A8%E7%94%BB%E7%B3%BB%E7%BB%9F/%E8%92%99%E7%9A%AE%E5%8F%98%E6%8D%A2.png" alt="" loading="lazy"></p>
+<p>用矩阵 <span class="math-inline">$\textbf{B}_{j \to M}$</span> 表示关节在模型空间的绑定姿势。此矩阵把点或矢量从关节 <span class="math-inline">$j$</span> 的空间变换至模型空间。用 <span class="math-inline">$\textbf{C}_{j \to M}$</span>表示关节的当前姿势，吧顶点从绑定姿势变换为当前姿势的方程如下。</p>
+<div class="math-display">$$
+\begin{align}
+\textbf{v}^C_M &amp;= \textbf{v}_j \textbf{C}_{j \to M} \\
+&amp;= \textbf{v}^B_M(\textbf{B}_{j \to M})^{-1} \textbf{C}_{j \to M} \\
+&amp;= \textbf{v}^B_M \textbf{K}_j
+\end{align} 
+$$</div>
+<p>其中联合后的矩阵 <span class="math-inline">$\textbf{K}_j = (\textbf{B}_{j \to M})^{-1} \textbf{C}_{j \to M}$</span> 称为<strong>蒙皮矩阵</strong>。</p>
+<h3 id="矩阵调色板">矩阵调色板</h3>
+<p>我们要为每个关节 <span class="math-inline">$j$</span> 计算其蒙皮矩阵 <span class="math-inline">$\textbf{K}_j$</span>，此数组称为<strong>矩阵调色板（matrix palette）</strong>。当要渲染一个蒙皮网格时，矩阵调色板便要传送至渲染引擎。渲染引擎为每个顶点查找调试板中合适的关节蒙皮矩阵，并用该矩阵把顶点从绑定姿势变换至当前姿势。</p>
+<aside class="editorial-aside"><p>💡 角色姿势随时间改变，其当前姿势矩阵 <span class="math-inline">$\textbf{C}_{j \to M}$</span> 就需要每帧更新。但绑定姿势是模型创建的时候确定下来的，所以 <span class="math-inline">$(\textbf{B}_{j \to M})^{-1}$</span> 通常会缓存于骨骼。动画引擎会预先计算每个关节的局部姿势 <span class="math-inline">$\textbf{C}_{j \to p(j)}$</span>，然后再将这些矩阵转换至全局姿势 <span class="math-inline">$\textbf{C}_{j \to M}$</span>，最后把全局姿势乘以对应的绑定姿势逆矩阵，以生成每个关节的蒙皮矩阵 <span class="math-inline">$\textbf{K}_j$</span>。</p>
+</aside>
+<p>当将一个顶点蒙皮至 <span class="math-inline">$N$</span> 个关节的时候，关节索引为 <span class="math-inline">$j_0$</span> 至 <span class="math-inline">$j_{N-1}$</span>，权重为 <span class="math-inline">$w_0$</span> 至 <span class="math-inline">$w_{N - 1}$</span>，则加权蒙皮矩阵的方程变为</p>
+<div class="math-display">$$
+\begin{align}
+\textbf{v}^C_M 
+&amp;= \sum^{N - 1}_{i = 0} w_{ij}\textbf{v}^B_M \textbf{K}_{j_i}
+\end{align} 
+$$</div>
+<p>其中 <span class="math-inline">$\textbf{K}_{j_i}$</span> 是关节 <span class="math-inline">$j_i$</span> 的蒙皮矩阵。</p>
+<h1 id="动画混合">动画混合</h1>
+<p>动画混合（animation blending）是指能令一个以上的动画片段对角色最终姿势起作用的技术。更准确地说，混合是把两个或更多的<strong>输入姿势</strong>结合，产生骨骼的<strong>输出姿势</strong>。</p>
+<aside class="editorial-aside"><p>💡 混合作用结合两个或以上的动画，自动产生大量新动画。比如通过混合负伤的及无负伤 的步行动画，可以生成两者之间不同负伤程度的步行动画。</p>
+</aside>
+<h2 id="线性插值混合">线性插值混合</h2>
+<p>给定两个骨骼姿势 <span class="math-inline">$\textbf{P}_A^{\text{skeleton}} = \{(\textbf{P}_A)_j\} |^{N - 1}_{j = 0}$</span> 及 <span class="math-inline">$\textbf{P}_B^{\text{skeleton}} = \{(\textbf{P}_B)_j\} |^{N - 1}_{j = 0}$</span>，我们希望求出此两极端的中间姿势 <span class="math-inline">$\textbf{P}_\text{LERP}^\text{skeleton}$</span>，可表达为</p>
+<div class="math-display">$$
+\begin{align}(\textbf{P}_\text{LERP})_j &amp;=
+\text{LERP}[(\textbf{P}_A)_j, (\textbf{P}_B)_j, \beta] \\
+&amp;= (1 - \beta)(\textbf{P}_A)_j
+ + \beta(\textbf{P}_B)_j\end{align}
+$$</div>
+<p>而整个骨骼的插值后姿势，仅仅是所有关节插值后姿势的集合：</p>
+<div class="math-display">$$
+\textbf{P}_\text{LERP}^{\text{skeleton}} = \{(\textbf{P}_\text{LERP})_j\} |^{N - 1}_{j = 0}
+$$</div>
+<aside class="editorial-aside"><p>💡 对两个骨骼姿势进行线性插值时，最自然的中间姿势通常是令关节独立在其父关节中间进行插值。换句话说，姿势混合通常在局部姿势进行。如果直接在模型空间混合全局姿势，其结果从生物力学上看显得不真实。</p>
+</aside>
+<h2 id="核心姿势">核心姿势</h2>
+<p>动画师通常会制定一组核心姿势（core pose），例如包括一个直立的核心姿势，一个蹲下姿势，一个躺下姿势等。只要确保角色的每个动画片段以某核心姿势开始，并以某核心姿势结束，就能简单把核心姿势匹配的片段链接成具 <span class="math-inline">$C^0$</span> 连续性动画。</p>
+<h2 id="时间性混合">时间性混合</h2>
+<p>给定两个于时间点 <span class="math-inline">$t_1$</span> 和 <span class="math-inline">$t_2$</span> 的姿势采样，一下方程可以求出位于此期间时间点 <span class="math-inline">$t$</span> 的姿势：</p>
+<div class="math-display">$$
+\begin{align}\textbf{P}_j(t) &amp;=
+\text{LERP}[\textbf{P}_j(t_1), \textbf{P}_j(t_2), \beta(t)] \\
+&amp;= (1 - \beta(t))\textbf{P}_j(t_1)
+ + \beta(t)\textbf{P}_j(t_2)\end{align}
+$$</div>
+<p>其中的混合因子 <span class="math-inline">$\beta(t)$</span> 为时间比率</p>
+<div class="math-display">$$
+\beta(t) = \frac{t - t_1}{t_2 - t_1}
+$$</div>
+<h2 id="方向性运动">方向性运动</h2>
+<ul>
+<li><strong>轴转移动（pivotal movement）</strong>，因为转身的时候是以垂直轴进行旋转的。</li>
+<li><strong>靶向移动（targeted movement）</strong>，使移动方向和面向方向相互独立的移动。</li>
+</ul>
+<p><img src="/assets/images/2022-03-04-%E5%8A%A8%E7%94%BB%E7%B3%BB%E7%BB%9F/%E6%96%B9%E5%90%91%E6%80%A7%E8%BF%90%E5%8A%A8.png" alt="" loading="lazy"></p>
+<h2 id="复杂的线性插值混合">复杂的线性插值混合</h2>
+<h3 id="一维线性插值混合">一维线性插值混合</h3>
+<p><img src="/assets/images/2022-03-04-%E5%8A%A8%E7%94%BB%E7%B3%BB%E7%BB%9F/%E4%B8%80%E7%BB%B4%E7%BA%BF%E6%80%A7%E6%8F%92%E5%80%BC%E6%B7%B7%E5%90%88.png" alt="" loading="lazy"></p>
+<p>LERP 混合可以扩展至多于两个动画片段，此技术称为<strong>一维线性插值混合（one-dimensional LERP blending）</strong>。任意数量的片段至于一个范围内，给定任意的 <span class="math-inline">$b$</span> 值，选取两个最近于该值的片段，并用以下方程混合两者。</p>
+<div class="math-display">$$
+\begin{align}\textbf{P}_j(t) &amp;=
+\text{LERP}[\textbf{P}_j(t_1), \textbf{P}_j(t_2), \beta(t)] \\
+&amp;= (1 - \beta(t))\textbf{P}_j(t_1)
+ + \beta(t)\textbf{P}_j(t_2)\end{align}
+$$</div>
+<p>其中 <span class="math-inline">$\beta$</span> 为</p>
+<div class="math-display">$$
+\beta = \frac{b - b_i}{b_{i+1} - b_i}, b \in [b_i, b_{i+1}]
+$$</div>
+<p>靶向移动可以看成是特殊的一维线性插值混合。</p>
+<p><img src="/assets/images/2022-03-04-%E5%8A%A8%E7%94%BB%E7%B3%BB%E7%BB%9F/%E9%9D%B6%E5%90%91%E8%BF%90%E5%8A%A8%E4%B8%8E%E6%B7%B7%E5%90%88.png" alt="" loading="lazy"></p>
+<h3 id="二维线性插值混合">二维线性插值混合</h3>
+<p>有时候我们想圆滑地同时改变角色动作的两个方面。例如我希望角色能用武器在水平及垂直方向瞄准。二维混合致涉及 4 个动画片段，这些片段位于正方形的四角。</p>
+<ul>
+<li>利用水平混合因子 <span class="math-inline">$b_x$</span> 求出两个中间姿势，一个在顶边两个动画片段中间，一个在底边两个片段中间。这两个姿势用简单的一维 LERP 混合求得。</li>
+<li>再使用垂直混合因子 <span class="math-inline">$b_y$</span>，把两个中间姿势用一维 LERP 混合求出最终姿势。</li>
+</ul>
+<p><img src="/assets/images/2022-03-04-%E5%8A%A8%E7%94%BB%E7%B3%BB%E7%BB%9F/%E4%BA%8C%E7%BB%B4%E7%BA%BF%E6%80%A7%E6%8F%92%E5%80%BC%E6%B7%B7%E5%90%88.png" alt="" loading="lazy"></p>
+<h2 id="骨骼分部混合">骨骼分部混合</h2>
+<p>人可以独立控制身体的不同部位。实现这种动作的方法之一是，<strong>骨骼分部混合（partial-skeleton blending）<strong>技术。骨骼分部混合在每关节设置不同的混合百分比，对每个关节 <span class="math-inline">$j$</span> 定义一个独立的混合百分比 <span class="math-inline">$\beta_j$</span>。整个骨骼的混合百分比集合 <span class="math-inline">$\{\beta_j\} |^{N-1}_{j=0}$</span> 有时候称为</strong>混合遮罩（blend mask）</strong>，因为这可以把某些关节混合百分比设置为 0，来掩盖那些关节。</p>
+<h2 id="加法混合">加法混合</h2>
+<p>**加法混合（additive blending）<strong>引入一种称为</strong>区别片段（difference clip）**的新类型动画。区别动画代表两段正常动画的区别，将其加进普通的动画片段，可以产生一些有趣的姿势和动作变化。</p>
+<p>给定骨骼中每个关节 <span class="math-inline">$j$</span> 的来源姿势 <span class="math-inline">$\textbf{S}_j$</span> 和参考姿势 <span class="math-inline">$\textbf{R}_j$</span>，区别姿势 <span class="math-inline">$\textbf{D}_j$</span> 可定义如下</p>
+<div class="math-display">$$
+\textbf{D}_j = \textbf{S}_j \textbf{R}_j^{-1}
+$$</div>
+<p>把区别姿势 <span class="math-inline">$\textbf{D}_j$</span> “加进”目标姿势 <span class="math-inline">$\textbf{T}_j$</span> 会产生新的加法姿势 <span class="math-inline">$\textbf{A}_j$</span>。</p>
+<div class="math-display">$$
+\textbf{A}_j = \textbf{D}_j \textbf{T}_j = (\textbf{S}_j \textbf{R}_j^{-1}) \textbf{T}_j
+$$</div>
+<h3 id="移动噪声">移动噪声</h3>
+<p>人在跑步的时候动作不尽相同，肯定会有所变化。加法混合可用于在完全重复的移动周期上叠加上随机性，反应和分心的表现。</p>
+<h1 id="后期处理">后期处理</h1>
+<p>一旦一个或多个动画片段生成骨骼的姿势，然后通过线性插值或加法混合把结果混合成一个姿势，在渲染角色之前，通常还要再修改姿势，此修改称为<strong>动画后期处理（animation post-processing）</strong>。</p>
+<h2 id="程序式动画">程序式动画</h2>
+<p><strong>程序式动画（procedural animation）</strong>是指任何在运行时生成的动画，这些动画并非由动画工具导出的数据所驱动的。</p>
+<h2 id="逆运动学">逆运动学</h2>
+<p><strong>正向运动学（forward kinematics）<strong>的输入是一组局部姿势，输出是一个全局姿势，以及每关节的蒙皮矩阵。<strong>逆运动学（inverse kinematics</strong>）输入是某关节想要的全局姿势，此输入称为</strong>末端受动器（end effector）</strong>，要求输出其他关节的局部姿势，是末端受动器能达到指定的位置。</p>
+<h1 id="动画架构系统">动画架构系统</h1>
+<p>多数动画系统由 3 个分明的软件层组成。</p>
+<ul>
+<li><strong>动画管道（animation pipeline）</strong>
+<ul>
+<li>对于游戏中每个含动画的角色及物体，动画管道为它们取得一个或多个动画片段及对应的混合因子作为输入，把这些片段混合后产生一个局部骨骼姿势作为输出。</li>
+<li>为骨骼计算一个全局姿势，以及生成蒙皮矩阵调色板供渲染引擎使用。</li>
+<li>为后期处理提供钩子，以便生成全局姿势及蒙版矩阵前可以修改局部姿势。</li>
+</ul>
+</li>
+<li><strong>动作状态机（ASM，action state machine）</strong>
+<ul>
+<li>ASM 位于动画管道之上，并提供以状态驱动的动画接口供所有高层游戏代码之用。</li>
+<li>ASM 确保角色从一个状态圆滑地过渡到另一个状态。</li>
+</ul>
+</li>
+<li><strong>动画控制器（animation controller）</strong>
+<ul>
+<li>每个控制器是特别为管理某个角色行为模式而设置的。</li>
+</ul>
+</li>
+</ul>
+<h2 id="动画管道">动画管道</h2>
+<p>此管道的各个阶段如下</p>
+<ul>
+<li><strong>片段解压及姿势提取</strong>：在此阶段中，每个片段的数据会被压缩，并提取所需时间索引的静态姿势。此阶段的输出是每个输入片段一个局部骨骼姿势。</li>
+<li><strong>姿势混合</strong>：通过全身 LERP 混合，分部 LERP 混合，或加法混合，把输入姿势结合在一起。本阶段的输出是一个对应骨骼中所有关节的局部姿势。</li>
+<li><strong>全局姿势生成</strong>：遍历骨骼层次结构，把局部关节串接以产生骨骼的全局姿势。</li>
+<li><strong>后期处理（可选）</strong>：输出最终姿势之前，有机会修改骨骼的局部及全局姿势。</li>
+<li><strong>重新计算全局姿势</strong>：许多种类的后期处理都需要全局姿势作为输入，但却只生成局部姿势作为输出，当执行了这种后期处理步骤，我们必须从修改后的局部姿势重新计算全局姿势。</li>
+<li><strong>矩阵调色板生成</strong>：把每个关节的全局姿势矩阵乘以对应的逆绑定姿势矩阵。本阶段的输出为渲染引擎所用的蒙皮矩阵调色板。</li>
+</ul>
+<p><img src="/assets/images/2022-03-04-%E5%8A%A8%E7%94%BB%E7%B3%BB%E7%BB%9F/%E5%8A%A8%E7%94%BB%E7%AE%A1%E9%81%93.png" alt="典型的动画管道" loading="lazy"></p>
+<p>典型的动画管道</p>
+<h2 id="数据结构">数据结构</h2>
+<h3 id="共享数据资源">共享数据资源</h3>
+<ul>
+<li><strong>骨骼</strong>：描述关节层次结构及其绑定姿势。</li>
+<li><strong>蒙皮网格</strong>：一个或多个可蒙皮至单个骨骼的网格。</li>
+<li><strong>动画片段</strong>：为每个角色骨骼制作的数百甚至数千个动画片段。</li>
+</ul>
+<p><img src="/assets/images/2022-03-04-%E5%8A%A8%E7%94%BB%E7%B3%BB%E7%BB%9F/%E5%85%B1%E4%BA%AB%E5%8A%A8%E7%94%BB%E8%B5%84%E6%BA%90UML.png" alt="共享动画资源的 UML 图" loading="lazy"></p>
+<p>共享动画资源的 UML 图</p>
+<h3 id="实例数据">实例数据</h3>
+<ul>
+<li><strong>片段状态</strong>：每个播放片段包含局部时钟和播放速率。</li>
+<li><strong>混合规格</strong>：描述哪些动画片段正在播放，以及这些片段如何混合在一起。</li>
+<li><strong>分部骨骼关节权重</strong>：每个节点对最终姿势的影响力会存储为一组关节权重。</li>
+<li><strong>局部姿势</strong>：一个 SQT 数组的数据结构，每个 SQT 对应于一个关节，存储成相对于父关节的骨骼最终姿势。</li>
+<li><strong>全局姿势</strong>：每个元素对应于一个关节，存储模型空间或者世界空间的最终骨骼姿势。</li>
+<li><strong>矩阵调色板</strong>：每个元素对应于一个关节，存储蒙皮矩阵，供渲染引擎之用。</li>
+</ul>
+<h1 id="动作状态机">动作状态机</h1>
+<p>在底层管道和游戏角色/其他动画系统客户端之间，通常会引入一个软件层。此软件层会实现为状态机，称为<strong>动作状态机（action state machine）<strong>或</strong>动画状态机（animation state machine）</strong>。</p>
+<h2 id="动画状态">动画状态</h2>
+<p>动画师，游戏设计师和程序员通常会一起合作创造游戏里中心角色的动画及控制系统。这些开发者需要一种方式描述角色 ASM 的状态，编排每个混合树结构，并在混合树种选择片段做输入。</p>
+<p>只需要四种原子混合节点类型就能构建任意复杂的混合树。分别为：</p>
+<ul>
+<li>片段</li>
+<li>二元 LERP 混合</li>
+<li>二元加法混合</li>
+<li>三元 LERP 混合</li>
+</ul>
+<p>下面是一个 Scheme 的状态描述例子</p>
+<div class="code-block" data-lang="lisp"><div class="code-block-header"><span class="code-lang">lisp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-lisp">(<span class="hljs-name">define-state</span> simple
+    <span class="hljs-symbol">:name</span> <span class="hljs-string">&quot;pirate-b-bump-back&quot;</span>
+    <span class="hljs-symbol">:clip</span> <span class="hljs-string">&quot;pirate-b-bump-back&quot;</span>
+    <span class="hljs-symbol">:flags</span> (<span class="hljs-name">anim-state-flag</span> no-adjst-to-ground)
+)
+
+(<span class="hljs-name">define-state</span> complex
+    <span class="hljs-symbol">:name</span> <span class="hljs-string">&quot;move-l-to-r:
+    :tree
+        (anim-node-lerp
+            (anim-node-clip &quot;</span>walk-l-to-r<span class="hljs-string">&quot;)
+            (anim-node-clip &quot;</span>run-l-to-r<span class="hljs-string">&quot;)
+        )
+)
+</span></code></pre></div>
+<h2 id="过渡">过渡</h2>
+<p>为了制作高质量的角色动画，我们必须小心处理动作状态机中的状态过渡，以确保动画链接之处不会出现突兀或粗糙的感觉。</p>
+<p>除非来源状态的最终姿势和目标状态的初始姿势完全一致，否则需要过渡来将状态从来源状态跳到目标状态。淡入和淡出是一个选项，但是有时候也需要在状态机中引入特殊的过渡状态来达到目的。</p>
+<p>过渡的参数可以为下面列出的</p>
+<ul>
+<li>来源及目标状态</li>
+<li>过渡类型</li>
+<li>持续时间</li>
+<li>淡入淡出的曲线类型</li>
+<li>过渡窗口（某些过渡只有在来源动画的局部时间位于某个窗口内才能进行）</li>
+</ul>
+<h3 id="过渡矩阵">过渡矩阵</h3>
+<p>过渡矩阵表明所有状态之间的过渡。</p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E/">#游戏引擎</a><a class="tag-inline" href="/tags/%E6%9E%B6%E6%9E%84/">#架构</a><a class="tag-inline" href="/tags/%E5%8A%A8%E7%94%BB/">#动画</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2022/02/23/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-02-23-%E6%B8%B2%E6%9F%93%E5%BC%95%E6%93%8E/"><span class="pager-dir">← 上一篇</span><span class="pager-title">渲染引擎</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2022/03/10/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-03-10-%E7%A2%B0%E6%92%9E%E5%8F%8A%E5%88%9A%E4%BD%93%E5%8A%A8%E5%8A%9B%E5%AD%A6/"><span class="pager-dir">下一篇 →</span><span class="pager-title">碰撞及刚体动力学</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2022/02/17/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/index/">
+          <span class="related-date">2022.02.17</span>
+          <span class="related-title">游戏引擎架构</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2022/02/17/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-02-17-%E6%A6%82%E8%BF%B0/">
+          <span class="related-date">2022.02.17</span>
+          <span class="related-title">概述</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/02/18/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-02-18-%E6%B8%B8%E6%88%8F%E5%BE%AA%E7%8E%AF%E5%8F%8A%E5%AE%9E%E6%97%B6%E6%A8%A1%E6%8B%9F/">
+          <span class="related-date">2022.02.18</span>
+          <span class="related-title">游戏循环及实时模拟</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/03/12/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-03-12-%E8%BF%90%E8%A1%8C%E6%97%B6%E6%B8%B8%E6%88%8F%E6%80%A7%E5%9F%BA%E7%A1%80%E7%B3%BB%E7%BB%9F/">
+          <span class="related-date">2022.03.12</span>
+          <span class="related-title">运行时游戏性基础系统</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/03/11/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-03-11-%E6%B8%B8%E6%88%8F%E6%80%A7%E7%B3%BB%E7%BB%9F/">
+          <span class="related-date">2022.03.11</span>
+          <span class="related-title">游戏性系统</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/02/18/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-02-18-%E4%BD%8E%E9%98%B6%E5%BC%95%E6%93%8E%E7%B3%BB%E7%BB%9F/">
+          <span class="related-date">2022.02.18</span>
+          <span class="related-title">低阶引擎系统</span>
+          <span class="related-cat"></span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2022/03/04/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-03-04-%E5%8A%A8%E7%94%BB%E7%B3%BB%E7%BB%9F/" data-page-id="2022/03/04/reading/游戏引擎架构/2022-03-04-动画系统/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 40</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#角色动画的类型">角色动画的类型</a></li>
+<li class="toc-item toc-depth-1"><a href="#赛璐璐动画">赛璐璐动画</a></li>
+<li class="toc-item toc-depth-1"><a href="#刚性层阶式动画">刚性层阶式动画</a></li>
+<li class="toc-item toc-depth-1"><a href="#每顶点动画及变形目标">每顶点动画及变形目标</a></li>
+<li class="toc-item toc-depth-1"><a href="#蒙皮动画">蒙皮动画</a></li>
+<li class="toc-item toc-depth-0"><a href="#骨骼">骨骼</a></li>
+<li class="toc-item toc-depth-0"><a href="#姿势">姿势</a></li>
+<li class="toc-item toc-depth-1"><a href="#绑定姿势">绑定姿势</a></li>
+<li class="toc-item toc-depth-1"><a href="#局部姿势">局部姿势</a></li>
+<li class="toc-item toc-depth-1"><a href="#全局姿势">全局姿势</a></li>
+<li class="toc-item toc-depth-0"><a href="#动画片段">动画片段</a></li>
+<li class="toc-item toc-depth-1"><a href="#局部时间线">局部时间线</a></li>
+<li class="toc-item toc-depth-1"><a href="#全局时间线">全局时间线</a></li>
+<li class="toc-item toc-depth-1"><a href="#简单的动画数据格式">简单的动画数据格式</a></li>
+<li class="toc-item toc-depth-1"><a href="#蒙皮及生成矩阵调色板">蒙皮及生成矩阵调色板</a></li>
+<li class="toc-item toc-depth-2"><a href="#蒙皮矩阵">蒙皮矩阵</a></li>
+<li class="toc-item toc-depth-2"><a href="#矩阵调色板">矩阵调色板</a></li>
+<li class="toc-item toc-depth-0"><a href="#动画混合">动画混合</a></li>
+<li class="toc-item toc-depth-1"><a href="#线性插值混合">线性插值混合</a></li>
+<li class="toc-item toc-depth-1"><a href="#核心姿势">核心姿势</a></li>
+<li class="toc-item toc-depth-1"><a href="#时间性混合">时间性混合</a></li>
+<li class="toc-item toc-depth-1"><a href="#方向性运动">方向性运动</a></li>
+<li class="toc-item toc-depth-1"><a href="#复杂的线性插值混合">复杂的线性插值混合</a></li>
+<li class="toc-item toc-depth-2"><a href="#一维线性插值混合">一维线性插值混合</a></li>
+<li class="toc-item toc-depth-2"><a href="#二维线性插值混合">二维线性插值混合</a></li>
+<li class="toc-item toc-depth-1"><a href="#骨骼分部混合">骨骼分部混合</a></li>
+<li class="toc-item toc-depth-1"><a href="#加法混合">加法混合</a></li>
+<li class="toc-item toc-depth-2"><a href="#移动噪声">移动噪声</a></li>
+<li class="toc-item toc-depth-0"><a href="#后期处理">后期处理</a></li>
+<li class="toc-item toc-depth-1"><a href="#程序式动画">程序式动画</a></li>
+<li class="toc-item toc-depth-1"><a href="#逆运动学">逆运动学</a></li>
+<li class="toc-item toc-depth-0"><a href="#动画架构系统">动画架构系统</a></li>
+<li class="toc-item toc-depth-1"><a href="#动画管道">动画管道</a></li>
+<li class="toc-item toc-depth-1"><a href="#数据结构">数据结构</a></li>
+<li class="toc-item toc-depth-2"><a href="#共享数据资源">共享数据资源</a></li>
+<li class="toc-item toc-depth-2"><a href="#实例数据">实例数据</a></li>
+<li class="toc-item toc-depth-0"><a href="#动作状态机">动作状态机</a></li>
+<li class="toc-item toc-depth-1"><a href="#动画状态">动画状态</a></li>
+<li class="toc-item toc-depth-1"><a href="#过渡">过渡</a></li>
+<li class="toc-item toc-depth-2"><a href="#过渡矩阵">过渡矩阵</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

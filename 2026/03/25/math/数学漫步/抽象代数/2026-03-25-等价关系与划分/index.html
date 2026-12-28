@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>等价关系与划分 - 抽象的分类法 — NullSpace</title>
+  <meta name="description" content="等价关系是抽象代数中极为重要的概念，它为我们提供了一种&quot;分类&quot;的方法。通过等价关系，我们可以把一个集合划分成若干个互不相交的子集，每个子集称为一个 等价类 。这个思想在后续学习群论中的商群、环论中的商环时将发挥关键作用。 等价关系 定义 设 R 是集合 A 上的一个二元关系（即 R \subseteq A \times A）。如果 R 满足以下三个性质，则称 R 是 A 上的一个 等价关系 ： 1…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-25-%E7%AD%89%E4%BB%B7%E5%85%B3%E7%B3%BB%E4%B8%8E%E5%88%92%E5%88%86/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="等价关系与划分 - 抽象的分类法 — NullSpace" />
+  <meta property="og:description" content="等价关系是抽象代数中极为重要的概念，它为我们提供了一种&quot;分类&quot;的方法。通过等价关系，我们可以把一个集合划分成若干个互不相交的子集，每个子集称为一个 等价类 。这个思想在后续学习群论中的商群、环论中的商环时将发挥关键作用。 等价关系 定义 设 R 是集合 A 上的一个二元关系（即 R \subseteq A \times A）。如果 R 满足以下三个性质，则称 R 是 A 上的一个 等价关系 ： 1…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-25-%E7%AD%89%E4%BB%B7%E5%85%B3%E7%B3%BB%E4%B8%8E%E5%88%92%E5%88%86/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Math/">Math</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2026-03-25T00:00:00.000Z">2026.03.25</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.8k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 5 分钟</span>
+      </div>
+      <h1 class="article-title">等价关系与划分 - 抽象的分类法</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>等价关系是抽象代数中极为重要的概念，它为我们提供了一种&quot;分类&quot;的方法。通过等价关系，我们可以把一个集合划分成若干个互不相交的子集，每个子集称为一个<strong>等价类</strong>。这个思想在后续学习群论中的商群、环论中的商环时将发挥关键作用。</p>
+<h1 id="等价关系">等价关系</h1>
+<h2 id="定义">定义</h2>
+<p>设 <span class="math-inline">$R$</span> 是集合 <span class="math-inline">$A$</span> 上的一个二元关系（即 <span class="math-inline">$R \subseteq A \times A$</span>）。如果 <span class="math-inline">$R$</span> 满足以下三个性质，则称 <span class="math-inline">$R$</span> 是 <span class="math-inline">$A$</span> 上的一个<strong>等价关系</strong>：</p>
+<ol>
+<li><strong>自反性</strong>：对所有 <span class="math-inline">$a \in A$</span>，有 <span class="math-inline">$a \sim a$</span></li>
+<li><strong>对称性</strong>：若 <span class="math-inline">$a \sim b$</span>，则 <span class="math-inline">$b \sim a$</span></li>
+<li><strong>传递性</strong>：若 <span class="math-inline">$a \sim b$</span> 且 <span class="math-inline">$b \sim c$</span>，则 <span class="math-inline">$a \sim c$</span></li>
+</ol>
+<p>我们用符号 <span class="math-inline">$\sim$</span> 表示等价关系。等价关系可以理解为一种&quot;相等&quot;的标准。它告诉我们哪些元素在<strong>某种意义</strong>下是&quot;相同的&quot;。一个级的小朋友是一个集合，那么“同班同学”是一个等价关系。</p>
+<ul>
+<li>小红 <span class="math-inline">$a$</span> 和自己是同班同学（自反性）</li>
+<li>如果小红 <span class="math-inline">$a$</span> 和小明 <span class="math-inline">$b$</span> 是同班同学，那么小明 <span class="math-inline">$b$</span> 和小红 <span class="math-inline">$a$</span> 也是同班同学（对称性）</li>
+<li>如果小红 <span class="math-inline">$a$</span> 和小明 <span class="math-inline">$b$</span> 是同班同学，且小明 <span class="math-inline">$b$</span> 和小华 <span class="math-inline">$c$</span> 是同班同学，那么小红 <span class="math-inline">$a$</span> 和小华 <span class="math-inline">$c$</span> 也是同班同学（传递性）</li>
+</ul>
+<p>等价关系，可以把一个集合划分为一些子集。就像“同班同学”这个关系，把一个级的小朋友划分为不同的班。</p>
+<h2 id="例子">例子</h2>
+<h3 id="整数模-n-的同余">整数模 <span class="math-inline">$n$</span> 的同余</h3>
+<p>定义整数 <span class="math-inline">$a, b$</span> 的关系 <span class="math-inline">$a \sim b$</span> 当且仅当 <span class="math-inline">$n \mid (a - b)$</span>，记作 <span class="math-inline">$a \equiv b \pmod{n}$</span>。</p>
+<p>验证：</p>
+<ul>
+<li>自反性：<span class="math-inline">$a - a = 0 \cdot n$</span>，故 <span class="math-inline">$a \equiv a \pmod{n}$</span></li>
+<li>对称性：若 <span class="math-inline">$a \equiv b \pmod{n}$</span>，则 <span class="math-inline">$n \mid (a-b)$</span>，故 <span class="math-inline">$n \mid (b-a)$</span>，所以 <span class="math-inline">$b \equiv a \pmod{n}$</span>。整除表示不太形象，若 <span class="math-inline">$a \equiv b \pmod{n}$</span>，那么存在整数 <span class="math-inline">$k$</span> 使得 <span class="math-inline">$a - b = k \cdot n$</span>，所以 <span class="math-inline">$b - a = -k \cdot n$</span>，所以 <span class="math-inline">$b \equiv a \pmod{n}$</span></li>
+<li>传递性：若 <span class="math-inline">$a \equiv b \pmod{n}$</span> 且 <span class="math-inline">$b \equiv c \pmod{n}$</span>，则 <span class="math-inline">$n \mid (a-b)$</span> 且 <span class="math-inline">$n \mid (b-c)$</span>，故 <span class="math-inline">$n \mid (a-c)$</span>，所以 <span class="math-inline">$a \equiv c \pmod{n}$</span></li>
+</ul>
+<h3 id="平面几何中的全等">平面几何中的全等</h3>
+<p>在平面几何中，三角形的全等关系是一个等价关系：</p>
+<ul>
+<li>自反性：每个三角形与自身全等</li>
+<li>对称性：若 <span class="math-inline">$\triangle ABC \cong \triangle DEF$</span>，则 <span class="math-inline">$\triangle DEF \cong \triangle ABC$</span></li>
+<li>传递性：若 <span class="math-inline">$\triangle ABC \cong \triangle DEF$</span> 且 <span class="math-inline">$\triangle DEF \cong \triangle GHI$</span>，则 <span class="math-inline">$\triangle ABC \cong \triangle GHI$</span></li>
+</ul>
+<h3 id="集合的势等势关系">集合的势（等势关系）</h3>
+<p>在所有集合构成的&quot;类&quot;上，定义关系：<span class="math-inline">$A \sim B$</span> 当且仅当 <span class="math-inline">$A$</span> 与 <span class="math-inline">$B$</span> 之间<strong>存在双射</strong>（即两个集合的元素可以一一对应）。这是一个等价关系。</p>
+<p>验证：</p>
+<ul>
+<li>自反性：<span class="math-inline">$A \to A$</span> 取恒等映射 <span class="math-inline">$\text{id}(x) = x$</span>，是双射</li>
+<li>对称性：若 <span class="math-inline">$f: A \to B$</span> 是双射，则 <span class="math-inline">$f^{-1}: B \to A$</span> 也是双射</li>
+<li>传递性：若 <span class="math-inline">$f: A \to B$</span> 和 <span class="math-inline">$g: B \to C$</span> 都是双射，则 <span class="math-inline">$g \circ f: A \to C$</span> 也是双射</li>
+</ul>
+<p>例如 <span class="math-inline">$\{1, 2, 3\} \sim \{a, b, c\}$</span>（都有 3 个元素，可以建立一一对应），而 <span class="math-inline">$\{1, 2, 3\} \not\sim \{a, b\}$</span>（3 个元素和 2 个元素之间不存在双射）。</p>
+<p>这个等价关系的每个等价类，就是&quot;大小相同&quot;的所有集合，而这个&quot;大小&quot;就是集合的<strong>基数</strong>（或<strong>势</strong>）。有限集合的基数就是元素个数；无限集合的基数则需要更细致的讨论——比如 <span class="math-inline">$\mathbb{N}$</span> 和 <span class="math-inline">$\mathbb{Z}$</span> 虽然&quot;看起来&quot;大小不同，但它们之间存在双射，所以基数相同。</p>
+<h3 id="非例子实数的大小关系">非例子：实数的大小关系</h3>
+<p>实数的大小关系 &quot;<span class="math-inline">$\leq$</span>&quot; 不是等价关系。虽然它满足自反性（<span class="math-inline">$a \leq a$</span>）和传递性（若 <span class="math-inline">$a \leq b$</span> 且 <span class="math-inline">$b \leq c$</span>，则 <span class="math-inline">$a \leq c$</span>），但不满足对称性（若 <span class="math-inline">$a \leq b$</span>，一般 <span class="math-inline">$b \leq a$</span> 不成立）。</p>
+<h1 id="等价类">等价类</h1>
+<h2 id="定义-2">定义</h2>
+<p>设 <span class="math-inline">$\sim$</span> 是集合 <span class="math-inline">$A$</span> 上的等价关系。对 <span class="math-inline">$a \in A$</span>，定义<strong>等价类（equivalent class）</strong>为：</p>
+<div class="math-display">$$
+[a] = \{x \in A \mid x \sim a\}
+$$</div>
+<p>其中 <span class="math-inline">$a$</span> 称为该等价类的<strong>代表元（representative）</strong>。</p>
+<h2 id="重要性质">重要性质</h2>
+<ol>
+<li><strong>非空性</strong>：每个等价类都非空，因为至少包含其代表元自身</li>
+<li><strong>互不相交</strong>：若 <span class="math-inline">$[a] \neq [b]$</span>，则 <span class="math-inline">$[a] \cap [b] = \emptyset$</span></li>
+<li><strong>覆盖全域</strong>：<span class="math-inline">$\bigcup_{[a] \in A/\sim} [a] = A$</span></li>
+</ol>
+<p>这三个性质说明：等价关系将集合 <span class="math-inline">$A$</span> 划分成若干互不相交的等价类的并。回到上面“同班同学”这个等价关系，将一个年级的小朋友分为若干个班，每个班就是一个等价类。每个班至少都会有一个学生（非空性），一个学生不会同时在两个班里（互不相交），所有班组成一个年级（覆盖全域）。</p>
+<h2 id="定理等价类与代表元">定理：等价类与代表元</h2>
+<p>若 <span class="math-inline">$a \sim b$</span>，则 <span class="math-inline">$[a] = [b]$</span>；若 <span class="math-inline">$a \nsim b$</span>，则 <span class="math-inline">$[a] \cap [b] = \emptyset$</span>。</p>
+<aside class="editorial-aside"><p><strong>证明</strong>：</p>
+<p>先证第一部分。设 <span class="math-inline">$a \sim b$</span>，要证 <span class="math-inline">$[a] = [b]$</span>。</p>
+<ul>
+<li>对任意 <span class="math-inline">$x \in [a]$</span>，有 <span class="math-inline">$x \sim a$</span>。由传递性及 <span class="math-inline">$a \sim b$</span>，得 <span class="math-inline">$x \sim b$</span>，故 <span class="math-inline">$x \in [b]$</span>。所以 <span class="math-inline">$[a] \subseteq [b]$</span>。</li>
+<li>同理可得 <span class="math-inline">$[b] \subseteq [a]$</span>。</li>
+<li>故 <span class="math-inline">$[a] = [b]$</span>。</li>
+</ul>
+<p>再证第二部分。设 <span class="math-inline">$a \nsim b$</span>，假设存在 <span class="math-inline">$x \in [a] \cap [b]$</span>，则 <span class="math-inline">$x \sim a$</span> 且 <span class="math-inline">$x \sim b$</span>。由对称性得 <span class="math-inline">$a \sim x$</span>，再由传递性得 <span class="math-inline">$a \sim b$</span>，与假设矛盾。故交集为空。</p>
+</aside>
+<h1 id="划分">划分</h1>
+<h2 id="定义-3">定义</h2>
+<p>集合 <span class="math-inline">$A$</span> 的一个<strong>划分（partition）<strong>是指把 <span class="math-inline">$A$</span> 分成若干个非空子集的并集，这些子集两两不相交。每个子集称为一个</strong>块</strong>或<strong>部分</strong>。</p>
+<h2 id="定理等价关系与划分的对应">定理：等价关系与划分的对应</h2>
+<p>集合 <span class="math-inline">$A$</span> 上的等价关系与 <span class="math-inline">$A$</span> 的划分是一一对应的。</p>
+<aside class="editorial-aside"><p><strong>证明</strong>：</p>
+<p>我们已经知道，每个等价关系确定一组等价类，这些等价类两两不相交且并为 <span class="math-inline">$A$</span>，故是一个划分。</p>
+<p>反过来，给定 <span class="math-inline">$A$</span> 的一个划分 <span class="math-inline">$\{A_i\}_{i \in I}$</span>，定义关系：<span class="math-inline">$a \sim b$</span> 当且仅当 <span class="math-inline">$a, b$</span> 属于同一个块 <span class="math-inline">$A_i$</span>。容易验证这是一个等价关系，且其等价类正是原来的各个块。</p>
+</aside>
+<p>这个定理揭示了等价关系的本质：它本质上就是对集合的一种&quot;分类&quot;或&quot;划分&quot;。</p>
+<h1 id="商集">商集</h1>
+<h2 id="定义-4">定义</h2>
+<p>设 <span class="math-inline">$\sim$</span> 是集合 <span class="math-inline">$A$</span> 上的等价关系。由所有等价类组成的集合称为<strong>商集</strong>，记作：</p>
+<div class="math-display">$$
+A/\sim = \{[a] \mid a \in A\}
+$$</div>
+<h2 id="例子-2">例子</h2>
+<h3 id="整数模-n-的剩余类">整数模 <span class="math-inline">$n$</span> 的剩余类</h3>
+<p>在模 <span class="math-inline">$n$</span> 的同余关系下，整数集 <span class="math-inline">$\mathbb{Z}$</span> 被划分为 <span class="math-inline">$n$</span> 个等价类：</p>
+<div class="math-display">$$
+[0], [1], [2], \ldots, [n-1]
+$$</div>
+<p>这 <span class="math-inline">$n$</span> 个类称为<strong>模 <span class="math-inline">$n$</span> 的剩余类</strong>或<strong>同余类</strong>。商集记作 <span class="math-inline">$\mathbb{Z}/n\mathbb{Z}$</span> 或 <span class="math-inline">$\mathbb{Z}_n$</span>。</p>
+<p>例如，<span class="math-inline">$\mathbb{Z}/3\mathbb{Z} = \{[0], [1], [2]\}$</span>，其中：</p>
+<ul>
+<li><span class="math-inline">$[0] = \{\ldots, -6, -3, 0, 3, 6, \ldots\}$</span></li>
+<li><span class="math-inline">$[1] = \{\ldots, -5, -2, 1, 4, 7, \ldots\}$</span></li>
+<li><span class="math-inline">$[2] = \{\ldots, -4, -1, 2, 5, 8, \ldots\}$</span></li>
+</ul>
+<h1 id="同余运算来自等价关系的运算">同余运算：来自等价关系的运算</h1>
+<p>等价关系的一个重要应用是可以在商集上定义运算。</p>
+<h2 id="定理同余运算的良定义性">定理：同余运算的良定义性</h2>
+<p>设 <span class="math-inline">$\sim$</span> 是集合 <span class="math-inline">$A$</span> 上的等价关系，<span class="math-inline">$\circ$</span> 是 <span class="math-inline">$A$</span> 上的二元运算。若 <span class="math-inline">$\sim$</span> 与 <span class="math-inline">$\circ$</span> <strong>兼容</strong>（即 <span class="math-inline">$a_1 \sim a_2$</span> 且 <span class="math-inline">$b_1 \sim b_2$</span> 时，有 <span class="math-inline">$a_1 \circ b_1 \sim a_2 \circ b_2$</span>），则可以在商集 <span class="math-inline">$A/\sim$</span> 上定义运算：</p>
+<div class="math-display">$$
+[a] \circ [b] = [a \circ b]
+$$</div>
+<aside class="editorial-aside"><p><strong>证明</strong>：</p>
+<p>需要证明这个定义与代表元的选择无关。设 <span class="math-inline">$[a_1] = [a_2]$</span> 且 <span class="math-inline">$[b_1] = [b_2]$</span>，即 <span class="math-inline">$a_1 \sim a_2$</span> 且 <span class="math-inline">$b_1 \sim b_2$</span>。由兼容性，<span class="math-inline">$a_1 \circ b_1 \sim a_2 \circ b_2$</span>，故 <span class="math-inline">$[a_1 \circ b_1] = [a_2 \circ b_2]$</span>。所以运算定义是良定义的。</p>
+</aside>
+<h2 id="例模-n-加法">例：模 <span class="math-inline">$n$</span> 加法</h2>
+<p>在 <span class="math-inline">$\mathbb{Z}/n\mathbb{Z}$</span> 上定义加法：<span class="math-inline">$[a] + [b] = [a+b]$</span>。</p>
+<p>例如，在 <span class="math-inline">$\mathbb{Z}/5\mathbb{Z}$</span> 中：</p>
+<ul>
+<li><span class="math-inline">$[3] + [4] = [7] = [2]$</span></li>
+<li><span class="math-inline">$[2] + [3] = [5] = [0]$</span></li>
+</ul>
+<blockquote>
+<p>💡 这里的等号 <span class="math-inline">$=$</span> 实际上表示等价类的相等。我们通常把 <span class="math-inline">$[a]$</span> 简记为 <span class="math-inline">$a$</span>，但心里要清楚它代表的是一个等价类。</p>
+</blockquote>
+<aside class="editorial-aside"><h4 id="mathbbznmathbbz-记号由来"><span class="math-inline">$\mathbb{Z}/n\mathbb{Z}$</span> 记号由来</h4>
+<p><strong><span class="math-inline">$n\mathbb{Z}$</span> 是什么？</strong></p>
+<p><span class="math-inline">$n\mathbb{Z}$</span> 表示 <strong><span class="math-inline">$n$</span> 的所有整数倍</strong> 构成的集合：</p>
+<div class="math-display">$$n\mathbb{Z} = \{\ldots, -2n, -n, 0, n, 2n, \ldots\}$$</div>
+<p>比如 <span class="math-inline">$3\mathbb{Z} = \{\ldots, -6, -3, 0, 3, 6, \ldots\}$</span>。</p>
+<p>这个记号很自然：把 <span class="math-inline">$\mathbb{Z}$</span> 里每个元素都乘以 <span class="math-inline">$n$</span>，就得到 <span class="math-inline">$n\mathbb{Z}$</span>。</p>
+<br />
+<p><strong>斜杠 <span class="math-inline">$/$</span> 是什么意思？</strong></p>
+<p>斜杠表示<strong>&quot;模掉&quot;</strong>，即用等价关系做商集。</p>
+<p><span class="math-inline">$\mathbb{Z}/n\mathbb{Z}$</span> 的含义是：在整数集 <span class="math-inline">$\mathbb{Z}$</span> 上，把<strong>相差 <span class="math-inline">$n$</span> 的整数倍</strong>的元素看作&quot;同一个&quot;。</p>
+<p>换句话说，<span class="math-inline">$a \sim b$</span> 当且仅当 <span class="math-inline">$a - b \in n\mathbb{Z}$</span>（即 <span class="math-inline">$a - b$</span> 是 <span class="math-inline">$n$</span> 的倍数），然后对这个等价关系取商集。</p>
+<br />
+<p><strong>为什么这样写？</strong></p>
+<p>可以这样理解这个记号的逻辑：</p>
+<div class="math-display">$$\underbrace{\mathbb{Z}}_{\text{整数集}} \;/\; \underbrace{n\mathbb{Z}}_{\text{要忽略的差异}} = \text{商集}$$</div>
+<p>斜杠就像除法一样——<strong>把 <span class="math-inline">$n\mathbb{Z}$</span> 这部分&quot;除掉/消掉&quot;</strong>。两个整数只要相差 <span class="math-inline">$n\mathbb{Z}$</span> 中的元素（即 <span class="math-inline">$n$</span> 的倍数），就被归入同一类。</p>
+<p>一句话总结：<span class="math-inline">$\mathbb{Z}/n\mathbb{Z}$</span> = 整数集 <span class="math-inline">$/$</span> 模掉 <span class="math-inline">$n$</span> 的倍数 = 只看除以 <span class="math-inline">$n$</span> 的余数。</p>
+</aside>
+<h1 id="小结">小结</h1>
+<ul>
+<li>等价关系是满足自反性、对称性、传递性的二元关系</li>
+<li>等价关系将集合划分为互不相交的等价类</li>
+<li>商集是所有等价类组成的集合</li>
+<li>当等价关系与运算兼容时，可以在商集上定义运算</li>
+</ul>
+<p>等价关系与划分的思想将在后续学习中不断出现：群论中的陪集与商群、环论中的理想与商环，本质上都是这种&quot;分类&quot;思想的体现。</p>
+<h1 id="概念关系图">概念关系图</h1>
+<p>下图展示了本篇核心概念——等价关系、等价类、划分、商集——及其相互关系：</p>
+<div class="concept-graph" data-src="/assets/data/graphs/equivalence-partition.json"></div>
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%95%B0%E5%AD%A6/">#数学</a><a class="tag-inline" href="/tags/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/">#抽象代数</a><a class="tag-inline" href="/tags/%E7%AD%89%E4%BB%B7%E5%85%B3%E7%B3%BB/">#等价关系</a><a class="tag-inline" href="/tags/%E6%80%BB%E7%BB%93/">#总结</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2026/02/03/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2026-02-03-%E9%9A%8F%E6%83%B3/"><span class="pager-dir">← 上一篇</span><span class="pager-title">随想 - 2026/02/03</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-25-%E9%9B%86%E5%90%88/"><span class="pager-dir">下一篇 →</span><span class="pager-title">集合论 - 映射与运算</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/index/">
+          <span class="related-date">2026.03.25</span>
+          <span class="related-title">抽象代数概览</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E7%BE%A4/">
+          <span class="related-date">2026.03.26</span>
+          <span class="related-title">群 - 从具体到抽象</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-25-%E9%9B%86%E5%90%88/">
+          <span class="related-date">2026.03.25</span>
+          <span class="related-title">集合论 - 映射与运算</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/04/10/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-10-%E7%8E%AF%E4%B8%8E%E5%9F%9F/">
+          <span class="related-date">2026.04.10</span>
+          <span class="related-title">环与域：两个运算的世界</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/04/12/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-12-%E7%90%86%E6%83%B3%E4%B8%8E%E5%95%86%E7%8E%AF/">
+          <span class="related-date">2026.04.12</span>
+          <span class="related-title">理想与商环：环的&quot;正规子群&quot;</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E5%AD%90%E7%BE%A4%E4%B8%8E%E9%99%AA%E9%9B%86/">
+          <span class="related-date">2026.03.26</span>
+          <span class="related-title">子群与陪集：群的内部结构</span>
+          <span class="related-cat">Math</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-25-%E7%AD%89%E4%BB%B7%E5%85%B3%E7%B3%BB%E4%B8%8E%E5%88%92%E5%88%86/" data-page-id="2026/03/25/math/数学漫步/抽象代数/2026-03-25-等价关系与划分/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 23</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#等价关系">等价关系</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义">定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#例子">例子</a></li>
+<li class="toc-item toc-depth-2"><a href="#整数模-n-的同余">整数模 $n$ 的同余</a></li>
+<li class="toc-item toc-depth-2"><a href="#平面几何中的全等">平面几何中的全等</a></li>
+<li class="toc-item toc-depth-2"><a href="#集合的势等势关系">集合的势（等势关系）</a></li>
+<li class="toc-item toc-depth-2"><a href="#非例子实数的大小关系">非例子：实数的大小关系</a></li>
+<li class="toc-item toc-depth-0"><a href="#等价类">等价类</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义-2">定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#重要性质">重要性质</a></li>
+<li class="toc-item toc-depth-1"><a href="#定理等价类与代表元">定理：等价类与代表元</a></li>
+<li class="toc-item toc-depth-0"><a href="#划分">划分</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义-3">定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#定理等价关系与划分的对应">定理：等价关系与划分的对应</a></li>
+<li class="toc-item toc-depth-0"><a href="#商集">商集</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义-4">定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#例子-2">例子</a></li>
+<li class="toc-item toc-depth-2"><a href="#整数模-n-的剩余类">整数模 $n$ 的剩余类</a></li>
+<li class="toc-item toc-depth-0"><a href="#同余运算来自等价关系的运算">同余运算：来自等价关系的运算</a></li>
+<li class="toc-item toc-depth-1"><a href="#定理同余运算的良定义性">定理：同余运算的良定义性</a></li>
+<li class="toc-item toc-depth-1"><a href="#例模-n-加法">例：模 $n$ 加法</a></li>
+<li class="toc-item toc-depth-0"><a href="#小结">小结</a></li>
+<li class="toc-item toc-depth-0"><a href="#概念关系图">概念关系图</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script src="/assets/lib/concept-graph/concept-graph-loader.js"></script>
+</body>
+</html>

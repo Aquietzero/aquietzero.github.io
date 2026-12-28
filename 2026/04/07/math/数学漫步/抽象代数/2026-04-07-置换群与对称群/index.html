@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>置换群与对称群：有限群的核心 — NullSpace</title>
+  <meta name="description" content="置换群是一类重要的有限群，它们由集合的置换（重新排列）组成。最典型的置换群是对称群 S n（所有 n 元素的置换）和交错群 A n（偶置换）。凯莱定理告诉我们：任何有限群都可以嵌入到某个置换群中。因此，理解置换群就理解了&quot;所有有限群&quot;。 置换的定义 定义 从集合 \{1, 2, \ldots, n\} 到自身的一个双射称为一个 n 元置换 。 置换可以记作： 其中第二行是 \sigma 将每个元素…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2026/04/07/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-07-%E7%BD%AE%E6%8D%A2%E7%BE%A4%E4%B8%8E%E5%AF%B9%E7%A7%B0%E7%BE%A4/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="置换群与对称群：有限群的核心 — NullSpace" />
+  <meta property="og:description" content="置换群是一类重要的有限群，它们由集合的置换（重新排列）组成。最典型的置换群是对称群 S n（所有 n 元素的置换）和交错群 A n（偶置换）。凯莱定理告诉我们：任何有限群都可以嵌入到某个置换群中。因此，理解置换群就理解了&quot;所有有限群&quot;。 置换的定义 定义 从集合 \{1, 2, \ldots, n\} 到自身的一个双射称为一个 n 元置换 。 置换可以记作： 其中第二行是 \sigma 将每个元素…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2026/04/07/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-07-%E7%BD%AE%E6%8D%A2%E7%BE%A4%E4%B8%8E%E5%AF%B9%E7%A7%B0%E7%BE%A4/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Math/">Math</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2026-04-07T00:00:00.000Z">2026.04.07</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>2.0k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 6 分钟</span>
+      </div>
+      <h1 class="article-title">置换群与对称群：有限群的核心</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>置换群是一类重要的有限群，它们由集合的置换（重新排列）组成。最典型的置换群是对称群 <span class="math-inline">$S_n$</span>（所有 <span class="math-inline">$n$</span> 元素的置换）和交错群 <span class="math-inline">$A_n$</span>（偶置换）。凯莱定理告诉我们：任何有限群都可以嵌入到某个置换群中。因此，理解置换群就理解了&quot;所有有限群&quot;。</p>
+<h1 id="置换的定义">置换的定义</h1>
+<h2 id="定义">定义</h2>
+<p>从集合 <span class="math-inline">$\{1, 2, \ldots, n\}$</span> 到自身的一个双射称为一个 <strong><span class="math-inline">$n$</span> 元置换</strong>。</p>
+<p>置换可以记作：</p>
+<div class="math-display">$$\sigma = \begin{pmatrix} 1 &amp; 2 &amp; \cdots &amp; n \\ \sigma(1) &amp; \sigma(2) &amp; \cdots &amp; \sigma(n) \end{pmatrix}$$</div>
+<p>其中第二行是 <span class="math-inline">$\sigma$</span> 将每个元素映射到的结果。</p>
+<p>置换就是对 <span class="math-inline">$n$</span> 个东西进行重新排列。比如</p>
+<ul>
+<li>一副扑克牌洗牌</li>
+<li>把 <span class="math-inline">$1, 2, 3, 4, 5$</span> 变成 <span class="math-inline">$3, 1, 5, 2, 4$</span></li>
+<li>有一排 <span class="math-inline">$n$</span> 个座位，现在让所有人重新坐到新的座位上</li>
+</ul>
+<h1 id="循环记号">循环记号</h1>
+<h2 id="定义-2">定义</h2>
+<p>一个置换可以写成不相交循环的乘积，称为<strong>循环记号</strong>。</p>
+<p>例如：$\sigma =</p>
+<div class="math-display">\begin{pmatrix} 1 &amp; 2 &amp; 3 &amp; 4 &amp; 5 \\ 3 &amp; 1 &amp; 5 &amp; 4 &amp; 2 \end{pmatrix}</div>
+<p>$ 可以写成：</p>
+<ul>
+<li><span class="math-inline">$1 \to 3 \to 5 \to 2 \to 1$</span> 形成循环 <span class="math-inline">$(1352)$</span></li>
+<li><span class="math-inline">$4 \to 4$</span> 形成循环 <span class="math-inline">$(4)$</span></li>
+</ul>
+<p>写成循环乘积：<span class="math-inline">$\sigma = (1352)(4) = (1352)$</span>（<span class="math-inline">$1$</span> 写成 <span class="math-inline">$(1)$</span>）</p>
+<h2 id="循环的性质">循环的性质</h2>
+<ul>
+<li><strong>循环长度</strong>：<span class="math-inline">$(a_1 a_2 \ldots a_k)$</span> 是 <span class="math-inline">$k$</span>-循环，阶为 <span class="math-inline">$k$</span></li>
+<li><strong>不相交循环可交换</strong>：若两循环没有公共元素，则它们可交换</li>
+<li><strong>任何置换都可唯一分解为不相交循环的乘积</strong>（忽略长度为 <span class="math-inline">$1$</span> 的循环）</li>
+</ul>
+<h2 id="例子">例子</h2>
+<ul>
+<li><span class="math-inline">$(123)$</span>：<span class="math-inline">$1 \to 2 \to 3 \to 1$</span>，是 <span class="math-inline">$3$</span>-循环，阶为 <span class="math-inline">$3$</span></li>
+<li><span class="math-inline">$(12)(34)$</span>：两个 <span class="math-inline">$2$</span>-循环的乘积，阶为 <span class="math-inline">$2$</span>（因为 <span class="math-inline">$(12)(34)$</span> 自乘两次得单位）</li>
+</ul>
+<aside class="editorial-aside"><p><strong>不相交循环乘积的阶</strong></p>
+<p>不相交循环<strong>同时</strong>作用，互不干扰。因此乘积的阶是各循环阶的<strong>最小公倍数</strong>，而非求和：</p>
+<div class="math-display">$$\operatorname{ord}(\sigma_1 \sigma_2 \cdots \sigma_k) = \operatorname{lcm}(\operatorname{ord}(\sigma_1),\, \operatorname{ord}(\sigma_2),\, \ldots,\, \operatorname{ord}(\sigma_k))$$</div>
+<p>以 <span class="math-inline">$(12)(34)$</span> 为例：两个 <span class="math-inline">$2$</span>-循环各自只需 <span class="math-inline">$2$</span> 步就回到原位，而它们<strong>并行执行</strong>，所以整体也只需 <span class="math-inline">$\operatorname{lcm}(2,2) = 2$</span> 步。如果是 <span class="math-inline">$(123)(45)$</span>，则阶为 <span class="math-inline">$\operatorname{lcm}(3,2) = 6$</span>。</p>
+</aside>
+<h1 id="奇置换与偶置换">奇置换与偶置换</h1>
+<h2 id="定义-3">定义</h2>
+<p>一个置换可以分解为若干个<strong>对换</strong>（<span class="math-inline">$2$</span>-循环）的乘积。对换个数的奇偶性称为置换的<strong>奇偶性</strong>：</p>
+<ul>
+<li><strong>偶置换</strong>：可分解为偶数个对换的乘积</li>
+<li><strong>奇置换</strong>：可分解为奇数个对换的乘积</li>
+</ul>
+<h2 id="定理奇偶性的唯一性">定理：奇偶性的唯一性</h2>
+<p>任何置换不能同时分解为偶数个和奇数个对换。</p>
+<aside data-title="证明" class="editorial-aside"><p>考虑多项式 <span class="math-inline">$\Delta = \prod_{1 \leq i &lt; j \leq n} (x_i - x_j)$</span>。对换 <span class="math-inline">$\tau = (ab)$</span> 作用于变量时，恰好改变 <span class="math-inline">$\Delta$</span> 的符号一次。因此：</p>
+<ul>
+<li>偶置换保持 <span class="math-inline">$\Delta$</span> 的符号</li>
+<li>奇置换改变 <span class="math-inline">$\Delta$</span> 的符号</li>
+</ul>
+<p>故同一置换不能同时是偶置换又是奇置换。</p>
+</aside>
+<h1 id="对称群-s_n">对称群 <span class="math-inline">$S_n$</span></h1>
+<h2 id="定义-4">定义</h2>
+<p>所有 <span class="math-inline">$n$</span> 元置换的集合，在复合运算下构成一个群，称为 <strong><span class="math-inline">$n$</span> 次对称群</strong>，记作 <span class="math-inline">$S_n$</span>。注意，这个群的元素是置换，操作是置换的复合运算。</p>
+<p><span class="math-inline">$|S_n| = n!$</span>（<span class="math-inline">$n$</span> 的阶乘），因为有 <span class="math-inline">$n!$</span> 种可能的排列方式。</p>
+<h2 id="例子-2">例子</h2>
+<p><span class="math-inline">$S_1 = \{e\}$</span>，<span class="math-inline">$|S_1| = 1$</span></p>
+<p><span class="math-inline">$S_2 = \{e, (12)\}$</span>，<span class="math-inline">$|S_2| = 2! = 2$</span></p>
+<p><span class="math-inline">$S_3 = \{e, (12), (13), (23), (123), (132)\}$</span>，<span class="math-inline">$|S_3| = 3! = 6$</span></p>
+<blockquote>
+<p>下面是 <span class="math-inline">$S_3$</span> 更详细的表述</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>轮换记号</th>
+<th>含义</th>
+<th>矩阵写法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">$e$</span></td>
+<td>恒等：1→1, 2→2, 3→3</td>
+<td><span class="math-inline">$\binom{1\ 2\ 3}{1\ 2\ 3}$</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">$(12)$</span></td>
+<td>交换 1 和 2：1→2, 2→1, 3→3</td>
+<td><span class="math-inline">$\binom{1\ 2\ 3}{2\ 1\ 3}$</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">$(13)$</span></td>
+<td>交换 1 和 3：1→3, 2→2, 3→1</td>
+<td><span class="math-inline">$\binom{1\ 2\ 3}{3\ 2\ 1}$</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">$(23)$</span></td>
+<td>交换 2 和 3：1→1, 2→3, 3→2</td>
+<td><span class="math-inline">$\binom{1\ 2\ 3}{1\ 3\ 2}$</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">$(123)$</span></td>
+<td>轮转：1→2→3→1</td>
+<td><span class="math-inline">$\binom{1\ 2\ 3}{2\ 3\ 1}$</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">$(132)$</span></td>
+<td>反向轮转：1→3→2→1</td>
+<td><span class="math-inline">$\binom{1\ 2\ 3}{3\ 1\ 2}$</span></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>(123)</code> <strong>不是</strong>&quot;元组 (1,2,3)&quot;，而是&quot;把 1 送到 2，把 2 送到 3，把 3 送回 1&quot;这个<strong>循环置换</strong>。括号里的数字按顺序形成一条&quot;链&quot;，最后一个元素回到第一个。</p>
+</blockquote>
+<p><span class="math-inline">$S_3$</span> 是最小的非阿贝尔群！它的结构我们在之前已经见过——正三角形的对称群。</p>
+<h2 id="交错群-a_n">交错群 <span class="math-inline">$A_n$</span></h2>
+<h2 id="定义-5">定义</h2>
+<p>所有偶置换的集合构成 <span class="math-inline">$S_n$</span> 的一个子群，称为 <strong><span class="math-inline">$n$</span> 次交错群</strong>，记作 <span class="math-inline">$A_n$</span>。</p>
+<p><span class="math-inline">$|A_n| = n!/2$</span>。</p>
+<h2 id="例子-3">例子</h2>
+<p><span class="math-inline">$A_3 = \{e, (123), (132)\}$</span>，<span class="math-inline">$|A_3| = 3!/2 = 3$</span></p>
+<blockquote>
+<p>为什么 <span class="math-inline">$S_3$</span> 中 <span class="math-inline">$e$</span>、<span class="math-inline">$(123)$</span>、<span class="math-inline">$(132)$</span> 是偶置换，而 <span class="math-inline">$(12)$</span>、<span class="math-inline">$(13)$</span>、<span class="math-inline">$(23)$</span> 是奇置换？</p>
+<p>关键在于把每个置换<strong>拆成对换（<span class="math-inline">$2$</span>-循环）的乘积</strong>，数一下用了几个对换：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>置换</th>
+<th>对换分解</th>
+<th>对换个数</th>
+<th>奇偶性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">$e$</span>（恒等）</td>
+<td>不需要对换（<span class="math-inline">$0$</span> 个）</td>
+<td><span class="math-inline">$0$</span>（偶数）</td>
+<td><strong>偶</strong></td>
+</tr>
+<tr>
+<td><span class="math-inline">$(12)$</span></td>
+<td>本身就是 <span class="math-inline">$1$</span> 个对换</td>
+<td><span class="math-inline">$1$</span>（奇数）</td>
+<td><strong>奇</strong></td>
+</tr>
+<tr>
+<td><span class="math-inline">$(13)$</span></td>
+<td>本身就是 <span class="math-inline">$1$</span> 个对换</td>
+<td><span class="math-inline">$1$</span>（奇数）</td>
+<td><strong>奇</strong></td>
+</tr>
+<tr>
+<td><span class="math-inline">$(23)$</span></td>
+<td>本身就是 <span class="math-inline">$1$</span> 个对换</td>
+<td><span class="math-inline">$1$</span>（奇数）</td>
+<td><strong>奇</strong></td>
+</tr>
+<tr>
+<td><span class="math-inline">$(123)$</span></td>
+<td><span class="math-inline">$(12)(23)$</span>：先交换 <span class="math-inline">$2,3$</span>，再交换 <span class="math-inline">$1,2$</span></td>
+<td><span class="math-inline">$2$</span>（偶数）</td>
+<td><strong>偶</strong></td>
+</tr>
+<tr>
+<td><span class="math-inline">$(132)$</span></td>
+<td><span class="math-inline">$(13)(23)$</span>：先交换 <span class="math-inline">$2,3$</span>，再交换 <span class="math-inline">$1,3$</span></td>
+<td><span class="math-inline">$2$</span>（偶数）</td>
+<td><strong>偶</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>一般规律</strong>：<span class="math-inline">$k$</span>-循环可以分解为 <span class="math-inline">$k-1$</span> 个对换，所以 <span class="math-inline">$3$</span>-循环需要 <span class="math-inline">$2$</span> 个对换（偶），<span class="math-inline">$2$</span>-循环本身就是 <span class="math-inline">$1$</span> 个对换（奇）。</p>
+</blockquote>
+<p><span class="math-inline">$A_4 = \{e, (123), (132), (124), (142), (134), (143), (234), (243), (12)(34), (13)(24), (14)(23)\}$</span>，<span class="math-inline">$|A_4| = 4!/2 = 12$</span></p>
+<blockquote>
+<p>💡 <span class="math-inline">$A_n$</span> 是 <span class="math-inline">$S_n$</span> 的指数为 <span class="math-inline">$2$</span> 的子群（因为奇偶两类陪集）。这是拉格朗日定理的直接应用：<span class="math-inline">$|S_n : A_n| = 2$</span>！</p>
+</blockquote>
+<h1 id="置换群的子群">置换群的子群</h1>
+<h2 id="例子d_n-二面体群">例子：<span class="math-inline">$D_n$</span> 二面体群</h2>
+<p>正 <span class="math-inline">$n$</span> 边形的对称群（旋转 + 翻转）称为 <strong>二面体群</strong> <span class="math-inline">$D_n$</span>。</p>
+<p><span class="math-inline">$|D_n| = 2n$</span>，包含：</p>
+<ul>
+<li><span class="math-inline">$n$</span> 个旋转：<span class="math-inline">$r^k$</span>，<span class="math-inline">$k = 0, 1, \ldots, n-1$</span></li>
+<li><span class="math-inline">$n$</span> 个翻转：<span class="math-inline">$sr^k$</span>，<span class="math-inline">$k = 0, 1, \ldots, n-1$</span></li>
+</ul>
+<p>例如 <span class="math-inline">$D_3 \cong S_3$</span>（正三角形的对称群），<span class="math-inline">$D_4$</span> 是正方形的对称群（<span class="math-inline">$8$</span> 个元素）。</p>
+<h1 id="凯莱定理cayleys-theorem嵌入置换群">凯莱定理（Cayley's Theorem）：嵌入置换群</h1>
+<h2 id="定理凯莱定理">定理：凯莱定理</h2>
+<p>任意 <span class="math-inline">$n$</span> 阶有限群 <span class="math-inline">$G$</span> 同构于 <span class="math-inline">$S_n$</span> 的某个子群。更一般地，<span class="math-inline">$G$</span> 同构于 <span class="math-inline">$S_{|G|}$</span> 的一个子群。</p>
+<aside data-title="证明" class="editorial-aside"><p>设 <span class="math-inline">$G = \{g_1, g_2, \ldots, g_n\}$</span>。对每个 <span class="math-inline">$g \in G$</span>，定义集合上的左乘映射：</p>
+<div class="math-display">$$L_g: G \to G, \quad L_g(h) = gh$$</div>
+<p>可以验证：</p>
+<ol>
+<li><span class="math-inline">$L_g$</span> 是双射（因为 <span class="math-inline">$L_g^{-1} = L_{g^{-1}}$</span>）</li>
+<li><span class="math-inline">$L_g \circ L_h = L_{gh}$</span></li>
+</ol>
+<p>于是映射 <span class="math-inline">$g \mapsto L_g$</span> 是从 <span class="math-inline">$G$</span> 到 <span class="math-inline">$S_{|G|}$</span> 的同态，且是单射（若 <span class="math-inline">$L_g = L_h$</span>，则对所有 <span class="math-inline">$h$</span> 有 <span class="math-inline">$gh = hh$</span>，取 <span class="math-inline">$h = e$</span> 得 <span class="math-inline">$g = e$</span>）。</p>
+<p>故 <span class="math-inline">$G \cong \text{Im}(g \mapsto L_g) \leq S_{|G|}$</span>。</p>
+</aside>
+<h2 id="通俗理解">通俗理解</h2>
+<p>凯莱定理的本质可以用一句话概括：<strong>群元素的&quot;乘法&quot;本身就是一种&quot;重排&quot;</strong>。</p>
+<p>用一个具体例子来说明。取 <span class="math-inline">$\mathbb{Z}_3 = \{0, 1, 2\}$</span>（模 <span class="math-inline">$3$</span> 加法群），它有三个元素，群运算是模 <span class="math-inline">$3$</span> 的加法。</p>
+<p>现在做这样一件事：<strong>挑出群里的一个元素，让它去&quot;左乘&quot;（这里是&quot;左加&quot;）群的每个元素，看看整个群被重排成了什么样</strong>。</p>
+<ul>
+<li>挑 <span class="math-inline">$0$</span>：<span class="math-inline">$0+0=0,\; 0+1=1,\; 0+2=2$</span> → 排列没变，就是恒等置换</li>
+<li>挑 <span class="math-inline">$1$</span>：<span class="math-inline">$1+0=1,\; 1+1=2,\; 1+2=0$</span> → <span class="math-inline">$0$</span> 跑到了 <span class="math-inline">$1$</span> 的位置，<span class="math-inline">$1$</span> 跑到了 <span class="math-inline">$2$</span> 的位置，<span class="math-inline">$2$</span> 跑到了 <span class="math-inline">$0$</span> 的位置——这是一次轮转！</li>
+<li>挑 <span class="math-inline">$2$</span>：<span class="math-inline">$2+0=2,\; 2+1=0,\; 2+2=1$</span> → 又是一次不同的轮转</li>
+</ul>
+<p>看到了吗？<strong>每选一个群元素，就自然产生了一种&quot;重排方式&quot;，也就是一个置换</strong>。而且：</p>
+<ul>
+<li><strong>不同的元素产生不同的置换</strong>：如果 <span class="math-inline">$g \neq h$</span>，那么 <span class="math-inline">$g$</span> 和 <span class="math-inline">$h$</span> 至少把单位元 <span class="math-inline">$e$</span> 送到了不同位置（<span class="math-inline">$ge \neq he$</span>），所以对应的重排一定不同</li>
+<li><strong>运算被保留</strong>：先&quot;左加 <span class="math-inline">$1$</span>&quot;再&quot;左加 <span class="math-inline">$1$</span>&quot;，效果等于直接&quot;左加 <span class="math-inline">$2$</span>&quot;——群运算和置换的复合完全一致</li>
+</ul>
+<p>所以整个群被&quot;原封不动&quot;地嵌入到了置换群中——这就是凯莱定理的核心。下面我们把这个过程写得更详细。</p>
+<h2 id="例子mathbbz_3-嵌入-s_3">例子：<span class="math-inline">$\mathbb{Z}_3$</span> 嵌入 <span class="math-inline">$S_3$</span></h2>
+<p>我们用最简单的非平凡例子来完整演示。取 <span class="math-inline">$G = \mathbb{Z}_3 = \{0, 1, 2\}$</span>（模 <span class="math-inline">$3$</span> 加法群）。</p>
+<p><strong>第一步：给元素编号</strong></p>
+<p>把群元素排成一列，标记位置：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>元素</td>
+<td><span class="math-inline">$0$</span></td>
+<td><span class="math-inline">$1$</span></td>
+<td><span class="math-inline">$2$</span></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>第二步：每个元素对应一个&quot;左乘&quot;（这里是加法，所以是&quot;左加&quot;）</strong></p>
+<ul>
+<li><span class="math-inline">$L_0$</span>：&quot;每个元素加 <span class="math-inline">$0$</span>&quot; → <span class="math-inline">$0 \to 0,\; 1 \to 1,\; 2 \to 2$</span> → 位置不变 → 对应置换 <span class="math-inline">$e$</span></li>
+<li><span class="math-inline">$L_1$</span>：&quot;每个元素加 <span class="math-inline">$1$</span>&quot; → <span class="math-inline">$0 \to 1,\; 1 \to 2,\; 2 \to 0$</span> → 位置 <span class="math-inline">$1 \to 2,\; 2 \to 3,\; 3 \to 1$</span> → 对应置换 <span class="math-inline">$(123)$</span></li>
+<li><span class="math-inline">$L_2$</span>：&quot;每个元素加 <span class="math-inline">$2$</span>&quot; → <span class="math-inline">$0 \to 2,\; 1 \to 0,\; 2 \to 1$</span> → 位置 <span class="math-inline">$1 \to 3,\; 2 \to 1,\; 3 \to 2$</span> → 对应置换 <span class="math-inline">$(132)$</span></li>
+</ul>
+<p><strong>第三步：验证运算保持</strong></p>
+<p>在 <span class="math-inline">$\mathbb{Z}_3$</span> 中：<span class="math-inline">$1 + 1 = 2$</span></p>
+<p>对应的置换：<span class="math-inline">$L_1 \circ L_1 = (123) \circ (123) = (132) = L_2$</span> ✓</p>
+<p>于是 <span class="math-inline">$\mathbb{Z}_3 \cong \{e, (123), (132)\}$</span>——这恰好就是交错群 <span class="math-inline">$A_3$</span>，是 <span class="math-inline">$S_3$</span> 的一个子群。</p>
+<h2 id="例子克莱因四元群-v_4-嵌入-s_4">例子：克莱因四元群 <span class="math-inline">$V_4$</span> 嵌入 <span class="math-inline">$S_4$</span></h2>
+<p><span class="math-inline">$V_4 = \{e, a, b, c\}$</span>，运算表为：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><span class="math-inline">$\cdot$</span></th>
+<th><span class="math-inline">$e$</span></th>
+<th><span class="math-inline">$a$</span></th>
+<th><span class="math-inline">$b$</span></th>
+<th><span class="math-inline">$c$</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">$e$</span></td>
+<td><span class="math-inline">$e$</span></td>
+<td><span class="math-inline">$a$</span></td>
+<td><span class="math-inline">$b$</span></td>
+<td><span class="math-inline">$c$</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">$a$</span></td>
+<td><span class="math-inline">$a$</span></td>
+<td><span class="math-inline">$e$</span></td>
+<td><span class="math-inline">$c$</span></td>
+<td><span class="math-inline">$b$</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">$b$</span></td>
+<td><span class="math-inline">$b$</span></td>
+<td><span class="math-inline">$c$</span></td>
+<td><span class="math-inline">$e$</span></td>
+<td><span class="math-inline">$a$</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">$c$</span></td>
+<td><span class="math-inline">$c$</span></td>
+<td><span class="math-inline">$b$</span></td>
+<td><span class="math-inline">$a$</span></td>
+<td><span class="math-inline">$e$</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>给元素编号：<span class="math-inline">$e = 1,\; a = 2,\; b = 3,\; c = 4$</span>。</p>
+<ul>
+<li><span class="math-inline">$L_e$</span>：<span class="math-inline">$1 \to 1,\; 2 \to 2,\; 3 \to 3,\; 4 \to 4$</span> → <span class="math-inline">$e$</span></li>
+<li><span class="math-inline">$L_a$</span>：<span class="math-inline">$ae=a,\; aa=e,\; ab=c,\; ac=b$</span> → <span class="math-inline">$1 \to 2,\; 2 \to 1,\; 3 \to 4,\; 4 \to 3$</span> → <span class="math-inline">$(12)(34)$</span></li>
+<li><span class="math-inline">$L_b$</span>：<span class="math-inline">$be=b,\; ba=c,\; bb=e,\; bc=a$</span> → <span class="math-inline">$1 \to 3,\; 2 \to 4,\; 3 \to 1,\; 4 \to 2$</span> → <span class="math-inline">$(13)(24)$</span></li>
+<li><span class="math-inline">$L_c$</span>：<span class="math-inline">$ce=c,\; ca=b,\; cb=a,\; cc=e$</span> → <span class="math-inline">$1 \to 4,\; 2 \to 3,\; 3 \to 2,\; 4 \to 1$</span> → <span class="math-inline">$(14)(23)$</span></li>
+</ul>
+<p>于是 <span class="math-inline">$V_4 \cong \{e,\; (12)(34),\; (13)(24),\; (14)(23)\} \leq S_4$</span>。</p>
+<blockquote>
+<p>💡 注意：这也恰好是 <span class="math-inline">$A_4$</span> 的一个子群（四个元素都是偶置换），它就是 <span class="math-inline">$A_4$</span> 中著名的<strong>正规子群</strong>。</p>
+</blockquote>
+<h2 id="定理的意义与局限">定理的意义与局限</h2>
+<p><strong>意义</strong>：凯莱定理建立了一座桥梁——它说明&quot;抽象群&quot;和&quot;具体的置换&quot;之间没有本质区别。任何群论问题原则上都可以转化为置换群的问题。</p>
+<p><strong>局限</strong>：虽然理论上很完美，但凯莱定理给出的嵌入 <span class="math-inline">$G \hookrightarrow S_{|G|}$</span> 通常<strong>效率很低</strong>。一个 <span class="math-inline">$n$</span> 阶群被嵌入到了 <span class="math-inline">$n!$</span> 阶的 <span class="math-inline">$S_n$</span> 中。比如 <span class="math-inline">$|\mathbb{Z}_6| = 6$</span>，凯莱定理把它嵌入 <span class="math-inline">$S_6$</span>（<span class="math-inline">$720$</span> 个元素），但实际上 <span class="math-inline">$\mathbb{Z}_6$</span> 可以更高效地嵌入到 <span class="math-inline">$S_6$</span> 中作为一个 <span class="math-inline">$6$</span>-循环 <span class="math-inline">$\langle (123456) \rangle$</span>，甚至通过中国剩余定理嵌入 <span class="math-inline">$S_2 \times S_3$</span>。</p>
+<aside class="editorial-aside"><p>💡 凯莱定理告诉我们：任何有限群都可以&quot;看作&quot;某个置换群的子群！从这个意义上说，置换群是&quot;通用的&quot;有限群。后续学习中，我们会见到更精细的嵌入方法——<strong>群作用</strong>，它是凯莱定理的推广，能给出更高效的表示。</p>
+</aside>
+<h1 id="小结">小结</h1>
+<ul>
+<li>置换是对 <span class="math-inline">$n$</span> 个元素的重排，<span class="math-inline">$n$</span> 元置换全体构成 <span class="math-inline">$S_n$</span></li>
+<li>任意置换可唯一分解为不相交循环的乘积</li>
+<li>置换分为奇偶两类，偶置换构成交错群 <span class="math-inline">$A_n$</span></li>
+<li><span class="math-inline">$|S_n| = n!$</span>，<span class="math-inline">$|A_n| = n!/2$</span></li>
+<li>凯莱定理：任何有限群同构于某个置换群的子群</li>
+</ul>
+<p>置换群是有限群论的核心例子。<span class="math-inline">$S_n$</span> 和 <span class="math-inline">$A_n$</span> 的结构（尤其是 <span class="math-inline">$n \geq 5$</span> 时的不可解性）将在伽罗瓦理论中发挥关键作用。</p>
+<h1 id="概念关系图">概念关系图</h1>
+<p>下图展示了本篇核心概念——置换、对称群、交错群、凯莱定理——及其相互关系：</p>
+<div class="concept-graph" data-src="/assets/data/graphs/permutation-symmetric-group.json"></div>
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%95%B0%E5%AD%A6/">#数学</a><a class="tag-inline" href="/tags/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/">#抽象代数</a><a class="tag-inline" href="/tags/%E7%BE%A4%E8%AE%BA/">#群论</a><a class="tag-inline" href="/tags/%E7%BD%AE%E6%8D%A2%E7%BE%A4/">#置换群</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2026/04/06/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2026-04-06-%E4%B8%8A%E6%B5%B7%E4%B9%8B%E8%A1%8C/"><span class="pager-dir">← 上一篇</span><span class="pager-title">上海之行 - 2026/04/06</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2026/04/08/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-08-%E6%AD%A3%E8%A7%84%E5%AD%90%E7%BE%A4%E4%B8%8E%E5%95%86%E7%BE%A4/"><span class="pager-dir">下一篇 →</span><span class="pager-title">正规子群与商群：陪集的代数结构</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E7%BE%A4/">
+          <span class="related-date">2026.03.26</span>
+          <span class="related-title">群 - 从具体到抽象</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/index/">
+          <span class="related-date">2026.03.25</span>
+          <span class="related-title">抽象代数概览</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-25-%E9%9B%86%E5%90%88/">
+          <span class="related-date">2026.03.25</span>
+          <span class="related-title">集合论 - 映射与运算</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/27/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-27-%E5%BE%AA%E7%8E%AF%E7%BE%A4%E4%B8%8E%E7%94%9F%E6%88%90%E5%85%83/">
+          <span class="related-date">2026.03.27</span>
+          <span class="related-title">循环群与生成元：最&quot;简单&quot;的群</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/04/10/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-10-%E7%8E%AF%E4%B8%8E%E5%9F%9F/">
+          <span class="related-date">2026.04.10</span>
+          <span class="related-title">环与域：两个运算的世界</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E5%AD%90%E7%BE%A4%E4%B8%8E%E9%99%AA%E9%9B%86/">
+          <span class="related-date">2026.03.26</span>
+          <span class="related-title">子群与陪集：群的内部结构</span>
+          <span class="related-cat">Math</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2026/04/07/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-07-%E7%BD%AE%E6%8D%A2%E7%BE%A4%E4%B8%8E%E5%AF%B9%E7%A7%B0%E7%BE%A4/" data-page-id="2026/04/07/math/数学漫步/抽象代数/2026-04-07-置换群与对称群/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 25</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#置换的定义">置换的定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义">定义</a></li>
+<li class="toc-item toc-depth-0"><a href="#循环记号">循环记号</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义-2">定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#循环的性质">循环的性质</a></li>
+<li class="toc-item toc-depth-1"><a href="#例子">例子</a></li>
+<li class="toc-item toc-depth-0"><a href="#奇置换与偶置换">奇置换与偶置换</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义-3">定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#定理奇偶性的唯一性">定理：奇偶性的唯一性</a></li>
+<li class="toc-item toc-depth-0"><a href="#对称群-s_n">对称群 $S_n$</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义-4">定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#例子-2">例子</a></li>
+<li class="toc-item toc-depth-1"><a href="#交错群-a_n">交错群 $A_n$</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义-5">定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#例子-3">例子</a></li>
+<li class="toc-item toc-depth-0"><a href="#置换群的子群">置换群的子群</a></li>
+<li class="toc-item toc-depth-1"><a href="#例子d_n-二面体群">例子：$D_n$ 二面体群</a></li>
+<li class="toc-item toc-depth-0"><a href="#凯莱定理cayleys-theorem嵌入置换群">凯莱定理（Cayley&#39;s Theorem）：嵌入置换群</a></li>
+<li class="toc-item toc-depth-1"><a href="#定理凯莱定理">定理：凯莱定理</a></li>
+<li class="toc-item toc-depth-1"><a href="#通俗理解">通俗理解</a></li>
+<li class="toc-item toc-depth-1"><a href="#例子mathbbz_3-嵌入-s_3">例子：$\mathbb{Z}_3$ 嵌入 $S_3$</a></li>
+<li class="toc-item toc-depth-1"><a href="#例子克莱因四元群-v_4-嵌入-s_4">例子：克莱因四元群 $V_4$ 嵌入 $S_4$</a></li>
+<li class="toc-item toc-depth-1"><a href="#定理的意义与局限">定理的意义与局限</a></li>
+<li class="toc-item toc-depth-0"><a href="#小结">小结</a></li>
+<li class="toc-item toc-depth-0"><a href="#概念关系图">概念关系图</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script src="/assets/lib/concept-graph/concept-graph-loader.js"></script>
+</body>
+</html>

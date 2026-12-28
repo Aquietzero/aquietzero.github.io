@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI学习时间 12 - 深度Q学习 — NullSpace</title>
+  <meta name="description" content="#强化学习 #灾难性遗忘 #状态叠加编码 #深度Q学习 复习 - Q 函数 ：价值函数，计算状态或在在某个状态下的执行某个动作的价值。 - 改进的 Q 函数 ：通过状态计算出动作的 Q 值分布。 - Q 学习 ：一种强化学习方法。在学习过程中，使用 Q 函数辅助决策，通过未来收益不断调整 Q 值，最终形成一个最优策略。 GridWorld 的启示 在我们上次的例子里，GridWorld 是如下的一…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2025/06/17/computer/AI%E5%AD%A6%E4%B9%A0/%E6%B7%B1%E5%BA%A6Q%E5%AD%A6%E4%B9%A0/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="AI学习时间 12 - 深度Q学习 — NullSpace" />
+  <meta property="og:description" content="#强化学习 #灾难性遗忘 #状态叠加编码 #深度Q学习 复习 - Q 函数 ：价值函数，计算状态或在在某个状态下的执行某个动作的价值。 - 改进的 Q 函数 ：通过状态计算出动作的 Q 值分布。 - Q 学习 ：一种强化学习方法。在学习过程中，使用 Q 函数辅助决策，通过未来收益不断调整 Q 值，最终形成一个最优策略。 GridWorld 的启示 在我们上次的例子里，GridWorld 是如下的一…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2025/06/17/computer/AI%E5%AD%A6%E4%B9%A0/%E6%B7%B1%E5%BA%A6Q%E5%AD%A6%E4%B9%A0/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/AI/">AI</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2025-06-17T00:00:00.000Z">2025.06.17</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>2.0k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 6 分钟</span>
+      </div>
+      <h1 class="article-title">AI学习时间 12 - 深度Q学习</h1>
+    </header>
+
+    <div class="prose post-body">
+      <script src="/assets/lib/gridworld.js"></script>
+<script src="/assets/lib/plot.js" /></script>
+<script src="/assets/lib/graph.js" /></script>
+<style>
+.gridworld {
+  display: block;
+  margin: auto;
+  margin-bottom: 20px;
+  font-family: sans-serif;
+  color: black;
+}
+.button {
+  font-family: sans-serif;
+  border: solid 1px black;
+  padding: 2px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+canvas {
+  display: block;
+  margin: auto;
+  margin-bottom: 20px;
+  border:1px solid #ddd;
+  width:300px;
+  height:300px;
+}
+</style>
+<div class="theme-color-blue"><p><code>#强化学习</code> <code>#灾难性遗忘</code> <code>#状态叠加编码</code> <code>#深度Q学习</code></p>
+</div>
+<h1 id="复习">复习</h1>
+<ul>
+<li><strong>Q 函数</strong>：价值函数，计算状态或在在某个状态下的执行某个动作的价值。</li>
+</ul>
+<div class="mermaid-block"><pre class="mermaid">%%{
+  init: {
+    &#39;themeVariables&#39;: {
+      &#39;edgeLabelBackground&#39;: &#39;#fff&#39;,
+      &#39;edgeLabelColor&#39;: &#39;#333&#39;,
+      &#39;edgeLabelFontSize&#39;: &#39;14px&#39;
+    }
+  }
+}%%
+graph LR
+    S[状态s] --&gt; Q[&quot;Q(s, a)&quot;]
+    A[动作a] --&gt; Q[&quot;Q(s, a)&quot;]
+    Q ---&gt;|计算出一个值| V[&quot;比如 0.9&quot;]
+</pre></div>
+<ul>
+<li><strong>改进的 Q 函数</strong>：通过状态计算出动作的 Q 值分布。</li>
+</ul>
+<div class="mermaid-block"><pre class="mermaid">%%{
+  init: {
+    &#39;themeVariables&#39;: {
+      &#39;edgeLabelBackground&#39;: &#39;#fff&#39;,
+      &#39;edgeLabelColor&#39;: &#39;#333&#39;,
+      &#39;edgeLabelFontSize&#39;: &#39;14px&#39;
+    }
+  }
+}%%
+graph LR
+    S[状态s] --&gt; Q[&quot;Q&#39;(s)&quot;]
+    Q ---&gt;|计算出一个分布| V[&quot;0.1&lt;br&gt;0.9&lt;br&gt;-0.2&lt;br&gt;-0.7&lt;br&gt;&quot;]
+</pre></div>
+<ul>
+<li><strong>Q 学习</strong>：一种强化学习方法。在学习过程中，使用 Q 函数辅助决策，通过未来收益不断调整 Q 值，最终形成一个最优策略。</li>
+</ul>
+<div class="math-display">$$
+\overbrace{Q(S_t, A_t)}^\text{更新的 Q 值} 
+= 
+\overbrace{Q(S_t, A_t)}^\text{当前的 Q 值} +
+\alpha[
+\underbrace{R_{t+1}}_\text{奖励} + 
+\gamma \underbrace{\max Q(S_{t+1}, a)}_\text{所有动作里的最大 Q 值} -
+Q(S_t, A_t)
+]
+$$</div>
+<h1 id="gridworld-的启示">GridWorld 的启示</h1>
+<p>在我们上次的例子里，GridWorld 是如下的一个格子世界。格子有三种类型，带惩罚的红色格子，带奖励的绿色格子，以及可以自由行走的普通白色格子。</p>
+<div id="g1" class="gridworld" style="width: 400px; height: 400px;"></div>
+<script>
+  const c1 = document.getElementById('g1');
+  const g1 = new GridWorld('g1', c1, 6, {
+    showTriangles: false,
+  });
+  
+  // 设置奖励点和惩罚点
+  g1.setRewards([[5, 5]], 1);  // 两个奖励点，值为1
+  g1.setPenalties([[1, 1], [2, 2], [5, 0], [2, 4]], -1); // 两个惩罚点，值为-1
+</script>
+<p>上次的问题是，训练出一个智能体，希望这个智能体在这个 GridWorld 里探索的时候能够尽可能拿到更好的奖励。再次回忆我们上次用到的方法。</p>
+<ol>
+<li>让智能体随便走</li>
+<li>当某一条路径走到终点（假如是奖励格子）</li>
+<li>我们反向改变智能体在每一个路径格子的动作权重</li>
+</ol>
+<div id="g23" class="gridworld" style="width: 400px; height: 400px;"></div>
+<script>
+  const c23 = document.getElementById('g23');
+  const g23 = new GridWorld('g23', c23, 6, {
+    showTriangles: false,
+    pathColor: 'rgba(0, 0, 0, 0.3)',
+    pathWidth: 8,
+  });
+  
+  // 设置奖励点和惩罚点
+  g23.setRewards([[5, 5]], 1);  // 两个奖励点，值为1
+  g23.setPenalties([[1, 1], [2, 2], [5, 0], [2, 4]], -1); // 两个惩罚点，值为-1
+  const p23 = [
+    [0, 0],
+    [1, 0],
+    [2, 0],
+    [3, 0],
+    [3, 1],
+    [3, 2],
+    [3, 3],
+    [4, 3],
+    [5, 3],
+    [5, 4],
+    [5, 5],
+  ];
+  g23.showPath(p23);
+  g23.showText([5, 4], `A = 右 \n R = ${1 * Math.pow(0.9, 1).toFixed(2)}`);
+  g23.showText([5, 3], `A = 右 \n R = ${1 * Math.pow(0.9, 2).toFixed(2)}`);
+  g23.showText([4, 3], `A = 下 \n R = ${1 * Math.pow(0.9, 3).toFixed(2)}`);
+  g23.showText([3, 3], `A = 下 \n R = ${1 * Math.pow(0.9, 4).toFixed(2)}`);
+  g23.showText([3, 2], `A = 右 \n R = ${1 * Math.pow(0.9, 5).toFixed(2)}`);
+  g23.showText([3, 1], `A = 右 \n R = ${1 * Math.pow(0.9, 6).toFixed(2)}`);
+  g23.showText([3, 0], `A = 右 \n R = ${1 * Math.pow(0.9, 7).toFixed(2)}`);
+  g23.showText([2, 0], `A = 下 \n R = ${1 * Math.pow(0.9, 8).toFixed(2)}`);
+  g23.showText([1, 0], `A = 下 \n R = ${1 * Math.pow(0.9, 9).toFixed(2)}`);
+  g23.showText([0, 0], `A = 下 \n R = ${1 * Math.pow(0.9, 10).toFixed(2)}`);
+</script>
+<p>通过这种方式，我们最终得到的策略可能是如下的样子。</p>
+<div style="width: 420px; margin: auto;">
+![](/assets/images/2025-06-17-AI学习-深度Q学习/gw-train.png)
+</div>
+<p>这里需要留意的是，我们训练这个智能体的时候，使用的是一个固定的 GridWorld，也就是奖励点以及惩罚点每次都是固定的。这意味着，这个智能体只学到了“这个” GridWorld。要是我们换一个 GridWorld，奖励点和惩罚点的位置都发生变化之后，这个策略明显是行不通的，目前尝试去避免惩罚点的决策，很有可能在新的 GridWorld 里是走向惩罚点的。</p>
+<p>换个角度说，智能体此时学到的是“走到 <code>[1, 1]</code> 这个格子不太好”（在这个例子里 <code>[1, 1]</code> 是惩罚点）。并不是学到“走到惩罚点不太好”。这个区别非常关键，考虑一个新的问题</p>
+<blockquote>
+<p>训练一个智能体，使其能尽量远离惩罚点，并到达奖励点获得奖励。</p>
+</blockquote>
+<p>这个新问题意味着，当我们把智能体放到任意随机的 GridWorld 的时候，我们都希望它能够避开惩罚点。</p>
+<h1 id="灾难性遗忘">灾难性遗忘</h1>
+<p><strong>灾难性遗忘（Catastrophic Forgetting）</strong>在这类问题里非常普遍，我们先看看这个问题。在上面的新问题中，我们喂给智能体的是各种随机 GridWorld，下面随便给出两个例子。</p>
+<div style="display:flex;flex-direction:row;">
+<div id="g31" class="gridworld" style="width: 300px; height: 300px;"></div>
+<div id="g32" class="gridworld" style="width: 300px; height: 300px;"></div>
+</div>
+<script>
+  const c31 = document.getElementById('g31');
+  const g31 = new GridWorld('g31', c31, 6, {
+    showTriangles: true,
+    pathColor: 'rgba(0, 0, 0, 0.3)',
+    pathWidth: 8,
+  });
+  
+  // 设置奖励点和惩罚点
+  g31.setRewards([[2, 4]], 1);  // 奖励点，值为 1
+  g31.setPenalties([[2, 2]], -1); // 惩罚点，值为 -1
+  g31.setAgent([2, 3]);
+  g31.showActionValues([2, 3], {
+    up: 0.5,
+    right: 0.8,
+    down: 0.5,
+    left: 0.1
+  });
+
+  const c32 = document.getElementById('g32');
+  const g32 = new GridWorld('g32', c32, 6, {
+    showTriangles: true,
+    pathColor: 'rgba(0, 0, 0, 0.3)',
+    pathWidth: 8,
+  });
+  
+  // 设置奖励点和惩罚点
+  g32.setRewards([[2, 2]], 1);  // 奖励点，值为 1
+  g32.setPenalties([[2, 4]], -1); // 惩罚点，值为 -1
+  g32.setAgent([2, 3]);
+  g32.showActionValues([2, 3], {
+    up: 0.5,
+    right: 0.8,
+    down: 0.5,
+    left: 0.1
+  });
+</script>
+<p>上面两个 GridWorld 的奖励点与惩罚点是刚好相反的，如果智能体在左边的 GridWorld 里学到，在 <code>[3, 2]</code> 这个位置应该往右走，那么它带着这个策略走右边的 GridWorld，将会直接走到惩罚点。此时有人可能会问，当训练到右边的 GridWorld 的时候，智能体会不会就修正自己的权重呢？但你要想的是，按照之前提到的 Q 值更新方法，会导致智能体把 Q 值修正。那么如果再给智能体左边的图，它就要陷入这种死循环里了。</p>
+<h2 id="位置编码">位置编码</h2>
+<p>之前一直没有提到的一个细节是，我们在训练智能体的时候，GridWorld 是如何被编码的，也就是强化学习的环境，究竟是如何编码的？</p>
+<p>考虑到改进后的 Q 函数具有以下的形式：</p>
+<div class="mermaid-block"><pre class="mermaid">%%{
+  init: {
+    &#39;themeVariables&#39;: {
+      &#39;edgeLabelBackground&#39;: &#39;#fff&#39;,
+      &#39;edgeLabelColor&#39;: &#39;#333&#39;,
+      &#39;edgeLabelFontSize&#39;: &#39;14px&#39;
+    }
+  }
+}%%
+graph LR
+    S[状态s] --&gt; Q[&quot;Q&#39;(s)&quot;]
+    Q ---&gt;|计算出一个分布| V[&quot;0.1&lt;br&gt;0.9&lt;br&gt;-0.2&lt;br&gt;-0.7&lt;br&gt;&quot;]
+</pre></div>
+<p>最容易想到的一种编码方式就是坐标编码，这种编码方式表明智能体当前的位置。比如 <code>s = [2, 3]</code> 表明智能体当前在 <code>[2, 3]</code> 这个位置。这种编码方式也是非常直观的，在这种编码方式下，执行动作并且改变状态这个过程非常直观。比如这种方式可以通过下面的方式实现。</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> up = (<span class="hljs-attr">s</span>: <span class="hljs-title class_">State</span>): <span class="hljs-function"><span class="hljs-params">State</span> =&gt;</span> {
+  <span class="hljs-keyword">const</span> [row, col] = s
+  <span class="hljs-keyword">return</span> [row - <span class="hljs-number">1</span>, col]
+}
+
+<span class="hljs-keyword">const</span> s1 = [<span class="hljs-number">2</span>, <span class="hljs-number">3</span>] <span class="hljs-comment">// 当前智能体在 [2, 3] 这个位置</span>
+<span class="hljs-keyword">const</span> s2 = <span class="hljs-title function_">up</span>(s1) <span class="hljs-comment">// 当前智能体在 [1, 3] 这个位置</span>
+</code></pre></div>
+<p>这种编码方式虽然很简单很直观，但是最致命的弱点是智能体没有学到世界的所有信息，它只知道在“当前这个世界下”，在某个位置是否安全，或者在这个位置向左走，或者向右走会大概有什么结果。它并不清楚世界里，有奖励点，有惩罚点。<strong>但我们的目标是希望智能体能够辨别奖励点，惩罚点。</strong>只有它能够辨别，才能在另一个随机世界里也能做出正确的决策，避开惩罚点，到达奖励点。</p>
+<h2 id="状态叠加编码">状态叠加编码</h2>
+<p>为了解决这个问题，我们需要将尽量多的环境信息编码到状态。这个涉及到训练设计的问题，不过一种很常规，并且很容易理解的办法是将各种信息分类分层，然后再叠加在一起。</p>
+<p>比如在这个简单例子的 GridWorld 里，位置信息有三种</p>
+<ol>
+<li>惩罚点位置信息</li>
+<li>奖励点位置信息</li>
+<li>智能体位置信息</li>
+</ol>
+<p>也就是对于最初是的 GridWorld，我们拆分出了三层信息。</p>
+<div style="display:flex;flex-direction:row;align-items:center;">
+<div id="g41" class="gridworld" style="width: 150px; height: 150px;"></div>
+<div style="margin-bottom: 20px"> = </div>
+<div id="g42" class="gridworld" style="width: 150px; height: 150px;"></div>
+<div style="margin-bottom: 20px"> &#x2b; </div>
+<div id="g43" class="gridworld" style="width: 150px; height: 150px;"></div>
+<div style="margin-bottom: 20px"> &#x2b; </div>
+<div id="g44" class="gridworld" style="width: 150px; height: 150px;"></div>
+</div>
+<script>
+  const c41 = document.getElementById('g41');
+  const g41 = new GridWorld('g41', c41, 6, { showTriangles: false });
+  
+  g41.setRewards([[5, 5]], 1);  // 奖励点，值为1
+  g41.setPenalties([[1, 1], [2, 2], [5, 0], [2, 4]], -1); // 两个惩罚点，值为-1
+
+  const c42 = document.getElementById('g42');
+  const g42 = new GridWorld('g42', c42, 6, { showTriangles: false });
+  
+  g42.setRewards([[5, 5]], 1);  // 奖励点，值为1
+  g42.placeAgent(true);
+
+  const c43 = document.getElementById('g43');
+  const g43 = new GridWorld('g43', c43, 6, { showTriangles: false });
+  
+  g43.setPenalties([[1, 1], [2, 2], [5, 0], [2, 4]], -1); // 惩罚点，值为-1
+  g43.placeAgent(true);
+
+  const c44 = document.getElementById('g44');
+  const g44 = new GridWorld('g44', c44, 6, { showTriangles: false });
+</script>
+<p>这种信息转化为代码，天然是一个非常整齐的张量格式。</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> state = [
+  [ <span class="hljs-comment">// 奖励点信息</span>
+    [<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>],
+    [<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>],
+    [<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>],
+    [<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>],
+    [<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>],
+    [<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">1</span>],
+  ],
+  [ <span class="hljs-comment">// 惩罚点信息</span>
+    [<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>],
+    [<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>],
+    [<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">0</span>],
+    [<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>],
+    [<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>],
+    [<span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>],
+  ],
+  [ <span class="hljs-comment">// 智能体位置</span>
+    [<span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>],
+    [<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>],
+    [<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>],
+    [<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>],
+    [<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>],
+    [<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>],
+  ],
+]
+</code></pre></div>
+<p>注意到，这种实现其实也并不困难，在环境中会有 <code>getState</code> 方法，通过这个方法可以获取当前环境的状态。</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Env</span> {
+  <span class="hljs-title function_">getState</span>(): <span class="hljs-title class_">State</span> {
+    <span class="hljs-keyword">return</span> [
+      <span class="hljs-variable language_">this</span>.<span class="hljs-property">rewards</span>,
+      <span class="hljs-variable language_">this</span>.<span class="hljs-property">penalties</span>,
+      <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">getAgentState</span>(),
+    ]
+  }
+}
+</code></pre></div>
+<p>其中的 <code>getAgentState</code> 方法用于获取智能体当前位置，然后转化为这种张量格式，它所处位置的数组元素为 <code>1</code>，数组其余位置都是 <code>0</code>。这种编码方式可以让智能体在学习的过程中，“学会”这些信息之间的关联。</p>
+<h2 id="经验回放">经验回放</h2>
+<p>回想之前讨论的训练过程，为了让学习过程更快收敛，学习的结果更为准确，其中一个技巧是<strong>小批量学习</strong>。</p>
+<div style="display: flex;flex-direction: row">
+<canvas id="learn-by-one-point-y=2x"></canvas>
+<canvas id="learn-by-few-points-y=2x"></canvas>
+</div>
+<script>
+const p8 = new Plot('learn-by-one-point-y=2x');
+p8.draw(x => 2*x);
+p8.draw(x => -3*x + 5, { color: 'green' });
+p8.draw(x => 3*x - 1, { color: 'blue' });
+p8.drawPoints([[1, 2]], { color: 'black', radius: 3});
+
+const p9 = new Plot('learn-by-few-points-y=2x');
+const p9Points = [[-1, -2], [-0.8, -1.6], [0.2, 0.4]];
+p9.draw(x => 2*x);
+p9.drawPoints(p9Points, {
+  color: 'black', radius: 3,
+  func: x => -3*x + 5,
+  showDistance: true,
+  distanceColor: 'green',
+});
+p9.drawPoints(p9Points, {
+  color: 'black', radius: 3,
+  func: x => 3*x - 1,
+  showDistance: true,
+  distanceColor: 'blue',
+});
+p9.draw(x => -3*x + 5, { color: 'green' });
+p9.draw(x => 3*x - 1, { color: 'blue' });
+</script>
+<p>经验回放其实与小批量的思路是一致的，就是一次迭代过程中，传入批量的<strong>经验数据</strong>。有了上面的编码之后，在一次迭代中</p>
+<ol>
+<li>获取当前状态 <code>state</code></li>
+<li>选择动作 <code>action</code></li>
+<li>执行动作</li>
+<li>环境更新状态 <code>nextState</code>，同时反馈（奖励）<code>reward</code></li>
+<li>一般环境更新状态的同时会给出此次探索是否终止 <code>done</code></li>
+</ol>
+<p>这样一条经验数据为 <code>[state, action, nextState, reward, done]</code>。当智能体在环境中自由探索，并且没有终结之前，就能持续获得经验数据。这样在一次探索中，最后获得一组经验数据。</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-comment">// 一条经验数据</span>
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">Experience</span> = [<span class="hljs-title class_">State</span>, <span class="hljs-title class_">Action</span>, <span class="hljs-title class_">State</span>, <span class="hljs-title class_">Reward</span>, <span class="hljs-title class_">Done</span>]
+<span class="hljs-comment">// 一次探索里得到的一组经验数据</span>
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">Episode</span> = <span class="hljs-title class_">Experience</span>[]
+</code></pre></div>
+<p>经验回放在训练过程中起到收集经验数据，然后组织为批量数据作为训练的输入的作用。</p>
+<div class="mermaid-block"><pre class="mermaid">%%{
+  init: {
+    &#39;themeVariables&#39;: {
+      &#39;edgeLabelBackground&#39;: &#39;#fff&#39;,
+      &#39;edgeLabelColor&#39;: &#39;#333&#39;,
+      &#39;edgeLabelFontSize&#39;: &#39;14px&#39;
+    }
+  }
+}%%
+graph LR
+    Env[环境] --&gt; |迭代与变化| Exp[经验收集器]
+    Exp --&gt; |经验数据| Agent[智能体]
+    Agent ---&gt;|选择与执行| Action[动作]
+    Action ---&gt; |作用于| Env
+    Action ---&gt; Exp
+</pre></div>
+<h1 id="深度-q-学习">深度 Q 学习</h1>
+<p>上次我们说到的 Q 学习，可以直接迁移到深度网络中。Q 学习的核心在于 Q 值的更新，而上次使用的是确定性的 Q 值更新方法，也就是</p>
+<div class="math-display">$$
+\overbrace{Q(S_t, A_t)}^\text{更新的 Q 值} 
+= 
+\overbrace{Q(S_t, A_t)}^\text{当前的 Q 值} +
+\alpha[
+\underbrace{R_{t+1}}_\text{奖励} + 
+\gamma \underbrace{\max Q(S_{t+1}, a)}_\text{所有动作里的最大 Q 值} -
+Q(S_t, A_t)
+]
+$$</div>
+<p>在代码中我们也是用确定性方法进行实现。</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-title function_">updateQValue</span> = (<span class="hljs-params">state, action, reward, nextState</span>) =&gt; {
+    <span class="hljs-comment">// 当前状态的 Q 值</span>
+    <span class="hljs-keyword">const</span> currentQ = <span class="hljs-variable language_">this</span>.<span class="hljs-property">qTable</span>[state][action];
+
+    <span class="hljs-comment">// 计算下一个状态的最大Q值</span>
+    <span class="hljs-keyword">let</span> maxNextQ = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">if</span> (!done) {
+        maxNextQ = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">max</span>(...<span class="hljs-title class_">Object</span>.<span class="hljs-title function_">values</span>(<span class="hljs-variable language_">this</span>.<span class="hljs-property">qTable</span>[nextState]));
+    }
+    
+    <span class="hljs-comment">// 更新公式: Q(s,a) = Q(s,a) + α * [r + γ * max(Q(s&#x27;,a&#x27;)) - Q(s,a)]</span>
+    <span class="hljs-keyword">const</span> newQ = currentQ + learningRate * 
+                (reward + discountFactor * maxNextQ - currentQ);
+    
+    <span class="hljs-comment">// 更新 Q 表</span>
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">qTable</span>[state][action] = newQ;
+}
+</code></pre></div>
+<p>但经过这段时间的学习，我们应该慢慢能感受到非确定性方法所带来的魅力。在解决复杂问题的时候，非确定性方法可以不显式指定规则，通过学习的方式将“规则”内化到智能体内。<strong>所以深度 Q 学习，实际上是将 Q 值的计算交给深度神经网络进行计算</strong>，原来的 <code>updateQValue</code> 方法是用来存储一个巨大的 Q 值表，但现在通过神经网络计算的话，这个 Q 值表，实际上变成了网络内部的参数表示了。</p>
+<p>结合经验回放，下面是整个深度 Q 学习的流程图。</p>
+<div class="mermaid-block"><pre class="mermaid">%%{
+  init: {
+    &#39;themeVariables&#39;: {
+      &#39;edgeLabelBackground&#39;: &#39;#fff&#39;,
+      &#39;edgeLabelColor&#39;: &#39;#333&#39;,
+      &#39;edgeLabelFontSize&#39;: &#39;14px&#39;
+    }
+  }
+}%%
+graph TD
+    Env[&quot;环境状态$S_{t+1}$&quot;] --&gt; |&quot;产生经验$[s, a, s_{t+1}, r_{t+1}]$&quot;| Exp[经验收集器]
+    Exp --&gt; |经验数据| Q[深度Q网络]
+    Q ---&gt;|预测Q值| Action[&quot;$\epsilon$-贪心策略&quot;]
+    Action ---&gt; |执行动作$a$| Env
+    Env ---&gt; |&quot;奖励$R_{t+1}$&quot;| Env
+</pre></div>
+<p>下面是深度 Q 学习的循环伪代码，可以与之前的进行对比。</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-title function_">step</span> = (<span class="hljs-params"></span>) =&gt; {
+    <span class="hljs-comment">// 获取当前状态</span>
+    <span class="hljs-keyword">const</span> state = <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">getState</span>()
+    <span class="hljs-comment">// 获取当前状态下的经验数据</span>
+    <span class="hljs-keyword">const</span> experience = <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">getExperience</span>()
+    <span class="hljs-comment">// 追加到经验回放器</span>
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">experienceReplay</span>.<span class="hljs-title function_">push</span>(experience)
+    <span class="hljs-comment">// 获取小批量经验数据</span>
+    <span class="hljs-keyword">const</span> experiences = <span class="hljs-variable language_">this</span>.<span class="hljs-property">experienceReplay</span>.<span class="hljs-title function_">getBatch</span>()
+    <span class="hljs-comment">// 使用深度 Q 网络计算 Q 值</span>
+    <span class="hljs-keyword">const</span> qValues = <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">deepQNetwork</span>(state, experiences)
+    <span class="hljs-comment">// 使用 ε-贪心策略选择动作</span>
+    <span class="hljs-keyword">const</span> action = <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">selectAction</span>(qValues)
+    <span class="hljs-comment">// 执行动作</span>
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">env</span>.<span class="hljs-title function_">takeAction</span>(action)
+}
+</code></pre></div>
+<h1 id="小结">小结</h1>
+<ul>
+<li>为了让智能体“真正学会”奖励点与惩罚点，需要
+<ul>
+<li>通过<strong>叠加状态的编码</strong>方式传递环境信息</li>
+<li>通过<strong>经验重放</strong>来避免灾难性遗忘</li>
+</ul>
+</li>
+<li><strong>Q 学习</strong> 使用”巨大的 Q 值表“来维护与更新 Q 值</li>
+<li><strong>深度 Q 学习</strong> 是使用深度网络来预测 Q 值</li>
+</ul>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/AI/">#AI</a><a class="tag-inline" href="/tags/%E5%AD%A6%E4%B9%A0/">#学习</a><a class="tag-inline" href="/tags/%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0/">#强化学习</a><a class="tag-inline" href="/tags/%E6%B7%B1%E5%BA%A6Q%E5%AD%A6%E4%B9%A0/">#深度Q学习</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2025/06/11/computer/AI%E5%AD%A6%E4%B9%A0/Q%E5%AD%A6%E4%B9%A0/"><span class="pager-dir">← 上一篇</span><span class="pager-title">AI学习时间 11 - Q学习</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2025/06/24/computer/AI%E5%AD%A6%E4%B9%A0/Actor-Critic%E6%96%B9%E6%B3%95/"><span class="pager-dir">下一篇 →</span><span class="pager-title">AI学习时间 13 - Actor-Critic 方法</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2025/06/04/computer/AI%E5%AD%A6%E4%B9%A0/%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0%E5%88%9D%E6%AD%A5/">
+          <span class="related-date">2025.06.04</span>
+          <span class="related-title">AI学习时间 10 - 强化学习初步</span>
+          <span class="related-cat">AI</span>
+        </a>
+        <a class="related-row" href="/2025/06/11/computer/AI%E5%AD%A6%E4%B9%A0/Q%E5%AD%A6%E4%B9%A0/">
+          <span class="related-date">2025.06.11</span>
+          <span class="related-title">AI学习时间 11 - Q学习</span>
+          <span class="related-cat">AI</span>
+        </a>
+        <a class="related-row" href="/2025/06/24/computer/AI%E5%AD%A6%E4%B9%A0/Actor-Critic%E6%96%B9%E6%B3%95/">
+          <span class="related-date">2025.06.24</span>
+          <span class="related-title">AI学习时间 13 - Actor-Critic 方法</span>
+          <span class="related-cat">AI</span>
+        </a>
+        <a class="related-row" href="/2025/04/02/computer/AI%E5%AD%A6%E4%B9%A0/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">
+          <span class="related-date">2025.04.02</span>
+          <span class="related-title">AI学习时间 03 - 深度学习</span>
+          <span class="related-cat">AI</span>
+        </a>
+        <a class="related-row" href="/2025/03/18/computer/AI%E5%AD%A6%E4%B9%A0/AI%E5%AD%A6%E4%B9%A0%E6%97%B6%E9%97%B4/">
+          <span class="related-date">2025.03.18</span>
+          <span class="related-title">AI学习时间</span>
+          <span class="related-cat">Computer</span>
+        </a>
+        <a class="related-row" href="/2025/03/17/computer/AI%E5%AD%A6%E4%B9%A0/%E5%BC%95%E5%AD%90/">
+          <span class="related-date">2025.03.17</span>
+          <span class="related-title">AI学习时间 01 - 引子</span>
+          <span class="related-cat">AI</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2025/06/17/computer/AI%E5%AD%A6%E4%B9%A0/%E6%B7%B1%E5%BA%A6Q%E5%AD%A6%E4%B9%A0/" data-page-id="2025/06/17/computer/AI学习/深度Q学习/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 8</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#复习">复习</a></li>
+<li class="toc-item toc-depth-0"><a href="#gridworld-的启示">GridWorld 的启示</a></li>
+<li class="toc-item toc-depth-0"><a href="#灾难性遗忘">灾难性遗忘</a></li>
+<li class="toc-item toc-depth-1"><a href="#位置编码">位置编码</a></li>
+<li class="toc-item toc-depth-1"><a href="#状态叠加编码">状态叠加编码</a></li>
+<li class="toc-item toc-depth-1"><a href="#经验回放">经验回放</a></li>
+<li class="toc-item toc-depth-0"><a href="#深度-q-学习">深度 Q 学习</a></li>
+<li class="toc-item toc-depth-0"><a href="#小结">小结</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script src="https://unpkg.com/mermaid@11.5.0/dist/mermaid.min.js"></script>
+  <script>
+    (function () {
+      if (!window.mermaid) return;
+      var theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'neutral';
+      mermaid.initialize({ startOnLoad: true, theme: theme, flowchart: { curve: 'basis' } });
+    })();
+  </script>
+</body>
+</html>

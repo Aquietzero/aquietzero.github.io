@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alternative optimization methods - Evolutionary algorithms — NullSpace</title>
+  <meta name="description" content="A different approach to reinforcement learning With both DQN and policy gradient, we need to carefully tune several hyperparameters ranging from selecting the right optimizer function, mini-batch size…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2023/11/27/reading/deep-reinforcement-learning-in-action/2023-11-27-alternative-optimization-methods-evolutionary-algorithms/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="Alternative optimization methods - Evolutionary algorithms — NullSpace" />
+  <meta property="og:description" content="A different approach to reinforcement learning With both DQN and policy gradient, we need to carefully tune several hyperparameters ranging from selecting the right optimizer function, mini-batch size…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2023/11/27/reading/deep-reinforcement-learning-in-action/2023-11-27-alternative-optimization-methods-evolutionary-algorithms/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Reading/">Reading</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2023-11-27T00:00:00.000Z">2023.11.27</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.8k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 8 分钟</span>
+      </div>
+      <h1 class="article-title">Alternative optimization methods - Evolutionary algorithms</h1>
+    </header>
+
+    <div class="prose post-body">
+      <h1 id="a-different-approach-to-reinforcement-learning">A different approach to reinforcement learning</h1>
+<p>With both DQN and policy gradient, we need to carefully tune several hyperparameters ranging from selecting the right optimizer function, mini-batch size, and learning rate so that the training would be stable and successful. Since the training of both DQN and policy gradient algorithms relies on stochastic gradient descent, there is no guarantee that these methods will successfully learn.</p>
+<p>Moreover, in order to use gradient descent and back-propagation, we need a model that is differentiable.</p>
+<p>Instead of creating one agent and improving it, we can instead learn from natural selection. We could spawn multiple different agents with different parameters, observe which ones did the best, and “breed” the best agents such that descendants could inherit their parent’s desirable traits.</p>
+<p><img src="/assets/images/2023-11-27-alternative-optimization-methods-evolutionary-algorithms/different-approach.png" alt="" loading="lazy"></p>
+<p>Evolutionary algorithms are different from gradient descent-based optimization techniques. With evolutionary strategies, we generate agents and pass the most favorable weights down to the subsequent agents.</p>
+<h1 id="reinforcement-learning-with-evolution-strategies">Reinforcement learning with evolution strategies</h1>
+<h2 id="evolution-in-theory">Evolution in theory</h2>
+<p>Natural selection selects for the “most fit” individuals from each generation. In biology this represents the individuals that had the greatest reproductive success, and hence passed on their genetic information to subsequent generations. The environment can be thought as determining an objective or fitness function that assigns individuals a fitness score based on their performance with that environment.</p>
+<p>In <strong>evolutionary reinforcement learning</strong>, we are selecting for traits that give our agents the highest reward in a given environment, and by <strong>traits</strong> we mean model parameters or entire model structures. An RL agent’s fitness can be determined by the expected reward it would receive if it were to perform in the environment.</p>
+<p>The objective in evolutionary reinforcement learning is exactly the same as in back-propagation and gradient descent-based training. The only difference is that we use this evolutionary process, which is often referred to as a <strong>genetic algorithm</strong>, to optimize the parameters of a model such as a neural network.</p>
+<p><img src="/assets/images/2023-11-27-alternative-optimization-methods-evolutionary-algorithms/evolutionary-algo.png" alt="" loading="lazy"></p>
+<p>In an evolutionary algorithm approach to reinforcement learning, agents compete in an environment, and the agents that are more fit (those that generate more rewards) are preferentially copied to produce offspring. After many iterations of this process, only the most fit agents are left.</p>
+<h2 id="training-process">Training process</h2>
+<p>Train process is described as below:</p>
+<ol>
+<li>We generate an initial population of random parameter vectors. We refer to each parameter vector in the population as an <strong>individual</strong>.</li>
+<li>We iterate through this population and assess the fitness of each individual by running the model in environment with that parameter vector and recording the rewards. Each individual is assigned a fitness score based on the rewards it earns.</li>
+<li>We randomly sample a pair of individuals from the population, weighted according to their relative fitness score to create a “breeding population”.</li>
+<li>The individuals in the breeding population will then “mate” to produce “offspring” that will form a new, full population. If the individuals are simply parameter vectors of real numbers, mating vector 1 with vector 2 involves taking a subset from vector 1 and combining it with a complementary subset of vector 2 to make a new offspring vector of the same dimensions.</li>
+<li>With the new offspring solutions, we will iterate over our solutions and randomly mutate some of them to make sure we introduce new genetic diversity into every generation to prevent premature convergence on a local optimum. Mutation simply means adding a little random noise to the parameter vectors.</li>
+<li>Repeat this process with the new population for <span class="math-inline">$N$</span> number of generations or until we reach <strong>convergence</strong>.</li>
+</ol>
+<p><img src="/assets/images/2023-11-27-alternative-optimization-methods-evolutionary-algorithms/training-process.png" alt="" loading="lazy"></p>
+<h1 id="pros-and-cons-of-evolutionary-algorithms">Pros and cons of evolutionary algorithms</h1>
+<p>There are circumstances where an evolutionary approach works better, such as with problems that would benefit more from exploration; other circumstances make it impractical, such as problems where it is expensive to gather data.</p>
+<h2 id="evolutionary-algorithms-explore-more">Evolutionary algorithms explore more</h2>
+<p>Both DQN and policy gradients followed a similar approach: collect experiences and nudge the agent to take actions that led to greater rewards. This tends to cause agents to abandon exploring new states if they prefer an action already.</p>
+<p>The agents in the genetic algorithm, on the other hand, are not nudged in any direction.</p>
+<h2 id="evolutionary-algorithms-are-incredibly-sample-intensive">Evolutionary algorithms are incredibly sample intensive</h2>
+<p>We have to make a lot of computation to calculate a bunch of random agents before we can actually evaluate them. We will say that evolutionary algorithms are less <strong>data-efficient</strong> than DQN or PG methods.</p>
+<p>Being data-inefficient is a problem if collecting data is expensive, such as in robotics or with autonomous vehicles.</p>
+<h2 id="simulators">Simulators</h2>
+<p>Instead of using an expensive robot or building a car with the necessary sensors, we could instead use computer software to emulate the experiences the environment would provide. Not only are simulators significantly cheaper to train agents with, but agents are able to train much more quickly since they can interact with the simulated environment much faster than in real life.</p>
+<h1 id="evolutionary-algorithms-as-a-scalable-alternative">Evolutionary algorithms as a scalable alternative</h1>
+<p>Producing a viable agent with evolutionary algorithms can sometimes be faster than gradient-based approaches because we do not have to compute the gradients via back-propagation. Another advantage of evolutionary algorithms is that they can be scaled incredibly well when parallelized.</p>
+<h2 id="scaling-evolutionary-algorithms">Scaling evolutionary algorithms</h2>
+<p>Evolutionary algorithm is an umbrella term for a wide variety of algorithms that take inspiration from biological evolution and rely on interactively selecting slightly better solutions from a large population to optimize a solution.</p>
+<p>There is another class of evolutionary algorithms confusingly termed <strong>evolutionary strategies (ES)</strong>, which employ a less biologically accurate form of evolution.</p>
+<p><img src="/assets/images/2023-11-27-alternative-optimization-methods-evolutionary-algorithms/evolutionary-strategy.png" alt="" loading="lazy"></p>
+<p>If we’re training a neural network with an ES algorithm</p>
+<ol>
+<li>Start with a single parameter vector <span class="math-inline">$\theta_t$</span>, sample a bunch of noise vectors of equal size (usually from a Gaussian distribution), such as <span class="math-inline">$e_i \sim N(\mu, \sigma)$</span>.</li>
+<li>Then create a population of parameter vectors that are mutated versions of <span class="math-inline">$\theta_t$</span> by taking <span class="math-inline">$\theta_i&#39; = \theta + e_i$</span>.</li>
+<li>Test each of these mutated parameter vectors in the environment and assign them fitness scores based on their performance in the environment.</li>
+<li>Get an updated parameter vector by taking a weighted sum of each of the mutated vectors, where the weights are proportional to their fitness scores.</li>
+</ol>
+<div class="math-display">$$
+    \theta_{t+1} = \theta_t + \alpha \frac{1}{N_\sigma} \sum_i^N F_i \cdot e_i
+    $$</div>
+<pre><code>where the variables are defined as below:
+
+- <span class="math-inline">$\theta_{t+1}$</span>: parameter vector
+- <span class="math-inline">$\alpha$</span>: learning rate
+- <span class="math-inline">$N_\sigma$</span>: population size
+- <span class="math-inline">$F_i$</span>: fitness score
+- <span class="math-inline">$e_i$</span>: noice vector
+</code></pre>
+<aside class="editorial-aside"><p>💡 This evolutionary strategy algorithm is significantly simpler than the genetic algorithm. We only perform mutation, and the recombination step does not involve swapping pieces from different parents but is just a simple weighted summation which is very easy to implement and computationally fast.</p>
+</aside>
+<h2 id="parallel-vs-serial-processing">Parallel vs. serial processing</h2>
+<p>In the CartPole example, we determine the fitness of the agents one by one, which will generally be the longest-running task in an evolutionary algorithm.</p>
+<p><img src="/assets/images/2023-11-27-alternative-optimization-methods-evolutionary-algorithms/serial-processing.png" alt="" loading="lazy"></p>
+<p>But we can determine the fitness simultaneously.</p>
+<p><img src="/assets/images/2023-11-27-alternative-optimization-methods-evolutionary-algorithms/parallel-processing.png" alt="" loading="lazy"></p>
+<p>If we have multiple machines at our disposal, we can determine the fitness of each agent on its own machine in parallel with each other.</p>
+<h2 id="scaling-efficiency">Scaling efficiency</h2>
+<p>Scaling efficiency is a term used to describe how a particular approach improves as more resources are thrown at it and can be calculated as follows:</p>
+<div class="math-display">$$
+\text{Scaling Efficiency} = \frac{\text{Multiple of Performance Speed up after adding Resources}}{\text{Multiple of Resources Added}}
+$$</div>
+<p>In the real world, processes never have a scaling efficiency of 1. Adding 10 more machines will only gives us a 9x speedup.</p>
+<p>Ultimately we need to combine the results from assessing the fitness of each agent in parallel so that we can recombine and mutate them. Thus, we need to use true parallel processing followed by a period of sequential processing.</p>
+<p><img src="/assets/images/2023-11-27-alternative-optimization-methods-evolutionary-algorithms/general-schematic-for-distributed-computation.png" alt="A general schematic for how distributed computing works. A master node assigns tasks to worker nodes; the worker nodes perform those tasks and then send their results back to the master node (not shown)." loading="lazy"></p>
+<p>A general schematic for how distributed computing works. A master node assigns tasks to worker nodes; the worker nodes perform those tasks and then send their results back to the master node (not shown).</p>
+<h2 id="communicating-between-nodes">Communicating between nodes</h2>
+<p>The architecture derived from OpenAI’s distributed ES paper. Each worker creates a child parameter vector from a parent by adding noise to the parent. Then it evaluates the child’s fitness and sends the fitness score to all other agents. Using shared random seeds, each agent can reconstruct the noise vectors used to create the other vectors from the other workers without each having to send an entire vector. Lastly, new parent vectors are created by performing a weighted sum of the child vectors, weighted according to their fitness scores.</p>
+<p><img src="/assets/images/2023-11-27-alternative-optimization-methods-evolutionary-algorithms/communicating-between-workers.png" alt="" loading="lazy"></p>
+<aside class="editorial-aside"><p>💡 Seeing is important; it allows experiments involving random numbers to be reproduced by other researchers.</p>
+</aside>
+<h2 id="scaling-linearly">Scaling linearly</h2>
+<p><strong>Scaling linearly</strong> means that for every machine added, we receive roughly the same performance boost as we did by adding the previous machine.</p>
+<p><img src="/assets/images/2023-11-27-alternative-optimization-methods-evolutionary-algorithms/scaling.png" alt="Figure recreated from the OpenAI “Evolutionary Strategies as a Scalable Alternative to Reinforcement Learning” paper. The figure demonstrates that as more computing resources were added, the time improvement remained constant." loading="lazy"></p>
+<p>Figure recreated from the OpenAI “Evolutionary Strategies as a Scalable Alternative to Reinforcement Learning” paper. The figure demonstrates that as more computing resources were added, the time improvement remained constant.</p>
+<h2 id="scaling-gradient-based-approaches">Scaling gradient-based approaches</h2>
+<p>Gradient-based approaches can be trained on multiple machines as well. Currently, most distributed training of gradient-based approaches involves training the agent on each worker and then passing the gradients back to a central machine to be aggregated. All the gradients must be passed for each epoch or update cycle, which requires a lot of network bandwidth and strain on the central machine.</p>
+<h1 id="summary">Summary</h1>
+<ul>
+<li>Evolutionary algorithms provide us with more powerful tools for our toolkit. Based on biological evolution, we
+<ul>
+<li>Produce individuals</li>
+<li>Select the best from the current generation</li>
+<li>Shuffle the genes around</li>
+<li>Mutate them to introduce some variation</li>
+<li>Mate them to create new generations for the next population</li>
+</ul>
+</li>
+<li>Evolutionary algorithms tend to be more data hungry and less data-efficient than gradient-based approaches; in some circumstances this may be fine, notably if you have a simulator.</li>
+<li>Evolutionary algorithms can optimize over non-differentiable or even discrete functions, which gradient-based methods cannot do.</li>
+<li>Evolutionary strategies (ES) are a subclass of evolutionary algorithms that do not involve biological-like mating and recombination, but instead use copying with noise and weighted sums to create new individuals from a population.</li>
+</ul>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">#深度学习</a><a class="tag-inline" href="/tags/%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0/">#强化学习</a><a class="tag-inline" href="/tags/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/">#人工智能</a><a class="tag-inline" href="/tags/%E9%81%97%E4%BC%A0%E7%AE%97%E6%B3%95/">#遗传算法</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2023/11/25/reading/deep-reinforcement-learning-in-action/2023-11-25-distributional-dqn/"><span class="pager-dir">← 上一篇</span><span class="pager-title">Distributional DQN - Getting the full story</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2023/11/27/reading/deep-reinforcement-learning-in-action/2023-11-27-curiosity-driven-exploration/"><span class="pager-dir">下一篇 →</span><span class="pager-title">Curiosity-driven exploration</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2023/10/28/reading/deep-reinforcement-learning-in-action/2023-10-28-introduction/">
+          <span class="related-date">2023.10.28</span>
+          <span class="related-title">Introduction</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/11/09/reading/deep-reinforcement-learning-in-action/2023-11-09-learning-to-pick-the-best-policy/">
+          <span class="related-date">2023.11.09</span>
+          <span class="related-title">Learning to pick the best policy: Policy gradient methods</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/10/28/reading/deep-reinforcement-learning-in-action/index/">
+          <span class="related-date">2023.10.28</span>
+          <span class="related-title">Deep Reinforcement Learning in Action</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/11/12/reading/deep-reinforcement-learning-in-action/2023-11-12-tackling-more-complex-problems-with-actor-critic-methods/">
+          <span class="related-date">2023.11.12</span>
+          <span class="related-title">Tackling more complex problems with actor-critic methods</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/11/25/reading/deep-reinforcement-learning-in-action/2023-11-25-distributional-dqn/">
+          <span class="related-date">2023.11.25</span>
+          <span class="related-title">Distributional DQN - Getting the full story</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/11/27/reading/deep-reinforcement-learning-in-action/2023-11-27-curiosity-driven-exploration/">
+          <span class="related-date">2023.11.27</span>
+          <span class="related-title">Curiosity-driven exploration</span>
+          <span class="related-cat">Reading</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2023/11/27/reading/deep-reinforcement-learning-in-action/2023-11-27-alternative-optimization-methods-evolutionary-algorithms/" data-page-id="2023/11/27/reading/deep-reinforcement-learning-in-action/2023-11-27-alternative-optimization-methods-evolutionary-algorithms/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 16</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#a-different-approach-to-reinforcement-learning">A different approach to reinforcement learning</a></li>
+<li class="toc-item toc-depth-0"><a href="#reinforcement-learning-with-evolution-strategies">Reinforcement learning with evolution strategies</a></li>
+<li class="toc-item toc-depth-1"><a href="#evolution-in-theory">Evolution in theory</a></li>
+<li class="toc-item toc-depth-1"><a href="#training-process">Training process</a></li>
+<li class="toc-item toc-depth-0"><a href="#pros-and-cons-of-evolutionary-algorithms">Pros and cons of evolutionary algorithms</a></li>
+<li class="toc-item toc-depth-1"><a href="#evolutionary-algorithms-explore-more">Evolutionary algorithms explore more</a></li>
+<li class="toc-item toc-depth-1"><a href="#evolutionary-algorithms-are-incredibly-sample-intensive">Evolutionary algorithms are incredibly sample intensive</a></li>
+<li class="toc-item toc-depth-1"><a href="#simulators">Simulators</a></li>
+<li class="toc-item toc-depth-0"><a href="#evolutionary-algorithms-as-a-scalable-alternative">Evolutionary algorithms as a scalable alternative</a></li>
+<li class="toc-item toc-depth-1"><a href="#scaling-evolutionary-algorithms">Scaling evolutionary algorithms</a></li>
+<li class="toc-item toc-depth-1"><a href="#parallel-vs-serial-processing">Parallel vs. serial processing</a></li>
+<li class="toc-item toc-depth-1"><a href="#scaling-efficiency">Scaling efficiency</a></li>
+<li class="toc-item toc-depth-1"><a href="#communicating-between-nodes">Communicating between nodes</a></li>
+<li class="toc-item toc-depth-1"><a href="#scaling-linearly">Scaling linearly</a></li>
+<li class="toc-item toc-depth-1"><a href="#scaling-gradient-based-approaches">Scaling gradient-based approaches</a></li>
+<li class="toc-item toc-depth-0"><a href="#summary">Summary</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BSP Tree Hierarchies — NullSpace</title>
+  <meta name="description" content="Of the many spatial partitioning methods available, the BSP tree is the most versatile. It can perform the same tasks as the k-d tree, the quadtree, or the octree, but not vice versa. BSP Trees A bina…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2022/04/13/reading/realtime-collision-detection/2022-04-13-bsp-tree-hierarchies/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="BSP Tree Hierarchies — NullSpace" />
+  <meta property="og:description" content="Of the many spatial partitioning methods available, the BSP tree is the most versatile. It can perform the same tasks as the k-d tree, the quadtree, or the octree, but not vice versa. BSP Trees A bina…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2022/04/13/reading/realtime-collision-detection/2022-04-13-bsp-tree-hierarchies/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        
+        <time datetime="2022-04-13T00:00:00.000Z">2022.04.13</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.8k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 7 分钟</span>
+      </div>
+      <h1 class="article-title">BSP Tree Hierarchies</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>Of the many spatial partitioning methods available, the BSP tree is the most versatile. <strong>It can perform the same tasks as the k-d tree, the quadtree, or the octree, but not vice versa.</strong></p>
+<h1 id="bsp-trees">BSP Trees</h1>
+<p>A binary space-partitioning tree (or BSP tree) is a binary tree structure that recursively partitions space into pairs of subspaces <strong>with respect to dividing planes of arbitrary position and orientation.</strong> If the space being partitioned is n-dimensional, the dividing planes are (n-1)-dimensional hyperplanes.</p>
+<p><img src="/assets/images/2022-04-13-bsp-tree-hierarchies/bsp-trees.png" alt="The successive division of a square into four convex subspaces and the cor- responding BSP tree. (a) The initial split. (b) The first second-level split. (c) The second second-level split." loading="lazy"></p>
+<p>The successive division of a square into four convex subspaces and the cor- responding BSP tree. (a) The initial split. (b) The first second-level split. (c) The second second-level split.</p>
+<p><img src="/assets/images/2022-04-13-bsp-tree-hierarchies/recursive-division.png" alt="The recursive division of space in half can be used as (a) a spatial partitioning over a number of objects. It can also be used as (b) a volume or boundary representation of an object." loading="lazy"></p>
+<p>The recursive division of space in half can be used as (a) a spatial partitioning over a number of objects. It can also be used as (b) a volume or boundary representation of an object.</p>
+<p>Usage of BSP Trees:</p>
+<ul>
+<li>Solve the hidden-surface problem. The BSP built in preprocessing phase can be traversed at runtime to give the correct (back-to-front or front-to-back) sorting order of objects or individual polygons from an arbitrary viewpoint.</li>
+<li>Ray tracing.</li>
+<li>Constructive solid geometry (CSG).</li>
+<li>Robot motion.</li>
+<li>Path planning.</li>
+<li>Spatial partitioning.</li>
+<li>Volume representation.</li>
+</ul>
+<aside class="editorial-aside"><p>💡 Constructing a BSP tree from stratch or recomputing parts of a tree is sufficiently expensive that they are rarely built or modified at runtime. For this reason, <strong>BSP trees are primarily used to hold static background geometry. Collision detection among moving objects is usually handled throught some other method.</strong></p>
+</aside>
+<h1 id="types-of-bsp-trees">Types of BSP Trees</h1>
+<h2 id="node-storing-bsp-trees">Node-storing BSP Trees</h2>
+<p>A node-storing (or node-based) BSP tree is autopartitioning, thus selecting supporting planes of faces from the geometry as the dividing planes used during construction.</p>
+<aside class="editorial-aside"><p>💡 With the advent of 3D graphics hardware, using node-storing trees no longer makes sense in that they excessively divide the geometry into individual polygons.</p>
+</aside>
+<p><img src="/assets/images/2022-04-13-bsp-tree-hierarchies/polygon-geometry.png" alt="(a) The original 12-polygon input geometry. (b)The initial dividing plane is selected to pass through face A (and face G). (c) For the next ply of the tree dividing planes are selected to pass through faces B and H." loading="lazy"></p>
+<p>(a) The original 12-polygon input geometry. (b)The initial dividing plane is selected to pass through face <em>A</em> (and face <em>G</em>). (c) For the next ply of the tree dividing planes are selected to pass through faces <em>B</em> and <em>H</em>.</p>
+<h2 id="leaf-storing-bsp-trees">Leaf-storing BSP Trees</h2>
+<p>Leaf-storing BSP tree refers to any BSP tree in which geometry is stored in the leaves of the tree rather than in the internal nodes.</p>
+<p><img src="/assets/images/2022-04-13-bsp-tree-hierarchies/leaf-storing-bsp-trees.png" alt="First steps of the construction of a leaf-storing BSP tree, using the same geometry as before." loading="lazy"></p>
+<p>First steps of the construction of a leaf-storing BSP tree, using the same geometry as before.</p>
+<h2 id="solid-leaf-bsp-trees">Solid-leaf BSP Trees</h2>
+<p>Solid-leaf BSP trees are built to represent the solid volume occupied by the input geometry. That is, dividing planes are ultimately selected to separate the solid volume from the exterior of the object.</p>
+<p><img src="/assets/images/2022-04-13-bsp-tree-hierarchies/dividing-planes.png" alt="A solid figure cut by a number of dividing planes and the resulting solid-leaf BSP tree." loading="lazy"></p>
+<p>A solid figure cut by a number of dividing planes and the resulting solid-leaf BSP tree.</p>
+<h1 id="building-the-bsp-tree">Building the BSP Tree</h1>
+<p>Building a BSP tree involves three steps.</p>
+<ol>
+<li>Selection of a partitioning plane.</li>
+<li>Partitioning of the input geometry into two sets with respect to the plane; the geometry in front of the plane and the geometry behind it. Geometry that straddles the plane is split to the plane before partitioning.</li>
+<li>The forming of a tree by connecting with a new tree node the two subtrees created by recursively calling the construction algorithm with the two partitioned sets obtained in the previous step.</li>
+</ol>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// Constructs BSP tree from an input vector of polygons. Pass ‘depth’ as 0 on entry</span>
+<span class="hljs-function">BSPNode *<span class="hljs-title">BuildBSPTree</span><span class="hljs-params">(std::vector&lt;Polygon *&gt; &amp;polygons, <span class="hljs-type">int</span> depth)</span> </span>{
+    <span class="hljs-comment">// Return NULL tree if there are no polygons</span>
+    <span class="hljs-keyword">if</span> (polygons.<span class="hljs-built_in">empty</span>()) <span class="hljs-keyword">return</span> <span class="hljs-literal">NULL</span>;
+
+    <span class="hljs-comment">// Get number of polygons in the input vector</span>
+    <span class="hljs-type">int</span> numPolygons = polygons.<span class="hljs-built_in">size</span>();
+
+    <span class="hljs-comment">// If criterion for a leaf is matched, create a leaf node from remaining polygons</span>
+    <span class="hljs-keyword">if</span> (depth &gt;= MAX_DEPTH || numPolygons &lt;= MIN_LEAF_SIZE) || ...etc...)
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-built_in">BSPNode</span>(polygons);
+
+    <span class="hljs-comment">// Select best possible partitioning plane based on the input geometry</span>
+    Plane splitPlane = **PickSplittingPlane**(polygons);
+
+    std::vector&lt;Polygon *&gt; frontList, backList;
+
+    <span class="hljs-comment">// Test each polygon against the dividing plane, adding them</span>
+    <span class="hljs-comment">// to the front list, back list, or both, as appropriate</span>
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; numPolygons; i++) {
+        Polygon *poly = polygons[i], *frontPart, *backPart;
+        <span class="hljs-keyword">switch</span> (**ClassifyPolygonToPlane**(poly, splitPlane)) {
+            <span class="hljs-keyword">case</span> COPLANAR_WITH_PLANE:
+                <span class="hljs-comment">// What’s done in this case depends on what type of tree is being</span>
+                <span class="hljs-comment">// built. For a node-storing tree, the polygon is stored inside</span>
+                <span class="hljs-comment">// the node at this level (along with all other polygons coplanar</span>
+                <span class="hljs-comment">// with the plane). Here, for a leaf-storing tree, coplanar polygons</span>
+                <span class="hljs-comment">// are sent to either side of the plane. In this case, to the front</span>
+                <span class="hljs-comment">// side, by falling through to the next case</span>
+            <span class="hljs-keyword">case</span> IN_FRONT_OF_PLANE:
+                frontList.<span class="hljs-built_in">push_back</span>(poly);
+                <span class="hljs-keyword">break</span>;
+            <span class="hljs-keyword">case</span> BEHIND_PLANE:
+                backList.<span class="hljs-built_in">push_back</span>(poly);
+                <span class="hljs-keyword">break</span>;
+            <span class="hljs-keyword">case</span> STRADDLING_PLANE:
+                <span class="hljs-comment">// Split polygon to plane and send a part to each side of the plane</span>
+                **SplitPolygon**(*poly, splitPlane, &amp;frontPart, &amp;backPart);
+                frontList.<span class="hljs-built_in">push_back</span>(frontPart);
+                backList.<span class="hljs-built_in">push_back</span>(backPart);
+                <span class="hljs-keyword">break</span>;
+        }
+    }
+    <span class="hljs-comment">// Recursively build child subtrees and return new tree root combining them</span>
+    BSPNode *frontTree = <span class="hljs-built_in">BuildBSPTree</span>(frontList, depth + <span class="hljs-number">1</span>);
+    BSPNode *backTree = <span class="hljs-built_in">BuildBSPTree</span>(backList, depth + <span class="hljs-number">1</span>);
+    <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-built_in">BSPNode</span>(frontTree, backTree);
+}
+</code></pre></div>
+<p>For a node-storing tree and a solid-leaf tree, the recursive construction proceeds until the set of remaining input polygons becomes empty. The construction of a leaf-storing BSP tree is typically stopped when:</p>
+<ul>
+<li>The leaf contains less than some preset number of polygons.</li>
+<li>A fixed cutoff depth has been reached.</li>
+<li>A good dividing plane cannot be found.</li>
+</ul>
+<h2 id="selecting-dividing-planes">Selecting Dividing Planes</h2>
+<p>Autopartitioning by restricting the dividing planes as the supporting planes of the geometry may not be an optimal solution.</p>
+<p><img src="/assets/images/2022-04-13-bsp-tree-hierarchies/selecting-dividing-planes.png" alt="(a) A configuration of 12 faces wherein all possible auto-partitioned dividing planes end up splitting four faces. (b) Using arbitrary splits can allow the configuration to be partitioned in such a way that the problem disappears or is reduced." loading="lazy"></p>
+<p>Another problem of using just auto-partitioning is that for convex shapes, the resulting tree will in some sense be maximally unbalanced, with a depth equal to the number of faces in the sphere.</p>
+<p><img src="/assets/images/2022-04-13-bsp-tree-hierarchies/auto-partitioned-bsp-tree.png" alt="(a)An auto partitioned BSP tree for a polygonal sphere has worst-case O(n) height. (b) Allowing arbitrary cuts across the sphere, tree height is reduced to O(log n). (c) Naylor’s hybrid approach of alternating auto-partitioning and general cuts also allows a boundary representation of the sphere to have O(log n) height, additionally providing early outs." loading="lazy"></p>
+<h2 id="evaluating-dividing-planes">Evaluating Dividing Planes</h2>
+<p>Two strategies particularly relevant to collision detection are to pick planes so as to minimize splitting of geometry and to attempt to balance the geometry equally on both sides of the splitting plane.</p>
+<p><img src="/assets/images/2022-04-13-bsp-tree-hierarchies/part-of-a-city-grid.png" alt="Part of a city grid split to minimize straddling polygons (A), balance the number of polygons on either side of the dividing plane (B), and compromise between minimizing straddling and balancing of polygons (C )." loading="lazy"></p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// Given a vector of polygons, attempts to compute a good splitting plane</span>
+<span class="hljs-function">Plane <span class="hljs-title">PickSplittingPlane</span><span class="hljs-params">(std::vector&lt;Polygon *&gt; &amp;polygons)</span> </span>{
+    <span class="hljs-comment">// Blend factor for optimizing for balance or splits (should be tweaked)</span>
+    <span class="hljs-type">const</span> <span class="hljs-type">float</span> K = <span class="hljs-number">0.8f</span>;
+    <span class="hljs-comment">// Variables for tracking best splitting plane seen so far</span>
+    Plane bestPlane;
+    <span class="hljs-type">float</span> bestScore = FLT_MAX;
+
+    <span class="hljs-comment">// Try the plane of each polygon as a dividing plane</span>
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; polygons.<span class="hljs-built_in">size</span>(); i++) {
+        <span class="hljs-type">int</span> numInFront = <span class="hljs-number">0</span>, numBehind = <span class="hljs-number">0</span>, numStraddling = <span class="hljs-number">0</span>;
+        Plane plane = <span class="hljs-built_in">GetPlaneFromPolygon</span>(polygons[i]);
+        <span class="hljs-comment">// Test against all other polygons</span>
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> j = <span class="hljs-number">0</span>; j &lt; polygons.<span class="hljs-built_in">size</span>(); j++) {
+            <span class="hljs-comment">// Ignore testing against self</span>
+            <span class="hljs-keyword">if</span> (i == j) <span class="hljs-keyword">continue</span>;
+            <span class="hljs-comment">// Keep standing count of the various poly-plane relationships</span>
+            <span class="hljs-keyword">switch</span> (<span class="hljs-built_in">ClassifyPolygonToPlane</span>(polygons[j], plane)) {
+                <span class="hljs-keyword">case</span> POLYGON_COPLANAR_WITH_PLANE:
+                    <span class="hljs-comment">/* Coplanar polygons treated as being in front of plane */</span>
+                <span class="hljs-keyword">case</span> POLYGON_IN_FRONT_OF_PLANE:
+                    numInFront++;
+                    <span class="hljs-keyword">break</span>;
+                <span class="hljs-keyword">case</span> POLYGON_BEHIND_PLANE:
+                    numBehind++;
+                    <span class="hljs-keyword">break</span>;
+                <span class="hljs-keyword">case</span> POLYGON_STRADDLING_PLANE:
+                        numStraddling++;
+                <span class="hljs-keyword">break</span>;
+            }
+        }
+        <span class="hljs-comment">// Compute score as a weighted combination (based on K, with K in range</span>
+        <span class="hljs-comment">// 0..1) between balance and splits (lower score is better)</span>
+        <span class="hljs-type">float</span> score = K * numStraddling + (<span class="hljs-number">1.0f</span> - K) * <span class="hljs-built_in">Abs</span>(numInFront - numBehind);
+        <span class="hljs-keyword">if</span> (score &lt; bestScore) {
+            bestScore = score;
+            bestPlane = plane;
+        }
+    }
+    <span class="hljs-keyword">return</span> bestPlane;
+}
+</code></pre></div>
+<aside class="editorial-aside"><p>💡 The variable <strong>K</strong> controlling the blending of the least-crossed and balancing strategies is given as a constant. <strong>In practice, it can be made to vary with the depth of the current node during construction.</strong></p>
+</aside>
+<h2 id="classifying-polygons-with-respect-to-a-plane">Classifying Polygons with Respect to a Plane</h2>
+<p>After a dividing plane has been selected all polygons must be partitioned with respect to this plane into one of the following four categories.</p>
+<ul>
+<li>Polygons that lie in front of the dividing plane.</li>
+<li>Polygons that lie behind the dividing plane.</li>
+<li>Polygons straddling the dividing plane.</li>
+<li>Polygons coincident with the dividing plane.</li>
+</ul>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// Classify point p to a plane thickened by a given thickness epsilon</span>
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">ClassifyPointToPlane</span><span class="hljs-params">(Point p, Plane plane)</span> </span>{
+    <span class="hljs-comment">// Compute signed distance of point from plane</span>
+    <span class="hljs-type">float</span> dist = <span class="hljs-built_in">Dot</span>(plane.n, p) - plane.d;
+
+    <span class="hljs-comment">// Classify p based on the signed distance</span>
+    <span class="hljs-keyword">if</span> (dist &gt; PLANE_THICKNESS_EPSILON)
+        <span class="hljs-keyword">return</span> POINT_IN_FRONT_OF_PLANE;
+    <span class="hljs-keyword">if</span> (dist &lt; -PLANE_THICKNESS_EPSILON)
+        <span class="hljs-keyword">return</span> POINT_BEHIND_PLANE;
+    <span class="hljs-keyword">return</span> POINT_ON_PLANE;
+}
+</code></pre></div>
+<p>Considering with the floating point accuracy, <strong>thick planes</strong> are used. Rules of classifying different categories.</p>
+<p><img src="/assets/images/2022-04-13-bsp-tree-hierarchies/thick-planes.png" alt="Triangle ABC lies behind the plane and triangle DEF lies in front of the plane. Triangle GHI straddles the plane and triangle JKL lies on the plane." loading="lazy"></p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// Return value specifying whether the polygon ‘poly’ lies in front of, // behind of, on, or straddles the plane ‘plane’</span>
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">ClassifyPolygonToPlane</span><span class="hljs-params">(Polygon *poly, Plane plane)</span> </span>{
+    <span class="hljs-comment">// Loop over all polygon vertices and count how many vertices</span>
+    <span class="hljs-comment">// lie in front of and how many lie behind of the thickened plane int numInFront = 0, numBehind = 0;</span>
+    <span class="hljs-type">int</span> numVerts = poly-&gt;<span class="hljs-built_in">NumVertices</span>();
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; numVerts; i++) {
+        Point p = poly-&gt;<span class="hljs-built_in">GetVertex</span>(i);
+        <span class="hljs-keyword">switch</span> (<span class="hljs-built_in">ClassifyPointToPlane</span>(p, plane)) {
+            <span class="hljs-keyword">case</span> POINT_IN_FRONT_OF_PLANE:
+                numInFront++;
+                <span class="hljs-keyword">break</span>;
+            <span class="hljs-keyword">case</span> POINT_BEHIND_PLANE:
+                numBehind++;
+                <span class="hljs-keyword">break</span>;
+        }
+    }
+    <span class="hljs-comment">// If vertices on both sides of the plane, the polygon is straddling</span>
+    <span class="hljs-keyword">if</span> (numBehind != <span class="hljs-number">0</span> &amp;&amp; numInFront != <span class="hljs-number">0</span>)
+        <span class="hljs-keyword">return</span> POLYGON_STRADDLING_PLANE;
+    <span class="hljs-comment">// If one or more vertices in front of the plane and no vertices behind // the plane, the polygon lies in front of the plane</span>
+    <span class="hljs-keyword">if</span> (numInFront != <span class="hljs-number">0</span>)
+        <span class="hljs-keyword">return</span> POLYGON_IN_FRONT_OF_PLANE;
+    <span class="hljs-comment">// Ditto, the polygon lies behind the plane if no vertices in front of // the plane, and one or more vertices behind the plane</span>
+    <span class="hljs-keyword">if</span> (numBehind != <span class="hljs-number">0</span>)
+        <span class="hljs-keyword">return</span> POLYGON_BEHIND_PLANE;
+    <span class="hljs-comment">// All vertices lie on the plane so the polygon is coplanar with the plane</span>
+    <span class="hljs-keyword">return</span> POLYGON_COPLANAR_WITH_PLANE;
+}
+</code></pre></div>
+<h2 id="splitting-polygons-against-a-plane">Splitting Polygons Against a Plane</h2>
+<p>During BSP tree construction, when a polygon is found straddling a dividing plane it must be split in two.</p>
+<p>The act of clipping the polygon against a plane is commonly performed using the <strong>Sutherland-Hodgman clipping algorithm</strong>.</p>
+<p><img src="/assets/images/2022-04-13-bsp-tree-hierarchies/splitting-polygons-against-a-plane.png" alt="Clipping the polygon ABDE illustrates the four cases of the Sutherland-Hodgman polygon-clipping algorithm. The points of the output polygon BCFA are shown in gray in the cases in which they are output." loading="lazy"></p>
+<p>Clipping the polygon <em>ABDE</em> illustrates the four cases of the Sutherland-Hodgman polygon-clipping algorithm. The points of the output polygon <em>BCFA</em> are shown in gray in the cases in which they are output.</p>
+<p>The algorithm proceeds one polygon edge at a time and has four cases based on what sides of the clipping plane the edge startpoints and endpoints lie.</p>
+<p><img src="/assets/images/2022-04-13-bsp-tree-hierarchies/output-rules-for-the-clipping-algo.png" alt="Output rules for the modified Sutherland–Hodgman clipping algorithm dealing with a thickened plane and retaining both parts of the polygon. The rules are given in terms of the directed segment AB. I represents the intersection point of AB with the clipping plane." loading="lazy"></p>
+<p><img src="/assets/images/2022-04-13-bsp-tree-hierarchies/protential-problem-of-clipping-algo.png" alt="A potential problem with the modified clipping algorithm is that the resulting pieces (shown in dark gray) may overlap." loading="lazy"></p>
+<p>For robust clipping of the polygon, so that no overlap exists between the generated pieces, a full set of all nine possible cases is necessary.</p>
+<p><img src="/assets/images/2022-04-13-bsp-tree-hierarchies/final-modified-clipping-algo.png" alt="The final modified clipping algorithm for robustly clipping a polygon against a thick plane." loading="lazy"></p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">SplitPolygon</span><span class="hljs-params">(Polygon &amp;poly, Plane plane, Polygon **frontPoly, Polygon **backPoly)</span> </span>{
+    <span class="hljs-type">int</span> numFront = <span class="hljs-number">0</span>, numBack = <span class="hljs-number">0</span>;
+    Point frontVerts[MAX_POINTS], backVerts[MAX_POINTS];
+
+    <span class="hljs-comment">// Test all edges (a, b) starting with edge from last to first vertex</span>
+    <span class="hljs-type">int</span> numVerts = poly.<span class="hljs-built_in">NumVertices</span>();
+    Point a = poly.<span class="hljs-built_in">GetVertex</span>(numVerts – <span class="hljs-number">1</span>);
+    <span class="hljs-type">int</span> aSide = <span class="hljs-built_in">ClassifyPointToPlane</span>(a, plane);
+
+    <span class="hljs-comment">// Loop over all edges given by vertex pair (n - 1, n)</span>
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> n = <span class="hljs-number">0</span>; n &lt; numVerts; n++) {
+        Point b = poly.<span class="hljs-built_in">GetVertex</span>(n);
+        <span class="hljs-type">int</span> bSide = <span class="hljs-built_in">ClassifyPointToPlane</span>(b, plane);
+        <span class="hljs-keyword">if</span> (bSide == POINT_IN_FRONT_OF_PLANE) {
+            <span class="hljs-keyword">if</span> (aSide == POINT_BEHIND_PLANE) {
+                <span class="hljs-comment">// Edge (a, b) straddles, output intersection point to both sides</span>
+                Point i = <span class="hljs-built_in">IntersectEdgeAgainstPlane</span>(a, b, plane);
+                <span class="hljs-built_in">assert</span>(<span class="hljs-built_in">ClassifyPointToPlane</span>(i, plane) == POINT_ON_PLANE);
+                frontVerts[numFront++] = backVerts[numBack++] = i;
+            }
+            <span class="hljs-comment">// In all three cases, output b to the front side</span>
+            frontVerts[numFront++] = b;
+        } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (bSide == POINT_BEHIND_PLANE) {
+            <span class="hljs-keyword">if</span> (aSide == POINT_IN_FRONT_OF_PLANE) {
+                <span class="hljs-comment">// Edge (a, b) straddles plane, output intersection point</span>
+                Point i = <span class="hljs-built_in">IntersectEdgeAgainstPlane</span>(a, b, plane);
+                <span class="hljs-built_in">assert</span>(<span class="hljs-built_in">ClassifyPointToPlane</span>(i, plane) == POINT_ON_PLANE);
+                frontVerts[numFront++] = backVerts[numBack++] = i;
+            } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (aSide == POINT_ON_PLANE) {
+                <span class="hljs-comment">// Output a when edge (a, b) goes from ‘on’ to ‘behind’ plane</span>
+                backVerts[numBack++] = a;
+            }
+            <span class="hljs-comment">// In all three cases, output b to the back side</span>
+            backVerts[numBack++] = b;
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-comment">// b is on the plane. In all three cases output b to the front side</span>
+            frontVerts[numFront++] = b;
+            <span class="hljs-comment">// In one case, also output b to back side</span>
+            <span class="hljs-keyword">if</span> (aSide == POINT_BEHIND_PLANE)
+                backVerts[numBack++] = b;
+        }
+        <span class="hljs-comment">// Keep b as the starting point of the next edge</span>
+        a = b;
+        aSide = bSide;
+    }
+
+    <span class="hljs-comment">// Create (and return) two new polygons from the two vertex lists</span>
+    *frontPoly = <span class="hljs-keyword">new</span> <span class="hljs-built_in">Polygon</span>(numFront, frontVerts);
+    *backPoly = <span class="hljs-keyword">new</span> <span class="hljs-built_in">Polygon</span>(numBack, backVerts);
+}
+</code></pre></div>
+<h2 id="splitting-robustness">Splitting Robustness</h2>
+<p>Consider the situation below. Two triangles <span class="math-inline">$ABC$</span> and <span class="math-inline">$CBD$</span> are given with their points in counterclockwise. When splitting, due to the differences between floating point arithmetic and real arithmetic, intersecting <span class="math-inline">$BC$</span> against a plane <span class="math-inline">$P$</span> does not, in general, result in the same intersection point as intersecting <span class="math-inline">$CB$</span> with the same plane.</p>
+<p><img src="/assets/images/2022-04-13-bsp-tree-hierarchies/splitting-robustness.png" alt="(a) Original geometry of two triangles intersecting a plane. (b) Inconsistent handling of the shared edge results in two different intersection points, which introduces cracking. (c) The correct result when the shared edge is handled consistently." loading="lazy"></p>
+<p>To robustly deal with this case, the clipping code must always intersect the given edge consistently as either <span class="math-inline">$BC$</span> or <span class="math-inline">$CB$</span>, but not both.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp">...
+<span class="hljs-keyword">if</span> (bSide == POINT_IN_FRONT_OF_PLANE) {
+    <span class="hljs-keyword">if</span> (aSide == POINT_BEHIND_PLANE) {
+    <span class="hljs-comment">// Edge (a, b) straddles, output intersection point to both sides.</span>
+    <span class="hljs-comment">// Consistently clip edge as ordered going from in front -&gt; behind</span>
+    Point i = <span class="hljs-built_in">IntersectEdgeAgainstPlane</span>(b, a, plane);
+    ...
+}
+...
+</code></pre></div>
+<h1 id="using-the-bsp-tree">Using the BSP Tree</h1>
+<h2 id="testing-a-point-against-a-solid-leaf-bsp-tree">Testing a Point Against a Solid-leaf BSP Tree</h2>
+<p>Testing if a point lies in empty or solid space of a solid-leaf BSP tree is a largely straightforward application. At each node, the point is evaluated with respect to the dividing plane at that node. If the point lies in front of the plane, the child node representing the front tree is visited, and vice versa. Traversal continues until a leaf node is reached, at which point the solidity of the leaf indicates the result.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">PointInSolidSpace</span><span class="hljs-params">(BSPNode *node, Point p)</span> </span>{
+    <span class="hljs-keyword">while</span> (!node-&gt;<span class="hljs-built_in">IsLeaf</span>()) {
+        <span class="hljs-comment">// Compute distance of point to dividing plane</span>
+        <span class="hljs-type">float</span> dist = <span class="hljs-built_in">Dot</span>(node-&gt;plane.n, p) - node-&gt;plane.d;
+        <span class="hljs-keyword">if</span> (dist &gt; EPSILON) {
+            <span class="hljs-comment">// Point in front of plane, so traverse front of tree</span>
+            node = node-&gt;child[<span class="hljs-number">0</span>];
+        } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (dist &lt; -EPSILON) {
+            <span class="hljs-comment">// Point behind of plane, so traverse back of tree</span>
+            node = node-&gt;child[<span class="hljs-number">1</span>];
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-comment">// Point on dividing plane; must traverse both sides</span>
+            <span class="hljs-type">int</span> front = <span class="hljs-built_in">PointInSolidSpace</span>(node-&gt;child[<span class="hljs-number">0</span>], p);
+            <span class="hljs-type">int</span> back = <span class="hljs-built_in">PointInSolidSpace</span>(node-&gt;child[<span class="hljs-number">1</span>], p);
+            <span class="hljs-comment">// If results agree, return that, else point is on boundary</span>
+            <span class="hljs-keyword">return</span> (front == back) ? front : POINT_ON_BOUNDARY;
+        }
+    }
+    <span class="hljs-comment">// Now at a leaf, inside/outside status determined by solid flag</span>
+    <span class="hljs-keyword">return</span> node-&gt;<span class="hljs-built_in">IsSolid</span>() ? POINT_INSIDE : POINT_OUTSIDE;
+}
+</code></pre></div>
+<h2 id="intersecting-a-ray-against-a-solid-leaf-bsp-tree">Intersecting a Ray Against a Solid-leaf BSP Tree</h2>
+<p>The routine to intersect the ray <span class="math-inline">$R(t) = P + t\textbf{d}, t \in [t_{\min}, t_{\max}]$</span> against a solid-leaf BSP tree as follows. The time <span class="math-inline">$t_{hit}$</span> of the first intersection with a solid leaf is returned when such an intersection exists.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// Intersect ray/segment R(t) = p + t*d, tmin &lt;= t &lt;= tmax, against bsp tree</span>
+<span class="hljs-comment">// ’node’, returning time thit of first intersection with a solid leaf, if any</span>
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">RayIntersect</span><span class="hljs-params">(BSPNode *node, Point p, Vector d, <span class="hljs-type">float</span> tmin, <span class="hljs-type">float</span> tmax, <span class="hljs-type">float</span> *thit)</span> </span>{
+    std::stack&lt;BSPNode *&gt; nodeStack;
+    std::stack&lt;<span class="hljs-type">float</span>&gt; timeStack;
+
+    <span class="hljs-built_in">assert</span>(node != <span class="hljs-literal">NULL</span>);
+
+    <span class="hljs-keyword">while</span> (<span class="hljs-number">1</span>) {
+        <span class="hljs-keyword">if</span> (!node-&gt;<span class="hljs-built_in">IsLeaf</span>()) {
+            <span class="hljs-type">float</span> denom = <span class="hljs-built_in">Dot</span>(node-&gt;plane.n, d);
+            <span class="hljs-type">float</span> dist = node-&gt;plane.d - <span class="hljs-built_in">Dot</span>(node-&gt;plane.n, p);
+            <span class="hljs-type">int</span> nearIndex = dist &gt; <span class="hljs-number">0.0f</span>;
+            <span class="hljs-comment">// If denom is zero, ray runs parallel to plane. In this case,</span>
+            <span class="hljs-comment">// just fall through to visit the near side (the one p lies on)</span>
+            <span class="hljs-keyword">if</span> (denom != <span class="hljs-number">0.0f</span>) {
+                <span class="hljs-type">float</span> t = dist / denom;
+                <span class="hljs-keyword">if</span> (<span class="hljs-number">0.0f</span> &lt;= t &amp;&amp; t &lt;= tmax) {
+                    <span class="hljs-keyword">if</span> (t &gt;= tmin) {
+                        <span class="hljs-comment">// Straddling, push far side onto stack,then visit near side</span>
+                        nodeStack.<span class="hljs-built_in">push</span>(node-&gt;child[<span class="hljs-number">1</span> ∧ nearIndex]);
+                        timeStack.<span class="hljs-built_in">push</span>(tmax);
+                        tmax = t;
+                    } <span class="hljs-keyword">else</span> nearIndex = <span class="hljs-number">1</span> ∧ nearIndex; <span class="hljs-comment">// 0 &lt;= t &lt; tmin, visit far side</span>
+                }
+            }        
+            node = node-&gt;child[nearIndex];
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-comment">// Now at a leaf. If it is solid, there’s a hit at time tmin, so exit</span>
+            <span class="hljs-keyword">if</span> (node-&gt;<span class="hljs-built_in">IsSolid</span>()) {
+                *thit = tmin;
+                <span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+            }
+            <span class="hljs-comment">// Exit if no more subtrees to visit, else pop off a node and continue</span>
+            <span class="hljs-keyword">if</span> (nodeStack.<span class="hljs-built_in">empty</span>()) <span class="hljs-keyword">break</span>;
+            tmin = tmax;
+            node = nodeStack.<span class="hljs-built_in">top</span>(); nodeStack.<span class="hljs-built_in">pop</span>();
+            tmax = timeStack.<span class="hljs-built_in">top</span>(); timeStack.<span class="hljs-built_in">pop</span>();
+        }
+    }
+    
+    <span class="hljs-comment">// No hit</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}
+</code></pre></div>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E/">#游戏引擎</a><a class="tag-inline" href="/tags/%E7%A2%B0%E6%92%9E%E6%A3%80%E6%B5%8B/">#碰撞检测</a><a class="tag-inline" href="/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/">#读书笔记</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2022/04/11/reading/realtime-collision-detection/2022-04-11-a-math-and-geometry-primer/"><span class="pager-dir">← 上一篇</span><span class="pager-title">A Math and Geometry Primer</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2022/04/13/reading/realtime-collision-detection/2022-04-13-convexity-based-methods/"><span class="pager-dir">下一篇 →</span><span class="pager-title">Convexity-based Methods</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2022/04/06/reading/realtime-collision-detection/2022-04-06-bounding-volume-hierarchies/">
+          <span class="related-date">2022.04.06</span>
+          <span class="related-title">Bounding Volume Hierarchies</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/04/08/reading/realtime-collision-detection/2022-04-10-spatial-partitioning/">
+          <span class="related-date">2022.04.08</span>
+          <span class="related-title">Spatial Partitioning</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/04/13/reading/realtime-collision-detection/2022-04-13-convexity-based-methods/">
+          <span class="related-date">2022.04.13</span>
+          <span class="related-title">Convexity-based Methods</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/04/05/reading/realtime-collision-detection/2022-04-05-basic-primitive-tests/">
+          <span class="related-date">2022.04.05</span>
+          <span class="related-title">Basic Primitive Tests</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/03/26/reading/realtime-collision-detection/2022-03-26-bounding-volumes/">
+          <span class="related-date">2022.03.26</span>
+          <span class="related-title">Bounding Volumes</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/04/14/reading/realtime-collision-detection/2022-04-14-geometrical-robustness/">
+          <span class="related-date">2022.04.14</span>
+          <span class="related-title">Geometrical Robustness</span>
+          <span class="related-cat"></span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2022/04/13/reading/realtime-collision-detection/2022-04-13-bsp-tree-hierarchies/" data-page-id="2022/04/13/reading/realtime-collision-detection/2022-04-13-bsp-tree-hierarchies/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 14</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#bsp-trees">BSP Trees</a></li>
+<li class="toc-item toc-depth-0"><a href="#types-of-bsp-trees">Types of BSP Trees</a></li>
+<li class="toc-item toc-depth-1"><a href="#node-storing-bsp-trees">Node-storing BSP Trees</a></li>
+<li class="toc-item toc-depth-1"><a href="#leaf-storing-bsp-trees">Leaf-storing BSP Trees</a></li>
+<li class="toc-item toc-depth-1"><a href="#solid-leaf-bsp-trees">Solid-leaf BSP Trees</a></li>
+<li class="toc-item toc-depth-0"><a href="#building-the-bsp-tree">Building the BSP Tree</a></li>
+<li class="toc-item toc-depth-1"><a href="#selecting-dividing-planes">Selecting Dividing Planes</a></li>
+<li class="toc-item toc-depth-1"><a href="#evaluating-dividing-planes">Evaluating Dividing Planes</a></li>
+<li class="toc-item toc-depth-1"><a href="#classifying-polygons-with-respect-to-a-plane">Classifying Polygons with Respect to a Plane</a></li>
+<li class="toc-item toc-depth-1"><a href="#splitting-polygons-against-a-plane">Splitting Polygons Against a Plane</a></li>
+<li class="toc-item toc-depth-1"><a href="#splitting-robustness">Splitting Robustness</a></li>
+<li class="toc-item toc-depth-0"><a href="#using-the-bsp-tree">Using the BSP Tree</a></li>
+<li class="toc-item toc-depth-1"><a href="#testing-a-point-against-a-solid-leaf-bsp-tree">Testing a Point Against a Solid-leaf BSP Tree</a></li>
+<li class="toc-item toc-depth-1"><a href="#intersecting-a-ray-against-a-solid-leaf-bsp-tree">Intersecting a Ray Against a Solid-leaf BSP Tree</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

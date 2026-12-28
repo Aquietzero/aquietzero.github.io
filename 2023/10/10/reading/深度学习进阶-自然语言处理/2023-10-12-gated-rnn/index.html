@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gated RNN — NullSpace</title>
+  <meta name="description" content="RNN 的问题 因为 BPTT 会发生梯度消失和梯度爆炸的问题，所以不擅长学习时序数据的长期依赖关系。 梯度消失和梯度爆炸 RNN 层通过向过去传递“有意义的梯度”，能够学习时间方向上的依赖关系。此时梯度（理论上）包含了那些应该学到的有意义的信息，通过将这些信息向过去传递，RNN 层学习长期的依赖关系。但是，如果这个梯度在中途变弱，则权重参数将不会被更新。 RNN 层在时间方向上的梯度传播 在反向…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2023/10/10/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-10-12-gated-rnn/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="Gated RNN — NullSpace" />
+  <meta property="og:description" content="RNN 的问题 因为 BPTT 会发生梯度消失和梯度爆炸的问题，所以不擅长学习时序数据的长期依赖关系。 梯度消失和梯度爆炸 RNN 层通过向过去传递“有意义的梯度”，能够学习时间方向上的依赖关系。此时梯度（理论上）包含了那些应该学到的有意义的信息，通过将这些信息向过去传递，RNN 层学习长期的依赖关系。但是，如果这个梯度在中途变弱，则权重参数将不会被更新。 RNN 层在时间方向上的梯度传播 在反向…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2023/10/10/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-10-12-gated-rnn/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Reading/">Reading</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2023-10-10T00:00:00.000Z">2023.10.10</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.0k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 3 分钟</span>
+      </div>
+      <h1 class="article-title">Gated RNN</h1>
+    </header>
+
+    <div class="prose post-body">
+      <h1 id="rnn-的问题">RNN 的问题</h1>
+<p>因为 BPTT 会发生梯度消失和梯度爆炸的问题，所以不擅长学习时序数据的长期依赖关系。</p>
+<h2 id="梯度消失和梯度爆炸">梯度消失和梯度爆炸</h2>
+<p>RNN 层通过向过去传递“有意义的梯度”，能够学习时间方向上的依赖关系。此时梯度（理论上）包含了那些应该学到的有意义的信息，通过将这些信息向过去传递，RNN 层学习长期的依赖关系。但是，如果这个梯度在中途变弱，则权重参数将不会被更新。</p>
+<p><img src="/assets/images/2023-10-12-gated-rnn/rnn%E5%9C%A8%E6%97%B6%E9%97%B4%E6%96%B9%E5%90%91%E7%9A%84%E6%A2%AF%E5%BA%A6%E4%BC%A0%E6%92%AD.png" alt="RNN 层在时间方向上的梯度传播" loading="lazy"></p>
+<p>RNN 层在时间方向上的梯度传播</p>
+<p>在反向传播中，梯度主要经过 tanh 以及矩阵乘法两个函数。梯度消失和梯度爆炸正是由于这两个函数的特点导致的。</p>
+<h3 id="梯度爆炸的对策">梯度爆炸的对策</h3>
+<p>解决梯度爆炸一般采用梯度裁剪（gradients clipping）的办法。</p>
+<div class="math-display">$$
+\text{if} \ ||\hat{\textbf{g}}|| \ge \text{threshold:} \\
+\ \ \ \ \hat{\textbf{g}} = \frac{\text{threshold}}{||\hat{\textbf{g}}||} \hat{\textbf{g}}
+$$</div>
+<p>假设可以将神经网络用到的所有参数的梯度整合成一个，并用符号<span class="math-inline">$\hat{\textbf{g}}$</span>表示。如果梯度的 L2 范数<span class="math-inline">$||\hat{\textbf{g}}||$</span>大于或者等于阈值，就按上面的方式修正梯度。</p>
+<div class="code-block" data-lang="python"><div class="code-block-header"><span class="code-lang">python</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">clip_grads</span>(<span class="hljs-params">grads, max_norm</span>):
+    total_norm = <span class="hljs-number">0</span>
+    <span class="hljs-keyword">for</span> grad <span class="hljs-keyword">in</span> grads:
+        total_norm += np.<span class="hljs-title function_ invoke__">sum</span>(grad ** <span class="hljs-number">2</span>)
+    total_norm = np.<span class="hljs-title function_ invoke__">sqrt</span>(total_norm)
+
+    rate = max_norm / (total_norm + <span class="hljs-number">1e-6</span>)
+    <span class="hljs-keyword">if</span> rate &lt; <span class="hljs-number">1</span>:
+        <span class="hljs-keyword">for</span> grad <span class="hljs-keyword">in</span> grads:
+            grad *= rate
+</code></pre></div>
+<h3 id="梯度消失和-lstm">梯度消失和 LSTM</h3>
+<p>下面是 LSTM 与 RNN 的接口比较图。</p>
+<p><img src="/assets/images/2023-10-12-gated-rnn/rnn-lstm.png" alt="" loading="lazy"></p>
+<p>LSTM 增加了路径 <span class="math-inline">$c$</span>。这个 <span class="math-inline">$c$</span> 称为记忆单元，它只在 LSTM 内部发挥作用，并不向外层输出。</p>
+<h1 id="lstm-的结构">LSTM 的结构</h1>
+<h2 id="输出门">输出门</h2>
+<p>LSTM 有记忆单元 <span class="math-inline">$c_t$</span>。这个 <span class="math-inline">$c_t$</span> 存储了时刻 <span class="math-inline">$t$</span> 时的 LSTM 的记忆。然后，基于这个充满必要信息的记忆，向外部的层（和下一时刻的 LSTM）输出隐藏状态 <span class="math-inline">$h_t$</span>。</p>
+<p>如右图所示，当前的记忆单元 <span class="math-inline">$c_t$</span> 是基于三个输入 <span class="math-inline">$c_{t-1}, h_{t-1}, x_t$</span> 经过某种计算计算出来的。这里的重点是 <span class="math-inline">$h_t = \tanh(c_t)$</span>。</p>
+<p>下面考虑对 <span class="math-inline">$\tanh(c_t)$</span> 施加门。这作用在于针对 <span class="math-inline">$\tanh(c_t)$</span> 的各个元素，调整它们作为下一时刻的隐藏状态的重要程度。由于这个门管理下一个隐藏状态 <span class="math-inline">$h_t$</span> 的输出，所以称为<strong>输出门（output gate）</strong>。</p>
+<img style="width: 65%" src="/assets/images/2023-10-12-gated-rnn/output-gate.png" />
+<p>输出门的开合程度（流出比例）根据输入 <span class="math-inline">$x_t$</span> 和上一个状态 <span class="math-inline">$h_{t-1}$</span> 求出。sigmoid 函数用 <span class="math-inline">$\sigma$</span> 表示。下面是输出门的输出计算方式。</p>
+<div class="math-display">$$
+o = \sigma(x_t W_x^{(o)} + h_{t-1} W_h^{(o)} + b^{(o)})
+$$</div>
+<img style="width: 65%" src="/assets/images/2023-10-12-gated-rnn/output-gate-with-sigmoid.png" />
+<p>最后，得到输出 <span class="math-inline">$h_t = o \odot \tanh(c_t)$</span>。这里的乘积 <span class="math-inline">$\odot$</span> 是对应元素的乘积。</p>
+<h2 id="遗忘门">遗忘门</h2>
+<p>现在，我们在 <span class="math-inline">$c_{t-1}$</span> 上添加一个忘记不必要记忆的门，称为<strong>遗忘门（forget gate）</strong>。</p>
+<p>遗忘门的计算方式与输出门的计算方式类似，最终也是算出一个权重，来决定 <span class="math-inline">$c_{t-1}$</span> 的重要程度。</p>
+<div class="math-display">$$
+f = \sigma(x_t W_x^{(f)} + h_{t-1} W_h^{(f)} + b^{(f)})
+$$</div>
+<p>最后，得到输出 <span class="math-inline">$c_t = f \odot c_{t-1}$</span>。</p>
+<img style="width: 65%" src="/assets/images/2023-10-12-gated-rnn/forget-gate.png" />
+<h2 id="新的记忆单元">新的记忆单元</h2>
+<p>遗忘门从上一时刻的记忆单元删除了应该忘记的东西，下面我们往这个记忆单元增加一些应当记住的新信息。</p>
+<img style="width: 65%" src="/assets/images/2023-10-12-gated-rnn/new-memory.png" />
+<p>如上图所示，基于 <span class="math-inline">$\tanh$</span> 节点计算出的结果被加到上一时刻的记忆单元 <span class="math-inline">$c_{t-1}$</span> 上，这样一来，新的信息就被加到记忆单元中。这个节点的作用不是门，所以不用 sigmoid 函数。</p>
+<div class="math-display">$$
+g = \tanh(x_t W_x^{(g)} + h_{t-1} W_h^{(g)} + b^{(g)})
+$$</div>
+<p>通过将这个 <span class="math-inline">$g$</span> 加到 <span class="math-inline">$c_{t-1}$</span> 上，从而形成新的记忆。</p>
+<h2 id="输入门">输入门</h2>
+<p>输入门用于控制新增信息的权重，是用来控制 <span class="math-inline">$g$</span> 的。</p>
+<img style="width: 65%" src="/assets/images/2023-10-12-gated-rnn/input-gate.png" />
+<p>由于这是一个控制门，所以使用 <span class="math-inline">$\sigma$</span> 函数。</p>
+<div class="math-display">$$
+i = \sigma(x_t W_x^{(i)} + h_{t-1} W_h^{(i)} + b^{(i)})
+$$</div>
+<p>由此，最终得到的 <span class="math-inline">$c_t,h_t$</span> 可以表示为</p>
+<div class="math-display">$$
+\begin{align*}
+c_t &amp;= f \odot c_{t-1} + i \odot g \\
+h_t &amp;= o \odot \tanh(c_t)
+\end{align*}
+$$</div>
+<h2 id="lstm-的梯度流动">LSTM 的梯度流动</h2>
+<p>为什么 LSTM 不会引起梯度消失呢？可以通过观察记忆单元 <span class="math-inline">$c$</span> 来看出。</p>
+<p><img src="/assets/images/2023-10-12-gated-rnn/lstm-gradient.png" alt="" loading="lazy"></p>
+<p>记忆单元的反向传播仅仅经过加法和乘法，加法会将梯度保持原状返回，而乘法节点并不是矩阵乘积，不会因为执行次数的叠加而产生梯度消失和梯度爆炸。</p>
+<h1 id="lstm-的实现">LSTM 的实现</h1>
+<p>下面列出 LSTM 中涉及到的所有计算。</p>
+<div class="math-display">$$
+\begin{align}
+f &amp;= \sigma(x_t W_x^{(f)} + h_{t-1} W_h^{(f)} + b^{(f)}) \\
+g &amp;= \tanh(x_t W_x^{(g)} + h_{t-1} W_h^{(g)} + b^{(g)}) \\
+i &amp;= \sigma(x_t W_x^{(i)} + h_{t-1} W_h^{(i)} + b^{(i)}) \\
+o &amp;= \sigma(x_t W_x^{(o)} + h_{t-1} W_h^{(o)} + b^{(o)}) \\
+c_t &amp;= f \odot c_{t-1} + i \odot g \\
+h_t &amp;= o \odot \tanh(c_t)
+\end{align}
+$$</div>
+<p>其中的式（1）~（4）可以合并为一个式子。</p>
+<p><img src="/assets/images/2023-10-12-gated-rnn/lstm-calculation-optimization.png" alt="" loading="lazy"></p>
+<p>整合之后的计算图如下所示。</p>
+<p><img src="/assets/images/2023-10-12-gated-rnn/lstm-computation-graph.png" alt="" loading="lazy">
+<img src="/assets/images/2023-10-12-gated-rnn/lstm-shape-check.png" alt="" loading="lazy"></p>
+<div class="code-block" data-lang="python"><div class="code-block-header"><span class="code-lang">python</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-python"><span class="hljs-keyword">class</span> <span class="hljs-title class_">LSTM</span>:
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self, Wx, Wh, b</span>):
+        <span class="hljs-variable language_">self</span>.<span class="hljs-property">params</span> = [Wx, Wh, b]
+        <span class="hljs-variable language_">self</span>.<span class="hljs-property">grads</span> = [
+            np.<span class="hljs-title function_ invoke__">zeros_like</span>(Wx),
+            np.<span class="hljs-title function_ invoke__">zeros_like</span>(Wh), 
+            np.<span class="hljs-title function_ invoke__">zeros_like</span>(b)]
+        <span class="hljs-variable language_">self</span>.<span class="hljs-property">cache</span> = <span class="hljs-literal">None</span>
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">forward</span>(<span class="hljs-params">self, x, h_prev, c_prev</span>):
+        Wx, Wh, b = <span class="hljs-variable language_">self</span>.<span class="hljs-property">params</span>
+        N, H = h_prev.<span class="hljs-property">shape</span>
+
+        A = np.<span class="hljs-title function_ invoke__">dot</span>(x, Wx) + np.<span class="hljs-title function_ invoke__">dot</span>(h_prev, Wh) + b
+
+        f = A[:, :H]
+        g = A[:, H:<span class="hljs-number">2</span>*H]
+        i = A[:, <span class="hljs-number">2</span>*H:<span class="hljs-number">3</span>*H]
+        o = A[:, <span class="hljs-number">3</span>*H:]
+
+        f = sigmoid(f)
+        g = np.<span class="hljs-title function_ invoke__">tanh</span>(g)
+        i = sigmoid(i)
+        o = sigmoid(o)
+
+        c_next = f * c_prev + g * i
+        h_next = o * np.<span class="hljs-title function_ invoke__">tanh</span>(c_next)
+
+        <span class="hljs-variable language_">self</span>.<span class="hljs-property">cache</span> = (x, h_prev, c_prev, i, f, g, o, c_next)
+        <span class="hljs-keyword">return</span> h_next, c_next
+</code></pre></div>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">#深度学习</a><a class="tag-inline" href="/tags/%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/">#自然语言处理</a><a class="tag-inline" href="/tags/RNN/">#RNN</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2023/10/10/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-10-10-rnn/"><span class="pager-dir">← 上一篇</span><span class="pager-title">RNN</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2023/10/12/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-10-12-attention/"><span class="pager-dir">下一篇 →</span><span class="pager-title">Attention</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2023/08/05/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/index/">
+          <span class="related-date">2023.08.05</span>
+          <span class="related-title">深度学习进阶-自然语言处理</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/10/10/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-10-10-rnn/">
+          <span class="related-date">2023.10.10</span>
+          <span class="related-title">RNN</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/10/12/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-10-12-attention/">
+          <span class="related-date">2023.10.12</span>
+          <span class="related-title">Attention</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/08/07/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-08-07-word2vec/">
+          <span class="related-date">2023.08.07</span>
+          <span class="related-title">word2vec</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/08/05/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-08-05-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E4%B8%8E%E5%8D%95%E8%AF%8D%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E8%A1%A8%E7%A4%BA/">
+          <span class="related-date">2023.08.05</span>
+          <span class="related-title">自然语言与单词的分布式表示</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2025/04/02/computer/AI%E5%AD%A6%E4%B9%A0/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">
+          <span class="related-date">2025.04.02</span>
+          <span class="related-title">AI学习时间 03 - 深度学习</span>
+          <span class="related-cat">AI</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2023/10/10/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-10-12-gated-rnn/" data-page-id="2023/10/10/reading/深度学习进阶-自然语言处理/2023-10-12-gated-rnn/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 11</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#rnn-的问题">RNN 的问题</a></li>
+<li class="toc-item toc-depth-1"><a href="#梯度消失和梯度爆炸">梯度消失和梯度爆炸</a></li>
+<li class="toc-item toc-depth-2"><a href="#梯度爆炸的对策">梯度爆炸的对策</a></li>
+<li class="toc-item toc-depth-2"><a href="#梯度消失和-lstm">梯度消失和 LSTM</a></li>
+<li class="toc-item toc-depth-0"><a href="#lstm-的结构">LSTM 的结构</a></li>
+<li class="toc-item toc-depth-1"><a href="#输出门">输出门</a></li>
+<li class="toc-item toc-depth-1"><a href="#遗忘门">遗忘门</a></li>
+<li class="toc-item toc-depth-1"><a href="#新的记忆单元">新的记忆单元</a></li>
+<li class="toc-item toc-depth-1"><a href="#输入门">输入门</a></li>
+<li class="toc-item toc-depth-1"><a href="#lstm-的梯度流动">LSTM 的梯度流动</a></li>
+<li class="toc-item toc-depth-0"><a href="#lstm-的实现">LSTM 的实现</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

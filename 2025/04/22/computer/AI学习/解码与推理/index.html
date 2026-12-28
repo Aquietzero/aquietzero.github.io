@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI学习时间 05 - 解码与推理 — NullSpace</title>
+  <meta name="description" content="#解码 #解码策略 #推理 #上下文学习 #思维链 复习 - 大模型 ：一个将输入转换为输出的函数，本质是一系列向量变换的组合，输入输出都是向量（张量）。 - 概率分布 ：大语言模型的输出，实际上是基于给定上文的下一个词的概率分布，不是直接给出一个词。 解码 当完成训练后，我们就可以将大语言模型部署到真实场景中进行使用。大语言模型是通过文本生成的方式进行工作的。在自回归架构中，模型针对输入内容逐个…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2025/04/22/computer/AI%E5%AD%A6%E4%B9%A0/%E8%A7%A3%E7%A0%81%E4%B8%8E%E6%8E%A8%E7%90%86/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="AI学习时间 05 - 解码与推理 — NullSpace" />
+  <meta property="og:description" content="#解码 #解码策略 #推理 #上下文学习 #思维链 复习 - 大模型 ：一个将输入转换为输出的函数，本质是一系列向量变换的组合，输入输出都是向量（张量）。 - 概率分布 ：大语言模型的输出，实际上是基于给定上文的下一个词的概率分布，不是直接给出一个词。 解码 当完成训练后，我们就可以将大语言模型部署到真实场景中进行使用。大语言模型是通过文本生成的方式进行工作的。在自回归架构中，模型针对输入内容逐个…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2025/04/22/computer/AI%E5%AD%A6%E4%B9%A0/%E8%A7%A3%E7%A0%81%E4%B8%8E%E6%8E%A8%E7%90%86/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/AI/">AI</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2025-04-22T00:00:00.000Z">2025.04.22</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.8k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 5 分钟</span>
+      </div>
+      <h1 class="article-title">AI学习时间 05 - 解码与推理</h1>
+    </header>
+
+    <div class="prose post-body">
+      <div class="theme-color-blue"><p><code>#解码</code> <code>#解码策略</code> <code>#推理</code> <code>#上下文学习</code> <code>#思维链</code></p>
+</div>
+<style>
+canvas {
+  display: block;
+  margin: auto;
+  margin-bottom: 20px;
+  border:1px solid #ddd;
+  width:400px;
+  height:400px;
+}
+</style>
+<h1 id="复习">复习</h1>
+<ul>
+<li>
+<p><strong>大模型</strong>：一个将输入转换为输出的函数，本质是一系列向量变换的组合，输入输出都是向量（张量）。</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-attr">output</span>: <span class="hljs-title class_">Tensor</span> = <span class="hljs-title class_">Model</span>(<span class="hljs-attr">input</span>: <span class="hljs-title class_">Tensor</span>)
+</code></pre></div>
+</li>
+<li>
+<p><strong>概率分布</strong>：大语言模型的输出，实际上是基于给定上文的下一个词的概率分布，不是直接给出一个词。</p>
+</li>
+</ul>
+<h2 id="解码">解码</h2>
+<p>当完成训练后，我们就可以将大语言模型部署到真实场景中进行使用。大语言模型是通过文本生成的方式进行工作的。在自回归架构中，模型针对输入内容逐个单词生成输出内容的文本。这个过程一般被称为<strong>解码</strong>。</p>
+<blockquote>
+<p>训练是学习的过程，解码是推理的过程。</p>
+</blockquote>
+<p>一种朴素的自回归解码流程是，模型 <span class="math-inline">$\mathcal{M}$</span> 每次根据当前上下文词元序列 <span class="math-inline">$\textbf{u} = [u_1, u_2, \dots, u_t]$</span> 建模下一个词的概率分布 <span class="math-inline">$P$</span>，然后根据<strong>解码策略</strong>选择下一个词 <span class="math-inline">$u&#39;$</span>，之后再将 $ \textbf{u} \oplus u'$ 作为新的上下文重复上述步骤，直到结束或者达到最大长度为止。</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-title function_">decode</span> = (<span class="hljs-params"><span class="hljs-attr">input</span>: <span class="hljs-built_in">string</span></span>) =&gt; {
+    <span class="hljs-keyword">let</span> output = <span class="hljs-string">&#x27;&#x27;</span>
+    <span class="hljs-keyword">while</span> (_.<span class="hljs-title function_">last</span>(output !== <span class="hljs-string">&#x27;END&#x27;</span>)) {
+        <span class="hljs-comment">// 大语言模型计算下一个次的概率分布</span>
+        <span class="hljs-keyword">const</span> logits = <span class="hljs-title class_">Model</span>(input)
+        <span class="hljs-comment">// 根据概率分布采样下一个单词</span>
+        <span class="hljs-keyword">const</span> next_token = <span class="hljs-title function_">sample</span>(logits)
+        <span class="hljs-comment">// 将下一个单词添加到输入中作为新的上下文</span>
+        input += next_token
+        <span class="hljs-comment">// 将下一个单词添加到输出中</span>
+        output += next_token
+    }
+    <span class="hljs-keyword">return</span> output
+}
+</code></pre></div>
+<h2 id="解码策略">解码策略</h2>
+<h3 id="贪心搜索">贪心搜索</h3>
+<p>大语言模型主要是通过语言建模任务进行训练的，也就是通过预训练学习，大语言模型预测给定上文的下文的概率分布，所以最直观的策略无疑是贪心策略，直接选取最大概率的那个词作为下文。</p>
+<div class="math-display">$$
+u_i = \arg \max_u P(u | \textbf{u}_{&lt;i})
+$$</div>
+<p>下面是一个简单的贪心搜索的例子。上文是&quot;I am sleepy. I start a pot of&quot;，下图给出了后面三个次元的推理过程，使用朴素的贪心搜索策略，每次取概率最大的词作为下文。</p>
+<div class="mermaid-block"><pre class="mermaid">graph LR
+    Start[&quot;I am sleepy. I start a pot of&quot;] --&gt; Coffee[&quot;coffee (0.6)&quot;]
+    Start --&gt; Water[&quot;water (0.2)&quot;]
+    Start --&gt; Tea[&quot;tea (0.2)&quot;]
+    
+    Coffee --&gt; Then[&quot;then (0.5)&quot;]
+    Coffee --&gt; And[&quot;and (0.3)&quot;]
+    Coffee --&gt; But[&quot;but (0.2)&quot;]
+
+    Then --&gt; End1[&quot;then (0.6)&quot;]
+    Then --&gt; End2[&quot;go (0.3)&quot;]
+    Then --&gt; End3[&quot;take (0.1)&quot;]
+    
+    style Start fill:#ddd
+    style Coffee fill:#ddd
+    style Then fill:#ddd
+    style End1 fill:#ddd
+</pre></div>
+<p>可以看到这样的缺点是</p>
+<ul>
+<li>句子可能不通顺</li>
+<li>每次生成的结果一样，没有多样性</li>
+<li>关注与局部最优，生成重复句子</li>
+</ul>
+<h3 id="贪心搜索的改进">贪心搜索的改进</h3>
+<p>贪心搜索在每个生成步骤中均选择最高概率的词元，这可能会由于忽略在某些步骤中概率不是最高、但是整体生成概率更高的句子而造成局部最优。</p>
+<p><strong>束搜索（Beam Search）<strong>保留前 <span class="math-inline">$n$</span> 个具有最高概率的句子，并最终选取整体概率最高的生成回复。这里的 <span class="math-inline">$n$</span> 被成为</strong>束大小（Beam Size）</strong>，如果 <span class="math-inline">$n = 1$</span>，那束搜索就退化为朴素贪心搜索。下面展示 <span class="math-inline">$n = 2$</span> 的束搜索。</p>
+<div class="mermaid-block"><pre class="mermaid">graph LR
+    Start[&quot;I am sleepy. I start a pot of&quot;] --&gt; Coffee[&quot;coffee (0.6)&quot;]
+    Start --&gt; Water[&quot;water (0.25)&quot;]
+    Start --&gt; Tea[&quot;tea (0.15)&quot;]
+
+    linkStyle 0,1 stroke:#f00
+    style Tea fill:#eee
+</pre></div>
+<p>第一步选择了概率最高的 <code>cofffee</code> 和 <code>water</code>。</p>
+<div style="display: flex; flex-direction: row; justify-content: center">
+<div class="mermaid-block"><pre class="mermaid">graph LR
+    Coffee[&quot;coffee (0.6)&quot;] --&gt; Then[&quot;then (0.5)&quot;]
+    Coffee[&quot;coffee (0.6)&quot;] --&gt; And[&quot;and (0.3)&quot;]
+    Coffee[&quot;coffee (0.6)&quot;] --&gt; But[&quot;but (0.2)&quot;]
+
+    linkStyle 0,1 stroke:#f00
+    style But fill:#eee
+</pre></div>
+<div class="mermaid-block"><pre class="mermaid">graph LR
+    Water[&quot;water (0.25)&quot;] --&gt; And[&quot;then (0.5)&quot;]
+    Water[&quot;water (0.25)&quot;] --&gt; Then[&quot;and (0.3)&quot;]
+    Water[&quot;water (0.25)&quot;] --&gt; But[&quot;but (0.2)&quot;]
+
+    linkStyle 0,1 stroke:#f00
+    style But fill:#eee
+</pre></div>
+</div>
+<p>这一步对 <code>coffee</code> 和 <code>water</code> 进行了扩展，然后计算联合概率，计算结果为</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>predition</th>
+<th>probability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>coffee then</td>
+<td>0.6 * 0.5 = 0.3</td>
+</tr>
+<tr>
+<td>coffee and</td>
+<td>0.6 * 0.3 = 0.18</td>
+</tr>
+<tr>
+<td>water then</td>
+<td>0.25 * 0.5 = 0.125</td>
+</tr>
+<tr>
+<td>water and</td>
+<td>0.25 * 0.3 = 0.075</td>
+</tr>
+</tbody>
+</table></div>
+<p>然后继续从联合概率中选取最大概率的两个句子（这个例子里是 <code>coffee then</code> 和 <code>coffee and</code>），继续往后进行推理。由此也可以看出，随着 <span class="math-inline">$n$</span> 增大，计算成本会增加，所以实践中束大小一般在 <span class="math-inline">$[3, 6]$</span> 这个范围内。</p>
+<h3 id="概率采样">概率采样</h3>
+<p><strong>概率采样</strong>直接采用大语言模型预测的概率分布进行采样。</p>
+<div class="math-display">$$
+u_i \sim P(u | \textbf{u}_{&lt;i})
+$$</div>
+<p>还是上面的例子，下文会在 <code>coffee</code>，<code>water</code>，<code>tea</code> 中进行采样。只是 <code>coffee</code> 的概率大一点，被选中的概率就大一点。但是同样保留了选择 <code>tea</code> 和 <code>water</code> 的可能性。这样做稍微弥补了朴素贪心算法的缺点。</p>
+<div class="mermaid-block"><pre class="mermaid">graph LR
+    Start[&quot;I am sleepy. I start a pot of&quot;] --&gt; Coffee[&quot;coffee (0.6)&quot;]
+    Start --&gt; Water[&quot;water (0.2)&quot;]
+    Start --&gt; Tea[&quot;tea (0.2)&quot;]
+
+    style Start fill:#ddd
+    style Coffee fill:#bbb
+    style Water fill:#eee
+    style Tea fill:#eee
+</pre></div>
+<h3 id="概率采样的改进">概率采样的改进</h3>
+<p>概率采样也有几种改进方式。<strong>温度采样</strong>，<strong>Top-k 采样</strong> 以及 <strong>Top-p 采样</strong>。</p>
+<p>前面提到完全基于模型的预测进行随机采样，有可能导致很低概率的词被采样到，从而导致生成的文本质量不高。温度采样可以使得模型输出的概率分布更加平滑，从而使得生成的文本更加合理。简单来说就是增大概率大的词的概率，减少概率小的词的概率。</p>
+<p>当温度为 <span class="math-inline">$1$</span> 时，退化为普通的随机采样，当温度接近 <span class="math-inline">$0$</span> 的时候，实际上约等于贪心搜索，因为它将概率最大的词的概率无线接近放大到 <span class="math-inline">$1$</span>，其他词概率无限拉低到 <span class="math-inline">$0$</span>。</p>
+<p>Top-k 采样，则直接剔除概率最低的那些词，只保留概率最高的 <span class="math-inline">$k$</span> 个词。但这样做也会有一个问题，比如上文是“中国的首都是”，当 <span class="math-inline">$k &gt; 1$</span> 是，总会引入错误，因为中国的首都就只有北京一个可能。Top-p 采样可以一定程度缓解这个问题，它采用累计概率达到一定数值的词。比如在这个问题下</p>
+<div class="mermaid-block"><pre class="mermaid">graph LR
+    Start[&quot;中国的首都是&quot;] --&gt; bei[&quot;北 (0.95)&quot;]
+    Start --&gt; guang[&quot;广 (0.03)&quot;]
+    Start --&gt; shang[&quot;上 (0.02)&quot;]
+
+    bei --&gt; jing[&quot;京 (1)&quot;]
+    guang --&gt; zhou[&quot;州 (1)&quot;]
+    shang --&gt; hai[&quot;海 (1)&quot;]
+
+    style Start fill:#ddd
+    style bei fill:#bbb
+    style guang fill:#eee
+    style shang fill:#eee
+</pre></div>
+<p>假如设定 <span class="math-inline">$p = 0.9$</span>，那么看到 <code>北</code> 已经满足了这个概率要求 <span class="math-inline">$P(北) = 0.95 &gt; 0.9$</span>，就不会选择其他选项了。</p>
+<h2 id="实际使用设置">实际使用设置</h2>
+<p>实际使用上，模型提供的配置接口可以对这些参数进行配置。</p>
+<p><img src="/assets/images/2025-04-22-AI%E5%AD%A6%E4%B9%A0-%E8%A7%A3%E7%A0%81%E4%B8%8E%E6%8E%A8%E7%90%86/chatbox-setting.png" alt="chatbox的配置" loading="lazy"></p>
+<ul>
+<li>当我们需要生成更为确定性答案的时候，比如代码生成，可以将温度设置为 <span class="math-inline">$0$</span>，当我们需要做文本生成，文本创作的时候，可以根据需要把温度调到 <span class="math-inline">$&gt; 1$</span> 的合适数字。</li>
+<li>当我们需要生成更加多样的回答的时候，可以将 <span class="math-inline">$k$</span> 和 <span class="math-inline">$p$</span> 都设置的比较大，比如 <span class="math-inline">$k = 100, p = 0.95$</span>。</li>
+</ul>
+<p>对于模型接口的参数，可以调整的还有更多参数，具体可以参考模型的文档，这些参数都是能影响解码策略以及最后生成效果的。</p>
+<h2 id="推理">推理</h2>
+<p>为什么大语言模型看起来好像很聪明的样子？我们训练大模型的时候，只是对上下文进行了挖空，然后让大模型进行猜测，试错，然后优化，往我们期望的输出靠近而已。从简单的角度来看，语言模型好像就是一个填词器，为什么会有这么神奇的效果呢？</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>data ID</th>
+<th><span class="math-inline">$x$</span></th>
+<th><span class="math-inline">$y$</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>d0</td>
+<td>BEGIN</td>
+<td>今</td>
+</tr>
+<tr>
+<td>d1</td>
+<td>今</td>
+<td>天</td>
+</tr>
+<tr>
+<td>d2</td>
+<td>今天</td>
+<td>天</td>
+</tr>
+<tr>
+<td>d3</td>
+<td>今天天</td>
+<td>气</td>
+</tr>
+<tr>
+<td>d4</td>
+<td>今天天气</td>
+<td>很</td>
+</tr>
+<tr>
+<td>d5</td>
+<td>今天天气很</td>
+<td>好</td>
+</tr>
+<tr>
+<td>d6</td>
+<td>今天天气很好</td>
+<td>END</td>
+</tr>
+</tbody>
+</table></div>
+<p>（上一课提到的大语言模型预训练数据集，训练出来的难道不是一个填词器吗？）</p>
+<h3 id="内在逻辑的沉思">内在逻辑的沉思</h3>
+<p>从本质上看，基于语言建模的预训练实际上是一种多任务学习过程。例如：</p>
+<ul>
+<li>在预测句子前缀“这部电影剧情饱满，演员表演得也很棒，非常<strong>好看</strong>”中的“好看”时，模型实际上在进行情感分析任务的语义学习。</li>
+<li>在预测句子前缀“小明有三块糖，给了小红两块糖，还剩下<strong>一块糖</strong>”中的“一块糖”时，则是在进行数学算术任务的语义学习。</li>
+</ul>
+<p>由于用于预训练的大语言模型的数据量非常庞大，语料非常丰富，涵盖我们生活中的各种内容，所以可以列举出来更多类似的例子，覆盖更广的任务范围。因此，基于大规模文本语料的预训练任务能够潜在地学习到解决众多任务的相关知识与能力。</p>
+<p>更深层次地看这个问题，人类沟通的方式正是通过语言进行，而语言把我们脑海中抽象的逻辑具象化了，并且语言可以看成是逻辑具象化的一个万能载体，我们会有很多内在逻辑，比如感情的逻辑，理解世界的逻辑，作为社会人的行为逻辑等，这些逻辑完全是通过语言进行传递的，所以大语言模型通过学习语言，实际上也“约等于”在学习我们的内在逻辑。</p>
+<p>所以看上去十分“机械”的<strong>预训练过程</strong>，实际上是在学习世界知识的内在逻辑。而看上去同样十分机械的<strong>解码过程</strong>，则是基于一个巨大概率模型的支撑而将逻辑具象化。</p>
+<blockquote>
+<p>这意味着我们如果希望大语言模型具备某些能力的话，我们可以在提示里构造对应的逻辑结构。</p>
+</blockquote>
+<h3 id="上下文学习">上下文学习</h3>
+<p>上下文学习使用由任务描述和（或）示例所组成的自然语言文本作为提示。形式化可以表述为</p>
+<div class="math-display">$$
+\underbrace{LLM}_{\text{大语言模型}}
+[
+\underbrace{I}_{\text{任务描述}},
+\underbrace{
+    f(x_1, y_1), \dots, f(x_k, y_k)
+}_{\text{示例}},
+f(\underbrace{x_{k+1}}_{\text{输入}}, \underbrace{\text{?}}_{\text{输出}})
+] \to \hat{y}_{k + 1}
+$$</div>
+<p>这样假设的一个前提其实是，大语言模型在预训练过程已经学习了这些逻辑，我们只是通过提示语，将其对应部分的能力激发出来。</p>
+<h3 id="思维链">思维链</h3>
+<p>思维链提示是一种高级提示策略，旨在增强大语言模型在各类复杂推理任务上的表现。常见的推理任务包括算术推理、常识推理以及符号推理等多种任务。</p>
+<p>思维链的基本思路是，将原来非常简单的 <code>[输入, 输出]</code> 关系进一步扩展为 <code>[输入, 思维链, 输出]</code> 三元组。</p>
+<p><img src="/assets/images/2025-04-22-AI%E5%AD%A6%E4%B9%A0-%E8%A7%A3%E7%A0%81%E4%B8%8E%E6%8E%A8%E7%90%86/%E4%B8%8A%E4%B8%8B%E6%96%87%E5%AD%A6%E4%B9%A0%E4%B8%8E%E6%80%9D%E7%BB%B4%E9%93%BE.png" alt="上下文学习与思维链" loading="lazy"></p>
+<p>思维链可以通过“让我们一步步进行思考”，“尽量将问题拆分为细致的步骤，然后一步步解决”等提示词激活。而这个过程在 deepseek 等模型在指令微调的过程中，已经让模型具备了，所以我们可以直接使用。</p>
+<h1 id="小结">小结</h1>
+<ul>
+<li><strong>解码</strong>：大语言模型生成下文的过程。</li>
+<li><strong>贪心策略</strong>：解码的一种策略，每次选取概率最高的词元，可以通过 Beam Search 优化。</li>
+<li><strong>随机采样</strong>：解码的一种策略，使用大语言模型生成的概率分布来采样，可以根据需要调节温度，Top-k，Top-p 等参数。</li>
+<li><strong>推理</strong>：语言是逻辑的具象化，大语言模型预训练的时候通过语料学习了逻辑。</li>
+<li><strong>上下文学习·思维链</strong>：通过提示的手段激发大语言模型的逻辑能力。</li>
+</ul>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/AI/">#AI</a><a class="tag-inline" href="/tags/%E5%AD%A6%E4%B9%A0/">#学习</a><a class="tag-inline" href="/tags/%E8%A7%A3%E7%A0%81/">#解码</a><a class="tag-inline" href="/tags/%E6%8E%A8%E7%90%86/">#推理</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2025/04/20/computer/2025-04-20-%E6%96%B0%E7%94%B5%E8%84%91%E9%85%8D%E7%BD%AE/"><span class="pager-dir">← 上一篇</span><span class="pager-title">新电脑配置</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2025/04/27/computer/2025-04-27-conda%E5%AE%89%E8%A3%85%E9%85%8D%E7%BD%AE%E4%B8%8E%E4%BD%BF%E7%94%A8/"><span class="pager-dir">下一篇 →</span><span class="pager-title">conda 安装配置与使用</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2025/03/25/computer/AI%E5%AD%A6%E4%B9%A0/%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B/">
+          <span class="related-date">2025.03.25</span>
+          <span class="related-title">AI学习时间 02 - 大语言模型</span>
+          <span class="related-cat">AI</span>
+        </a>
+        <a class="related-row" href="/2025/04/15/computer/AI%E5%AD%A6%E4%B9%A0/%E8%AE%AD%E7%BB%83/">
+          <span class="related-date">2025.04.15</span>
+          <span class="related-title">AI学习时间 04 - 训练</span>
+          <span class="related-cat">AI</span>
+        </a>
+        <a class="related-row" href="/2025/03/18/computer/AI%E5%AD%A6%E4%B9%A0/AI%E5%AD%A6%E4%B9%A0%E6%97%B6%E9%97%B4/">
+          <span class="related-date">2025.03.18</span>
+          <span class="related-title">AI学习时间</span>
+          <span class="related-cat">Computer</span>
+        </a>
+        <a class="related-row" href="/2025/04/02/computer/AI%E5%AD%A6%E4%B9%A0/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">
+          <span class="related-date">2025.04.02</span>
+          <span class="related-title">AI学习时间 03 - 深度学习</span>
+          <span class="related-cat">AI</span>
+        </a>
+        <a class="related-row" href="/2025/05/07/computer/AI%E5%AD%A6%E4%B9%A0/Transformer%E4%B8%8E%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B62/">
+          <span class="related-date">2025.05.07</span>
+          <span class="related-title">AI学习时间 07 - Transformer 与自注意力机制 2</span>
+          <span class="related-cat">AI</span>
+        </a>
+        <a class="related-row" href="/2025/05/13/computer/AI%E5%AD%A6%E4%B9%A0/Transformer%E4%B8%8E%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B63/">
+          <span class="related-date">2025.05.13</span>
+          <span class="related-title">AI学习时间 08 - Transformer 与自注意力机制 3</span>
+          <span class="related-cat">AI</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2025/04/22/computer/AI%E5%AD%A6%E4%B9%A0/%E8%A7%A3%E7%A0%81%E4%B8%8E%E6%8E%A8%E7%90%86/" data-page-id="2025/04/22/computer/AI学习/解码与推理/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 13</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#复习">复习</a></li>
+<li class="toc-item toc-depth-1"><a href="#解码">解码</a></li>
+<li class="toc-item toc-depth-1"><a href="#解码策略">解码策略</a></li>
+<li class="toc-item toc-depth-2"><a href="#贪心搜索">贪心搜索</a></li>
+<li class="toc-item toc-depth-2"><a href="#贪心搜索的改进">贪心搜索的改进</a></li>
+<li class="toc-item toc-depth-2"><a href="#概率采样">概率采样</a></li>
+<li class="toc-item toc-depth-2"><a href="#概率采样的改进">概率采样的改进</a></li>
+<li class="toc-item toc-depth-1"><a href="#实际使用设置">实际使用设置</a></li>
+<li class="toc-item toc-depth-1"><a href="#推理">推理</a></li>
+<li class="toc-item toc-depth-2"><a href="#内在逻辑的沉思">内在逻辑的沉思</a></li>
+<li class="toc-item toc-depth-2"><a href="#上下文学习">上下文学习</a></li>
+<li class="toc-item toc-depth-2"><a href="#思维链">思维链</a></li>
+<li class="toc-item toc-depth-0"><a href="#小结">小结</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script src="https://unpkg.com/mermaid@11.5.0/dist/mermaid.min.js"></script>
+  <script>
+    (function () {
+      if (!window.mermaid) return;
+      var theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'neutral';
+      mermaid.initialize({ startOnLoad: true, theme: theme, flowchart: { curve: 'basis' } });
+    })();
+  </script>
+</body>
+</html>

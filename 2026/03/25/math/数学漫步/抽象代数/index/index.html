@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>抽象代数概览 — NullSpace</title>
+  <meta name="description" content="抽象代数是现代数学的基石，它研究的是代数结构的抽象性质，从群、环、域到伽罗瓦理论，构成了解析几何、数论等学科的重要基础。这个系列主要是介绍抽象代数的基本概念和学习路径。 为什么需要抽象代数？ 在中学阶段，我们学习了多项式、方程、矩阵等具体的代数对象。到了大学阶段，接触的数学概念越来越多，就会发现这些概念及其运算有很强的“相似性”。而抽象代数，就是在代数上再进一步抽象，探索这些看似不同的对象之间的深…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/index/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="抽象代数概览 — NullSpace" />
+  <meta property="og:description" content="抽象代数是现代数学的基石，它研究的是代数结构的抽象性质，从群、环、域到伽罗瓦理论，构成了解析几何、数论等学科的重要基础。这个系列主要是介绍抽象代数的基本概念和学习路径。 为什么需要抽象代数？ 在中学阶段，我们学习了多项式、方程、矩阵等具体的代数对象。到了大学阶段，接触的数学概念越来越多，就会发现这些概念及其运算有很强的“相似性”。而抽象代数，就是在代数上再进一步抽象，探索这些看似不同的对象之间的深…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/index/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Math/">Math</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2026-03-25T00:00:00.000Z">2026.03.25</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.8k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 5 分钟</span>
+      </div>
+      <h1 class="article-title">抽象代数概览</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>抽象代数是现代数学的基石，它研究的是代数结构的抽象性质，从群、环、域到伽罗瓦理论，构成了解析几何、数论等学科的重要基础。这个系列主要是介绍抽象代数的基本概念和学习路径。</p>
+<h1 id="为什么需要抽象代数">为什么需要抽象代数？</h1>
+<p>在中学阶段，我们学习了多项式、方程、矩阵等具体的代数对象。到了大学阶段，接触的数学概念越来越多，就会发现这些概念及其运算有很强的“相似性”。而抽象代数，就是在代数上再进一步抽象，探索这些看似不同的对象之间的深层的共同结构。</p>
+<p>例如：</p>
+<ul>
+<li>整数加法与向量加法、矩阵加法在&quot;封闭性&quot;&quot;结合律&quot;等性质上惊人相似</li>
+<li>置换的复合与数的乘法在&quot;可逆性&quot;上具有共同特征</li>
+</ul>
+<p>“代数”，实际上是使用符号来代替数，数能进行运算，代数也能进行运算。在代数的整个领域中，最基本的两个概念莫过于<strong>集合</strong>与<strong>操作</strong>，而抽象代数就是对这些集合，操作的共性进行抽象。</p>
+<h1 id="核心概念一览">核心概念一览</h1>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>描述</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>群</td>
+<td>带有一个二元运算的集合</td>
+<td><span class="math-inline">$(\mathbb{Z}, +)$</span>、<span class="math-inline">$S_n$</span></td>
+</tr>
+<tr>
+<td>环</td>
+<td>带有两个二元运算的集合</td>
+<td><span class="math-inline">$(\mathbb{Z}, +, \times)$</span></td>
+</tr>
+<tr>
+<td>域</td>
+<td>环且除法运算良好</td>
+<td><span class="math-inline">$(\mathbb{Q}, +, \times)$</span></td>
+</tr>
+<tr>
+<td>同态</td>
+<td>保持运算的映射</td>
+<td><span class="math-inline">$f(x+y)=f(x)+f(y)$</span></td>
+</tr>
+<tr>
+<td>同构</td>
+<td>双射的同态</td>
+<td>结构完全相同的映射</td>
+</tr>
+</tbody>
+</table></div>
+<h1 id="学习路径">学习路径</h1>
+<ol>
+<li><strong>集合论基础</strong>：理解映射、等价关系、商集</li>
+<li><strong>群论</strong>：从具体群到抽象群，理解子群、商群、群同态</li>
+<li><strong>环与域</strong>：引入第二个运算，理解理想与商环</li>
+<li><strong>伽罗瓦理论</strong>：连接域扩张与群论，解决方程根的问题</li>
+</ol>
+<p>抽象代数的学习是一个从具体到抽象、再从抽象回归具体的过程。建议在学习时始终联系具体的例子，在抽象概念与具体对象之间反复跳转，最终达到融会贯通。</p>
+<h1 id="概念的递进与包含关系">概念的递进与包含关系</h1>
+<h2 id="递进关系四层大厦">递进关系：四层大厦</h2>
+<p>抽象代数的概念可以分成四个递进的层次：</p>
+<ul>
+<li><strong>第一层</strong>：集合 → 映射 → 等价关系 → 商集</li>
+<li><strong>第二层</strong>：群 → 子群 → 正规子群 → 商群 → 群同态</li>
+<li><strong>第三层</strong>：环 → 理想 → 商环 → 域</li>
+<li><strong>第四层</strong>：域扩张 → 伽罗瓦群 → 伽罗瓦对应</li>
+</ul>
+<p>每一层都是对前一层的&quot;升级&quot;：</p>
+<ul>
+<li><strong>集合</strong>：最基础的概念，所有其他概念都基于集合</li>
+<li><strong>从集合到群</strong>：给集合加上一个运算，要求运算可逆</li>
+<li><strong>从群到环</strong>：再增加一个运算（乘法），要求乘法对加法有分配律</li>
+<li><strong>从环到域</strong>：要求乘法也可逆（除零外）</li>
+<li><strong>从域到伽罗瓦理论</strong>：研究域的对称性（自同构群）</li>
+</ul>
+<h2 id="包含关系子结构的诞生">包含关系：子结构的诞生</h2>
+<h3 id="群论中的包含链">群论中的包含链</h3>
+<div class="math-display">$$
+\begin{align}
+\text{群} &amp;\supset \text{阿贝尔群} \supset \text{循环群} \\
+\text{群} &amp;\supset \text{置换群} \supset \text{交错群}
+\end{align}
+$$</div>
+<p><strong>群</strong>：满足封闭性、结合律、单位元、逆元的代数结构</p>
+<p><strong>阿贝尔群</strong>（交换群）：在群的基础上增加交换律 <span class="math-inline">$ab = ba$</span></p>
+<ul>
+<li>例如：<span class="math-inline">$(\mathbb{Z}, +)$</span>、<span class="math-inline">$(\mathbb{Q}^\times, \times)$</span>、<span class="math-inline">$(\mathbb{R}^n, +)$</span></li>
+<li>反例：<span class="math-inline">$GL_n(\mathbb{R})$</span>（矩阵乘法一般不交换）</li>
+</ul>
+<p><strong>循环群</strong>：由一个元素生成的群，同构于 <span class="math-inline">$\mathbb{Z}$</span> 或 <span class="math-inline">$\mathbb{Z}_n$</span></p>
+<ul>
+<li>例子：<span class="math-inline">$\mathbb{Z}_6 = \langle [1] \rangle$</span>，每个元素都是 <span class="math-inline">$[1]$</span> 的幂</li>
+<li>所有循环群都是阿贝尔群（因为 <span class="math-inline">$a^n \cdot a^m = a^{n+m} = a^m \cdot a^n$</span>）</li>
+</ul>
+<p><strong>置换群 <span class="math-inline">$S_n$</span></strong>：<span class="math-inline">$n$</span> 个元素的所有置换组成的群，<span class="math-inline">$|S_n| = n!$</span></p>
+<ul>
+<li><span class="math-inline">$S_1$</span>: 1个元素，只有恒等变换</li>
+<li><span class="math-inline">$S_2$</span>: 2个元素，<span class="math-inline">$\{e, (12)\}$</span></li>
+<li><span class="math-inline">$S_3$</span>: 6个元素，最小的非阿贝尔群</li>
+<li>特点：<span class="math-inline">$S_n$</span>（<span class="math-inline">$n \geq 3$</span>）都不是阿贝尔群</li>
+</ul>
+<p><strong>交错群 <span class="math-inline">$A_n$</span></strong>：<span class="math-inline">$S_n$</span> 中所有偶置换组成的子群，<span class="math-inline">$|A_n| = n!/2$</span></p>
+<ul>
+<li><span class="math-inline">$A_3 = \{e, (123), (132)\}$</span> 同构于 <span class="math-inline">$\mathbb{Z}_3$</span></li>
+<li><span class="math-inline">$A_4$</span>: 12阶，没有非平凡正规子群（<strong>单群</strong>）</li>
+<li><span class="math-inline">$A_5$</span>: 60阶，最小的非交换单群，在伽罗瓦理论中起关键作用</li>
+</ul>
+<h3 id="环论中的包含链">环论中的包含链</h3>
+<div class="math-display">$$
+\begin{align}
+\text{环} &amp;\supset \text{整环} \supset \text{域} \\
+\text{环} &amp;\supset \text{主理想环}
+\end{align}
+$$</div>
+<p><strong>环</strong>：带有加法和乘法两个运算的集合</p>
+<ul>
+<li>加法构成阿贝尔群</li>
+<li>乘法构成半群（有结合律）</li>
+<li>乘法对加法满足分配律</li>
+</ul>
+<p><strong>整环</strong>：没有零因子的环（若 <span class="math-inline">$ab = 0$</span>，则 <span class="math-inline">$a = 0$</span> 或 <span class="math-inline">$b = 0$</span>）</p>
+<ul>
+<li>例如：<span class="math-inline">$\mathbb{Z}$</span>、<span class="math-inline">$\mathbb{Z}[x]$</span>、<span class="math-inline">$\mathbb{Q}[x]$</span></li>
+<li>反例：<span class="math-inline">$\mathbb{Z}_6$</span> 不是整环，因为 <span class="math-inline">$2 \times 3 = 0$</span></li>
+</ul>
+<p><strong>域</strong>：每个非零元素都有乘法逆元的环（可做除法）</p>
+<ul>
+<li>例如：<span class="math-inline">$\mathbb{Q}$</span>、<span class="math-inline">$\mathbb{R}$</span>、<span class="math-inline">$\mathbb{C}$</span>、<span class="math-inline">$\mathbb{Z}_p$</span>（<span class="math-inline">$p$</span> 为素数）</li>
+<li>所有域都是整环（因为 <span class="math-inline">$ab = 0$</span> 且 <span class="math-inline">$a \neq 0$</span>，则 <span class="math-inline">$b = a^{-1} \cdot 0 = 0$</span>）</li>
+</ul>
+<p><strong>主理想环</strong>：所有理想都由单个元素生成的环</p>
+<ul>
+<li>例如：<span class="math-inline">$\mathbb{Z}$</span>、<span class="math-inline">$k[x]$</span>（<span class="math-inline">$k$</span> 为域）</li>
+<li><span class="math-inline">$\mathbb{Z}[x]$</span> 不是主理想环（<span class="math-inline">$(2, x)$</span> 不是主理想）</li>
+</ul>
+<h3 id="域扩张中的包含链">域扩张中的包含链</h3>
+<div class="math-display">$$\text{域扩张} \supset \text{代数扩张} \supset \text{有限扩张} \supset \text{伽罗瓦扩张}$$</div>
+<p><strong>域扩张</strong>：<span class="math-inline">$K/F$</span> 表示 <span class="math-inline">$F$</span> 是 <span class="math-inline">$K$</span> 的子域</p>
+<ul>
+<li>例如：<span class="math-inline">$\mathbb{R}/\mathbb{Q}$</span>、<span class="math-inline">$\mathbb{C}/\mathbb{R}$</span>、<span class="math-inline">$\mathbb{Q}(\sqrt{2})/\mathbb{Q}$</span></li>
+</ul>
+<p><strong>代数扩张</strong>：扩张中每个元素都是其下方域的代数元</p>
+<ul>
+<li><span class="math-inline">$\mathbb{Q}(\sqrt{2})/\mathbb{Q}$</span> 是代数的（<span class="math-inline">$\sqrt{2}$</span> 是 <span class="math-inline">$x^2 - 2$</span> 的根）</li>
+<li><span class="math-inline">$\mathbb{R}/\mathbb{Q}$</span> 不是代数的（<span class="math-inline">$\pi$</span> 是超越元）</li>
+</ul>
+<p><strong>有限扩张</strong>：扩张次数 <span class="math-inline">$[K:F]$</span> 有限</p>
+<ul>
+<li><span class="math-inline">$[\mathbb{Q}(\sqrt{2}) : \mathbb{Q}] = 2$</span></li>
+<li><span class="math-inline">$[\mathbb{Q}(\sqrt[3]{2}, \omega) : \mathbb{Q}] = 6$</span></li>
+<li>所有有限扩张都是代数扩张</li>
+</ul>
+<p><strong>伽罗瓦扩张</strong>：正规可分扩张</p>
+<ul>
+<li><strong>正规</strong>：<span class="math-inline">$K$</span> 是某多项式的分裂域</li>
+<li><strong>可分</strong>：最小多项式没有重根</li>
+<li><span class="math-inline">$|\text{Gal}(K/F)| = [K : F]$</span> 是伽罗瓦扩张的标志</li>
+<li>例如：<span class="math-inline">$\mathbb{Q}(\sqrt{2})/\mathbb{Q}$</span> 是伽罗瓦的</li>
+<li>例如：<span class="math-inline">$\mathbb{Q}(\sqrt[3]{2})/\mathbb{Q}$</span> 不是正规的（缺复根）</li>
+</ul>
+<p>每当我们给代数结构加上新条件时，就会产生新的子类。这些子类各有其特点和用途：</p>
+<h2 id="对应关系群与环的平行">对应关系：群与环的平行</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>群论概念</th>
+<th>环论概念</th>
+<th>本质</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>子群</td>
+<td>子环</td>
+<td>保持运算的子集</td>
+</tr>
+<tr>
+<td>正规子群</td>
+<td>理想</td>
+<td>可作商运算的子集</td>
+</tr>
+<tr>
+<td>商群</td>
+<td>商环</td>
+<td>对商集的运算</td>
+</tr>
+<tr>
+<td>同态的核</td>
+<td>同态的核</td>
+<td>正规子群/理想</td>
+</tr>
+<tr>
+<td>同构定理</td>
+<td>同构定理</td>
+<td>保持结构的映射</td>
+</tr>
+</tbody>
+</table></div>
+<h1 id="例子用整数串起所有概念">例子：用整数串起所有概念</h1>
+<p>我们用整数集 <span class="math-inline">$\mathbb{Z}$</span> 来演示这些概念如何层层展开：</p>
+<h2 id="1-从集合到群">1. 从集合到群</h2>
+<p><span class="math-inline">$\mathbb{Z}$</span> 配上<strong>加法</strong>运算：</p>
+<ul>
+<li>封闭性：整数之和还是整数，满足封闭性</li>
+<li>结合律：<span class="math-inline">$(a+b)+c = a+(b+c)$</span></li>
+<li>单位元：<span class="math-inline">$0$</span>，<span class="math-inline">$0+a=a+0=a$</span></li>
+<li>逆元：<span class="math-inline">$-a$</span>，<span class="math-inline">$a+(-a)=0$</span></li>
+</ul>
+<p>由于整数加法满足交换律，所以 <span class="math-inline">$(\mathbb{Z}, +)$</span> 是一个<strong>阿贝尔群</strong></p>
+<h2 id="2-子群与循环群">2. 子群与循环群</h2>
+<p><span class="math-inline">$2\mathbb{Z} = \{\ldots, -4, -2, 0, 2, 4, \ldots\}$</span> 是 <span class="math-inline">$\mathbb{Z}$</span> 的<strong>子群</strong>，且：
+<span class="math-inline">$\mathbb{Z} = \langle 1 \rangle = \{1^n \mid n \in \mathbb{Z}\}$</span> → <span class="math-inline">$(\mathbb{Z}, +)$</span> 是<strong>循环群</strong>（因为每个元素都是 <span class="math-inline">$1$</span> 的&quot;幂&quot;，对一个操作重复执行产生整个集合，循环群 <span class="math-inline">$\langle 1 \rangle$</span> 基于整数 <span class="math-inline">$1$</span> 以及加法，生成整个整数集）</p>
+<h2 id="3-正规子群与商群">3. 正规子群与商群</h2>
+<p><span class="math-inline">$6\mathbb{Z}$</span> 是 <span class="math-inline">$\mathbb{Z}$</span> 的<strong>正规子群</strong>（因为 <span class="math-inline">$\mathbb{Z}$</span> 是阿贝尔群，所有子群都正规）。</p>
+<p>商群：</p>
+<div class="math-display">$$\mathbb{Z}/6\mathbb{Z} = \{[0], [1], [2], [3], [4], [5]\}$$</div>
+<p>这是模 <span class="math-inline">$6$</span> 的剩余类环，<span class="math-inline">$|[1]| = 6$</span>，<span class="math-inline">$|[2]| = 3$</span>，<span class="math-inline">$|[3]| = 2$</span>。</p>
+<p>→ 拉格朗日定理：<span class="math-inline">$6\mathbb{Z}$</span> 的指数是 <span class="math-inline">$6$</span>，<span class="math-inline">$|\mathbb{Z}/6\mathbb{Z}| = 6$</span></p>
+<h2 id="4-环结构">4. 环结构</h2>
+<p><span class="math-inline">$\mathbb{Z}$</span> 加上<strong>乘法</strong>，变成<strong>环</strong>：</p>
+<ul>
+<li>加法：阿贝尔群</li>
+<li>乘法：半群（有结合律）</li>
+<li>分配律：<span class="math-inline">$a \times (b+c) = a \times b + a \times c$</span></li>
+<li>单位元：<span class="math-inline">$1$</span></li>
+</ul>
+<p>但 <span class="math-inline">$\mathbb{Z}$</span> <strong>不是域</strong>（<span class="math-inline">$2$</span> 没有乘法逆元！）</p>
+<h2 id="5-理想">5. 理想</h2>
+<p><span class="math-inline">$(6) = 6\mathbb{Z}$</span> 是 <span class="math-inline">$\mathbb{Z}$</span> 的<strong>理想</strong>（实际上由 <span class="math-inline">$6$</span> 生成的主理想）：</p>
+<ul>
+<li>对加法封闭：<span class="math-inline">$6a + 6b = 6(a+b) \in (6)$</span></li>
+<li>吸收性：<span class="math-inline">$n \cdot 6k = 6(nk) \in (6)$</span></li>
+</ul>
+<p>商环 <span class="math-inline">$\mathbb{Z}/(6) \cong \mathbb{Z}_6$</span></p>
+<h2 id="6-素理想与极大理想">6. 素理想与极大理想</h2>
+<ul>
+<li><span class="math-inline">$(5)$</span> 是<strong>素理想</strong>（因为 <span class="math-inline">$\mathbb{Z}/(5) \cong \mathbb{Z}_5$</span> 是整环）</li>
+<li><span class="math-inline">$(5)$</span> 也是<strong>极大理想</strong>（因为 <span class="math-inline">$\mathbb{Z}_5$</span> 是域）</li>
+<li><span class="math-inline">$(6)$</span> 不是素理想（因为 <span class="math-inline">$[2] \times [3] = [0]$</span>，但 <span class="math-inline">$[2] \neq [0]$</span>，<span class="math-inline">$[3] \neq [0]$</span>）</li>
+</ul>
+<h2 id="7-域扩张与伽罗瓦理论">7. 域扩张与伽罗瓦理论</h2>
+<p>最后，进入域的领域：</p>
+<p>取 <span class="math-inline">$\mathbb{Q}$</span>（有理数域），添加 <span class="math-inline">$\sqrt{2}$</span>：</p>
+<div class="math-display">$$\mathbb{Q}(\sqrt{2}) = \{a + b\sqrt{2} \mid a, b \in \mathbb{Q}\}$$</div>
+<ul>
+<li>这是一个<strong>单扩张</strong></li>
+<li><span class="math-inline">$[\mathbb{Q}(\sqrt{2}) : \mathbb{Q}] = 2$</span>（因为 <span class="math-inline">$1, \sqrt{2}$</span> 是基）</li>
+<li>最小多项式：<span class="math-inline">$x^2 - 2$</span>（不可约）</li>
+<li><strong>伽罗瓦群</strong>：<span class="math-inline">$\text{Gal}(\mathbb{Q}(\sqrt{2})/\mathbb{Q}) \cong \mathbb{Z}_2$</span>，由 <span class="math-inline">$\sqrt{2} \mapsto -\sqrt{2}$</span> 生成</li>
+</ul>
+<p>→ 这是最简单的<strong>伽罗瓦扩张</strong>例子！</p>
+<hr>
+<h1 id="总结">总结</h1>
+<p>从 <span class="math-inline">$\mathbb{Z}$</span> 出发，我们看到了：</p>
+<ol>
+<li><strong>集合层面</strong>：<span class="math-inline">$\mathbb{Z}$</span> 是集合</li>
+<li><strong>群层面</strong>：<span class="math-inline">$(\mathbb{Z}, +)$</span> 是循环群，有子群 <span class="math-inline">$n\mathbb{Z}$</span>、商群 <span class="math-inline">$\mathbb{Z}/n\mathbb{Z}$</span></li>
+<li><strong>环层面</strong>：<span class="math-inline">$(\mathbb{Z}, +, \times)$</span> 是环，有理想 <span class="math-inline">$(n)$</span>、商环 <span class="math-inline">$\mathbb{Z}_n$</span></li>
+<li><strong>域层面</strong>：<span class="math-inline">$\mathbb{Q}(\sqrt{2})$</span> 是 <span class="math-inline">$\mathbb{Q}$</span> 的二次扩张，其伽罗瓦群是 <span class="math-inline">$\mathbb{Z}_2$</span></li>
+</ol>
+<p>这条路径就是学习抽象代数的完整旅程——从具体整数出发，一步步走向抽象的伽罗瓦理论！</p>
+<h1 id="目录">目录</h1>
+<ul>
+<li><a href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-25-%E9%9B%86%E5%90%88/" class="post-ref">集合论 - 映射与运算</a></li>
+<li><a href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-25-%E7%AD%89%E4%BB%B7%E5%85%B3%E7%B3%BB%E4%B8%8E%E5%88%92%E5%88%86/" class="post-ref">等价关系与划分 - 抽象的分类法</a></li>
+<li><a href="/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E7%BE%A4/" class="post-ref">群 - 从具体到抽象</a></li>
+<li><a href="/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E5%AD%90%E7%BE%A4%E4%B8%8E%E9%99%AA%E9%9B%86/" class="post-ref">子群与陪集：群的内部结构</a></li>
+<li><a href="/2026/03/27/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-27-%E5%BE%AA%E7%8E%AF%E7%BE%A4%E4%B8%8E%E7%94%9F%E6%88%90%E5%85%83/" class="post-ref">循环群与生成元：最&quot;简单&quot;的群</a></li>
+<li><a href="/2026/04/07/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-07-%E7%BD%AE%E6%8D%A2%E7%BE%A4%E4%B8%8E%E5%AF%B9%E7%A7%B0%E7%BE%A4/" class="post-ref">置换群与对称群：有限群的核心</a></li>
+<li><a href="/2026/04/08/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-08-%E6%AD%A3%E8%A7%84%E5%AD%90%E7%BE%A4%E4%B8%8E%E5%95%86%E7%BE%A4/" class="post-ref">正规子群与商群：陪集的代数结构</a></li>
+<li><a href="/2026/04/09/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-09-%E7%BE%A4%E5%90%8C%E6%80%81%E4%B8%8E%E5%90%8C%E6%9E%84/" class="post-ref">群同态与同构：群之间的映射</a></li>
+<li><a href="/2026/04/10/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-10-%E7%8E%AF%E4%B8%8E%E5%9F%9F/" class="post-ref">环与域：两个运算的世界</a></li>
+</ul>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%95%B0%E5%AD%A6/">#数学</a><a class="tag-inline" href="/tags/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/">#抽象代数</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-25-%E9%9B%86%E5%90%88/"><span class="pager-dir">← 上一篇</span><span class="pager-title">集合论 - 映射与运算</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E5%AD%90%E7%BE%A4%E4%B8%8E%E9%99%AA%E9%9B%86/"><span class="pager-dir">下一篇 →</span><span class="pager-title">子群与陪集：群的内部结构</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E7%BE%A4/">
+          <span class="related-date">2026.03.26</span>
+          <span class="related-title">群 - 从具体到抽象</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-25-%E9%9B%86%E5%90%88/">
+          <span class="related-date">2026.03.25</span>
+          <span class="related-title">集合论 - 映射与运算</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/04/02/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-10-%E4%BC%BD%E7%BD%97%E7%93%A6%E7%90%86%E8%AE%BA%EF%BC%9A%E7%BE%A4%E4%B8%8E%E6%96%B9%E7%A8%8B%E7%9A%84%E5%8D%83%E5%B9%B4%E8%B0%9C%E9%A2%98/">
+          <span class="related-date">2026.04.02</span>
+          <span class="related-title">伽罗瓦理论：群与方程的千年谜题</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2020/10/17/math/abstract-algebra/2020-10-17-field/">
+          <span class="related-date">2020.10.17</span>
+          <span class="related-title">Abstract Algebra - Field</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/04/10/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-10-%E7%8E%AF%E4%B8%8E%E5%9F%9F/">
+          <span class="related-date">2026.04.10</span>
+          <span class="related-title">环与域：两个运算的世界</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2020/10/04/math/abstract-algebra/2020-10-04-ring/">
+          <span class="related-date">2020.10.04</span>
+          <span class="related-title">Abstract Algebra - Ring</span>
+          <span class="related-cat">Math</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/index/" data-page-id="2026/03/25/math/数学漫步/抽象代数/index/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 20</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#为什么需要抽象代数">为什么需要抽象代数？</a></li>
+<li class="toc-item toc-depth-0"><a href="#核心概念一览">核心概念一览</a></li>
+<li class="toc-item toc-depth-0"><a href="#学习路径">学习路径</a></li>
+<li class="toc-item toc-depth-0"><a href="#概念的递进与包含关系">概念的递进与包含关系</a></li>
+<li class="toc-item toc-depth-1"><a href="#递进关系四层大厦">递进关系：四层大厦</a></li>
+<li class="toc-item toc-depth-1"><a href="#包含关系子结构的诞生">包含关系：子结构的诞生</a></li>
+<li class="toc-item toc-depth-2"><a href="#群论中的包含链">群论中的包含链</a></li>
+<li class="toc-item toc-depth-2"><a href="#环论中的包含链">环论中的包含链</a></li>
+<li class="toc-item toc-depth-2"><a href="#域扩张中的包含链">域扩张中的包含链</a></li>
+<li class="toc-item toc-depth-1"><a href="#对应关系群与环的平行">对应关系：群与环的平行</a></li>
+<li class="toc-item toc-depth-0"><a href="#例子用整数串起所有概念">例子：用整数串起所有概念</a></li>
+<li class="toc-item toc-depth-1"><a href="#1-从集合到群">1. 从集合到群</a></li>
+<li class="toc-item toc-depth-1"><a href="#2-子群与循环群">2. 子群与循环群</a></li>
+<li class="toc-item toc-depth-1"><a href="#3-正规子群与商群">3. 正规子群与商群</a></li>
+<li class="toc-item toc-depth-1"><a href="#4-环结构">4. 环结构</a></li>
+<li class="toc-item toc-depth-1"><a href="#5-理想">5. 理想</a></li>
+<li class="toc-item toc-depth-1"><a href="#6-素理想与极大理想">6. 素理想与极大理想</a></li>
+<li class="toc-item toc-depth-1"><a href="#7-域扩张与伽罗瓦理论">7. 域扩张与伽罗瓦理论</a></li>
+<li class="toc-item toc-depth-0"><a href="#总结">总结</a></li>
+<li class="toc-item toc-depth-0"><a href="#目录">目录</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

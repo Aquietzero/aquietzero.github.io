@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clean Architecture — NullSpace</title>
+  <meta name="description" content="When software is done right, it requires a fraction of the human resources to create and maintain. Changes are simple and rapid. Defects are few and far between. Effort is minimized, and functionality…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2021/03/24/reading/2021-03-14-clean-architecture/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="Clean Architecture — NullSpace" />
+  <meta property="og:description" content="When software is done right, it requires a fraction of the human resources to create and maintain. Changes are simple and rapid. Defects are few and far between. Effort is minimized, and functionality…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2021/03/24/reading/2021-03-14-clean-architecture/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Reading/">Reading</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2021-03-24T00:00:00.000Z">2021.03.24</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>2.9k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 12 分钟</span>
+      </div>
+      <h1 class="article-title">Clean Architecture</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>When software is done right, it requires a fraction of the human resources to create and maintain. Changes are simple and rapid. Defects are few and far between. Effort is minimized, and functionality and flexibility are maximized.</p>
+<blockquote>
+<p><strong>The goal of software architecture is to minimize the human resources required to build and maintain the required system.</strong> The measure of design quality is simply the measure of the effort required to meet the needs of the customer. If that effort is low, and stays low throughout the lifetime of the system, the design is good. If the effort grows with each new release, the design is bad. It's as simple as that.</p>
+</blockquote>
+<p>The only way to go fast, is to go well.</p>
+<h2 id="behavior-and-structure">Behavior and Structure</h2>
+<p>Every software system provides two different values to the stakeholders: behavior and structure.</p>
+<p>The dilemma for software developers is that business managers are not equipped to evaluate the importance of architecture. That's what software developers were hired to do. Therefore it is the responsibility of the software development team to assert the importance of architecture over the urgency of features.</p>
+<p>Software architects are, by virtue of their job description, more focused on the structure of the system than on its features and functions. Architects create an architecture that allows those features and functions to be easily developed, easily modified, and easily extended.</p>
+<blockquote>
+<p>Software has two types of value: the value of its behavior and the value of its structure. <strong>The second of these is the greater of the two because it is this value that makes software soft.</strong></p>
+</blockquote>
+<h2 id="3-main-paradigms">3 Main Paradigms</h2>
+<p>Structure programming, object-oriented programming and functional programming.</p>
+<ul>
+<li>Structure programming imposes discipline on direct transfer of control.</li>
+<li>Object-oriented programming imposes discipline on indirect transfer of control.</li>
+<li>Functional programming imposes discipline upon assignment.</li>
+</ul>
+<p>We use polymorphism as the mechanism to cross architectural boundaries; we use functional programming to impose discipline on the location of and access to data; and we use structured programming as the algorithmic foundation of our modules.</p>
+<p>Software development is not a mathematical endeavor, even though it seems to manipulate mathematical constructs. Rather, software is like a science. We show correctness by failing to prove incorrectness, despite our best efforts.</p>
+<p><strong>Software is like a science and, therefore, is driven by falsifiability.</strong></p>
+<h2 id="immutability-and-architecture">Immutability and Architecture</h2>
+<p>All race conditions, deadlock conditions, and concurrent update problems are due to mutable variables. You cannot have a race condition or a concurrent update problem if no variable is ever updated. You cannot have deadlocks without mutable locks.</p>
+<h2 id="design-principles">Design Principles</h2>
+<p>The goal of the principles is the creation of mid-level software structures that:</p>
+<ul>
+<li>Tolerate change,</li>
+<li>Are easy to understand, and</li>
+<li>Are the basis of components that can be used in many software systems.</li>
+</ul>
+<h3 id="solid-principles">SOLID Principles</h3>
+<h4 id="srp-the-single-responsibility-principle">SRP: The Single Responsibility Principle</h4>
+<blockquote>
+<p>A module should have one, and only one, reason to change.</p>
+</blockquote>
+<p>Software systems are changed to satisfy users and stakeholders; those users and stakeholders are the &quot;reason to change&quot; that the principle is talking about. Indeed, we can rephrase the principle to say this:</p>
+<blockquote>
+<p>A module should be responsible to one, and only one, user or stakeholder (or actor).</p>
+</blockquote>
+<h4 id="ocp-the-open-closed-principle">OCP: The Open-Closed Principle</h4>
+<blockquote>
+<p>A software artifact should be open for extension but closed for modification.</p>
+</blockquote>
+<p>Protection priority of different types of components inside a system.</p>
+<p>Interactor → Controller → Presenter → Views</p>
+<p><img src="/assets/images/2021-03-14-clean-architecture/open-close-principle.png" alt="open-close-principle" loading="lazy"></p>
+<blockquote>
+<p>Interactors are the highest-level concept, so they are the most protected. Views are among the lowest-level concepts, so they are the least protected.</p>
+</blockquote>
+<h4 id="lsp-the-liskov-substitution-principle">LSP: The Liskov Substitution Principle</h4>
+<blockquote>
+<p>What is wanted here is something like the following substitution property: If for each object o1 of type S there is an object o2 of type T such that for all programs P defined in terms of T, the behavior of P is unchanged when o1 is substituted for o2 then S is a subtype of T. — Liskov</p>
+</blockquote>
+<h4 id="isp-the-interface-segregation-principle">ISP: The Interface Segregation Principle</h4>
+<p>In general, it is harmful to depend on modules that contain more than you need.</p>
+<h4 id="dip-the-dependency-inversion-principle">DIP: The Dependency Inversion Principle</h4>
+<p>The most flexible systems are those in which source code dependencies refer only to abstractions, not to concretions.</p>
+<blockquote>
+<p>Good software designers and architects work hard to reduce the volatility of interfaces. They try to find ways to add functionality to implementations without making changes to the interfaces. This is Software Design 101.</p>
+</blockquote>
+<h3 id="component-cohesion">Component Cohesion</h3>
+<h4 id="rep-the-reuserelease-equivalence-principle">REP: The Reuse/Release Equivalence Principle</h4>
+<p>The granule of reuse is the granule of release.</p>
+<h4 id="ccp-the-common-closure-principle">CCP: The Common Closure Principle</h4>
+<p>Gather into components those classes that change for the same reasons and at the same times. Separate into different components those classes that change at different times and for different reasons.</p>
+<h4 id="crp-the-common-reuse-principle">CRP: The Common Reuse Principle</h4>
+<p>Don't force users of a component to depend on things they don't need.</p>
+<p><img src="/assets/images/2021-03-14-clean-architecture/the-common-reuse-principle.png" alt="the-common-reuse-principle" loading="lazy"></p>
+<h3 id="component-coupling">Component Coupling</h3>
+<h4 id="the-adp-acyclic-dependencies-principle">The ADP (Acyclic Dependencies Principle)</h4>
+<p>Allow no cycles in the component dependency graph.</p>
+<h4 id="the-weekly-build">The Weekly Build</h4>
+<p>The weekly build used to be common in medium-sized projects. It works like this: All the developers ignore each other for the first four days of the week. They all work on private copies of the code, and don't worry about integrating their work on a collective basis. Then on Friday, they integrate all their changes and build the system.</p>
+<h4 id="the-sdp-stable-dependencies-principle">The SDP (Stable Dependencies Principle)</h4>
+<p>Depend in the direction of stability.</p>
+<blockquote>
+<p>Stability is related to the amount of work required to make a change.</p>
+</blockquote>
+<h4 id="stability-metrics">Stability Metrics</h4>
+<ul>
+<li></li>
+</ul>
+<div class="math-display">$$\text{Fan-in}$$</div>
+<h2 id="incoming-dependencies-this-metric-identifies-the-number-of-classes-outside-this-component-that-depend-on-classes-within-the-component">: Incoming dependencies. This metric identifies the number of classes outside this component that depend on classes within the component.</h2>
+<div class="math-display">$$\text{Fan-out}$$</div>
+<h2 id="outgoing-dependencies-this-metric-identifies-the-number-of-classes-inside-this-component-that-depend-on-classes-outside-the-component">: Outgoing dependencies. This metric identifies the number of classes inside this component that depend on classes outside the  component.</h2>
+<div class="math-display">$$I$$</div>
+<p>: Instability:</p>
+<div class="math-display">$$I = \text{Fan-out} / (\text{Fan-in} + \text{Fan-out})$$</div>
+<p>. This metric has the range</p>
+<div class="math-display">$$[0, 1]$$</div>
+<p>.</p>
+<div class="math-display">$$I = 0$$</div>
+<p>indicates a maximally stable component.</p>
+<div class="math-display">$$I = 1$$</div>
+<p>indicates a maximally unstable component.</p>
+<p><img src="/assets/images/2021-03-14-clean-architecture/fan-in-fan-out.png" alt="fan-in-fan-out" loading="lazy"></p>
+<h4 id="the-sap-stable-abstractions-principle">The SAP (Stable Abstractions Principle)</h4>
+<p>A component should be as abstract as it is stable.</p>
+<ul>
+<li></li>
+</ul>
+<div class="math-display">$$N_c$$</div>
+<h2 id="the-number-of-classes-in-the-component">: The number of classes in the component.</h2>
+<div class="math-display">$$N_a$$</div>
+<h2 id="the-number-of-abstract-classes-and-interfaces-in-the-component">: The number of abstract classes and interfaces in the component.</h2>
+<div class="math-display">$$A$$</div>
+<p>: Abstractness.</p>
+<div class="math-display">$$A = N_a / N_c$$</div>
+<p>.</p>
+<p><img src="/assets/images/2021-03-14-clean-architecture/zone-of-pain.png" alt="zone-of-pain" loading="lazy"></p>
+<blockquote>
+<p>Some software entities do, in fact, fall within the Zone of Pain. An example would be a database schema. Database schemas are notoriously volatile, extremely concrete, and highly depended on. This is one reason why the interface between  OO applications and databases is so difficult to manage, and why schema updates are generally painful.</p>
+</blockquote>
+<h4 id="distance-from-the-main-sequence">Distance from the main sequence</h4>
+<ul>
+<li></li>
+</ul>
+<div class="math-display">$$D$$</div>
+<p>: Distance.</p>
+<div class="math-display">$$D = \|A + I - 1\|$$</div>
+<p>. The range of this metric is</p>
+<div class="math-display">$$[0, 1]$$</div>
+<p>.</p>
+<p><img src="/assets/images/2021-03-14-clean-architecture/distance-of-main-sequence.png" alt="distance-of-main-sequence" loading="lazy"></p>
+<p>In such a way, statistical analysis of a design is also possible. We can calculate the mean and variance of all the</p>
+<div class="math-display">$$D$$</div>
+<p>metrics for the components within a design. We would expect a conforming design to have a mean and variance that are close to zero. The variance can be used to establish &quot;control limits&quot; so as to identify components that are &quot;exceptional&quot; in comparison to all the others.</p>
+<h2 id="architecture">Architecture</h2>
+<p>The architecture of a software system is the shape given to that system by those who build it. The form of that shape is in the division of that system into components, the arrangement of those components, and the ways in which those components communicate with each other.</p>
+<p>The purpose of that shape is to facilitate the development, deployment, operation, and maintenance of the software system contained within it.</p>
+<blockquote>
+<p>The strategy behind that facilitation is to leave as many options open as possible, for as long as possible.</p>
+</blockquote>
+<h3 id="development">Development</h3>
+<p>A software system that is hard to develop is not likely to have a long and healthy lifetime. So the architecture of a system should make easy to develop, for the team who develop it.</p>
+<h3 id="deployment">Deployment</h3>
+<p>To be effective, a software system must be deployable. The higher the cost of deployment, the less useful the system is. A goal of a software architecture, then, should be to make a system that can be easily deployed with a single action.</p>
+<h3 id="operation">Operation</h3>
+<p>The impact of architecture on system operations tends to be dramatic than the impact of architecture on development, deployment, and maintenance. Almost any operational difficulty can be resolved by throwing more hardware at the system without drastically impacting the software architecture.</p>
+<h3 id="maintenance">Maintenance</h3>
+<p>A carefully though-through architecture vastly mitigates the cost of iteration and bug fixing. By separating the system into components, and isolating those components through stable interfaces, it is possible to illuminate the pathways for future features and greatly reduce the risk of inadvertent breakage.</p>
+<h3 id="keeping-options-open">Keeping Options Open</h3>
+<p>The way to keep software soft is to leave as many options open ass possible, for as long as possible. <strong>What are the options that we need to leave open? They are the details that don't matter.</strong> Such as IO devices, databases, web systems, servers, frameworks, communication protocols, and so forth.</p>
+<blockquote>
+<p>The longer you leave options open, the more experiments you can run, the more things you can try, and the more information you will have when you reach the point at which those decisions can no longer be deferred.</p>
+</blockquote>
+<p>A good architect pretends that the decision has not been made, and shapes the system such that those decisions can still be deferred or changed for as long as possible.</p>
+<blockquote>
+<p>In a word: A good architect maximizes the number of decisions not made.</p>
+</blockquote>
+<h3 id="independance">Independance</h3>
+<h4 id="decoupling-layers">Decoupling layers</h4>
+<h4 id="decoupling-use-cases">Decoupling use cases</h4>
+<p>If you decouple the elements of the system that change for different reasons, then you can continue to add new use cases without interfering with old ones. If you also group the UI and database in support of those use cases, so that each use case uses a group the UI and database in support of those use cases, so that each use case uses a different aspect of the UI and database, then adding new sue cases will be unlikely to affect older ones.</p>
+<h4 id="independent-develop-ability">Independent develop-ability</h4>
+<h4 id="independent-deployability">Independent deployability</h4>
+<h4 id="duplication">Duplication</h4>
+<blockquote>
+<p>Architects often fall into a trap — a trap that hinges on their fear of duplication.</p>
+</blockquote>
+<p>But there are different kinds of duplication. There is true duplication, in which every change to one instance necessitates the same change to every duplicate of that instance. If two apparently duplicated sections of code evolve along different paths — <strong>if they change at different rates, and for different reasons</strong> — <strong>then they are not true duplicates</strong>.</p>
+<h2 id="bounderies">Bounderies</h2>
+<p>Which kinds of decisions are premature? Decisions that have nothing to do with the business requirements — the use cases — of the system. These include decisions about frameworks, databases, web servers, utility libraries, dependency injection, and the like. A good system architecture is one in which decisions like these are rendered ancillary and deferrable. A good system architecture does not depend on those decisions. A good system architecture allows those decisions to be made at the latest possible moment, without significant impact.</p>
+<p><img src="/assets/images/2021-03-14-clean-architecture/boundaries.png" alt="boundaries" loading="lazy"></p>
+<h2 id="policy-and-level">Policy and Level</h2>
+<h3 id="policy">Policy</h3>
+<p>Software systems are statements of policy. Indeed, at its core, that's all a computer program actually is. A computer program is a detailed description of the policy by which inputs are transformed into outputs.</p>
+<h3 id="level">Level</h3>
+<p>A strict definition of &quot;level&quot; is &quot;the distance from the inputs and outputs.&quot;</p>
+<blockquote>
+<p>Policies are grouped into components based on the way that they change. Policies that change for the same reasons and at the same times are grouped together by the SRP and CCP. Higher-level policies — those that are farthest from the inputs and outputs — tend to change less frequently, and for more important reasons, than low-level policies. Lower-level policies — those that are closest to the inputs and outputs — tend to change frequently, and with more urgency, but for less important reasons.</p>
+</blockquote>
+<h2 id="the-purposes-of-an-architecture">The purposes of an architecture</h2>
+<p>Good architectures are centered on the cases so that architects can safely describe the structures that support those use cases without committing to frameworks, tools, and environments. <strong>A good architecture emphasizes the use cases and decouples them from peripheral concerns</strong>.</p>
+<h2 id="the-clean-architecture">The clean architecture</h2>
+<ul>
+<li><strong>Independent of frameworks</strong>. The architecture does not depend on the existence of some library of feature-laden software.</li>
+<li><strong>Testable</strong>. The business rules can be tested without the UI, database, web server, or any other external element.</li>
+<li><strong>Independent of the UI</strong>. The UI can change easily, without changing the rest of the system.</li>
+<li><strong>Independent of the database</strong>. Your business rules don't know anything at all about the interfaces to the outside world.</li>
+<li><strong>Independent of any external agency</strong>. In fact, your business rules don't know anything at all about the interfaces.</li>
+</ul>
+<p><img src="/assets/images/2021-03-14-clean-architecture/clean-architecture.png" alt="clean-architecture" loading="lazy"></p>
+<h3 id="entities">Entities</h3>
+<p>Entities encapsulate enterprise-wide Critical Business Rules. An entity can be an object with methods, or it can be a set of data structures and functions.</p>
+<h3 id="use-cases">Use cases</h3>
+<p>The use cases layer contains application-specific business rules. It encapsulates and implements all of the use cases of the system. These use cases orchestrate the flow of data to and from the entities, and direct those entities to use their Critical Business Rules to achieve the goals of the use case.</p>
+<h3 id="interface-adapters">Interface adapters</h3>
+<p>The software in the interface adapters layer is a set of adapters that convert data from the format most convenient for the use cases and entities, to the format most convenient for some external agency such as the database or the web.</p>
+<h3 id="frameworks-and-drivers">Frameworks and drivers</h3>
+<p>The frameworks and drivers layer is where all the details go. The web is a detail. The database is a detail.</p>
+<p><img src="/assets/images/2021-03-14-clean-architecture/framework-and-drivers.png" alt="framework-and-drivers" loading="lazy"></p>
+<h3 id="testing-and-architecture">Testing and architecture</h3>
+<p><strong>It has long been known that testability is an attribute of good architectures.</strong></p>
+<blockquote>
+<p><strong>The humble object pattern</strong>
+Split the behaviors into two modules or classes. One of those modules is humble; it contains all the hard-to-test behaviors stripped down to their barest essence. The other module contains all the testable behaviors that were</p>
+</blockquote>
+<p>The communication across each architectural boundary will almost always involve some kind of simple data structure, and the  boundary will frequently divide something that is hard to test from something that is easy to test. The ues of this pattern at architectural boundaries vastly increases the testablility of the entire system.</p>
+<h4 id="presenters-and-views">Presenters and views</h4>
+<p>The view is the humble object that is hard to test. The code in this object is kept as simple as possible. It moves data into the GUI but does not process that data.</p>
+<h4 id="database-gateways">Database gateways</h4>
+<p>Don't directly embed data source logic into use cases. Use dadta gateways to obtain data and modify data.</p>
+<h4 id="service-listeners">Service listeners</h4>
+<p>The application will load data into simple data structure and then pass those structures across the boundary to modules that properly format the data and send it to external services.</p>
+<h3 id="partial-boundary">Partial boundary</h3>
+<p>One way to construct a partial boundary is to do all the work necesssary to create inddependently compilable and  deployable components, and then simply keep them together in the same component.</p>
+<h3 id="the-test-boundary">The test boundary</h3>
+<p>Tests, by their very nature, follow the Dependency Rule; they are very detailed and concrete; and they always depend inward toward the code being tested. In fact, you can think  of the tests as the outermost circle in the architecture. Nothing within the system ddependds on the tests, and the tests always depend inward on the components of the system.</p>
+<h3 id="details">Details</h3>
+<p>The database is a detail.</p>
+<p>The web is a detail.</p>
+<p>The frameworks are details.</p>
+<blockquote>
+<p>The relationship between you and the framework author is extraordinarily asymetric. You must make a huge commitment to the framework, but the framework author makes no commitment to you whatsoever.</p>
+</blockquote>
+<h2 id="four-architecture-approaches">Four architecture approaches</h2>
+<h3 id="package-by-layer">Package by layer</h3>
+<p>This is the simplest traditional hoorizontal layered architecture. We have one layer for web, one layer for &quot;business logic&quot;, and one layer for persistence.</p>
+<h3 id="package-by-feature">Package by feature</h3>
+<p>This is a vertical slicing, based on related features, domain concepts, or aggregate roots. All of the types are placed into a single package, which is named to reflect the concept that is being grouped.</p>
+<h3 id="ports-and-adapters">Ports and adapters</h3>
+<p>Approaches such as &quot;ports and adapters&quot;, the &quot;hexagonal architecture&quot;, &quot;boundaries, controllers, entities&quot; and so on aim to create architectures where business/domain-focused code is independent and separate from the technical implementation details such as frameworks and databasess.</p>
+<h3 id="package-by-component">Package by component</h3>
+<p>This approach bundles up the &quot;business logic&quot; and persistence code into a single thing, which is &quot;a component&quot;.</p>
+<p><img src="/assets/images/2021-03-14-clean-architecture/package-by-component.png" alt="Grayed-out types are where the access modifier can be made more restrictive." loading="lazy"></p>
+<p>Grayed-out types are where the access modifier can be made more restrictive.</p>
+<blockquote>
+<p>Your best design intentions can be destroyed in a flash if you don't consider the intricacies of the implementation strategy. Think about how to map your desired design on to code structures, how to organize that code, and which decoupling modes to apply during runtime and compile-time. Leave options open where applicable, but be pragmatic, and take into consideration the size of your team, their skill level, and the complexity of the solution in conjunction with your time and budgetary consstraints. Also think about using your compiler to help your enforce your chosen architectural style, and watch out for coupling in other areas, such as data models. The devil is in the implementation details.</p>
+</blockquote>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">#系统架构</a><a class="tag-inline" href="/tags/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/">#设计模式</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2021/03/04/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/index/"><span class="pager-dir">← 上一篇</span><span class="pager-title">数学分析概览</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2021/05/31/piano/2021-05-31-%E6%9C%89%E5%85%B3%E5%A6%82%E4%BD%95%E5%9D%9A%E6%8C%81%E7%BB%83%E7%90%B4%E7%9A%84%E4%B8%80%E4%BA%9B%E7%9C%8B%E6%B3%95%E5%92%8C%E5%BB%BA%E8%AE%AE-7/"><span class="pager-dir">下一篇 →</span><span class="pager-title">有关如何坚持练琴的一些看法和建议 - 7</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2022/02/17/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/index/">
+          <span class="related-date">2022.02.17</span>
+          <span class="related-title">游戏引擎架构</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/10/29/reading/deep-reinforcement-learning-in-action/2023-10-29-predicting-the-best-states-and-actions/">
+          <span class="related-date">2023.10.29</span>
+          <span class="related-title">Predicting the best states and actions: Deep Q-networks</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2022/02/18/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-02-18-%E4%BD%8E%E9%98%B6%E5%BC%95%E6%93%8E%E7%B3%BB%E7%BB%9F/">
+          <span class="related-date">2022.02.18</span>
+          <span class="related-title">低阶引擎系统</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/04/11/reading/realtime-collision-detection/2022-04-11-a-math-and-geometry-primer/">
+          <span class="related-date">2022.04.11</span>
+          <span class="related-title">A Math and Geometry Primer</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2023/10/28/reading/deep-reinforcement-learning-in-action/2023-10-28-introduction/">
+          <span class="related-date">2023.10.28</span>
+          <span class="related-title">Introduction</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/06/13/reading/ai-a-modern-approach/2023-06-13-quantifying-uncertainty/">
+          <span class="related-date">2023.06.13</span>
+          <span class="related-title">Quantifying Uncertainty</span>
+          <span class="related-cat">Reading</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2021/03/24/reading/2021-03-14-clean-architecture/" data-page-id="2021/03/24/reading/2021-03-14-clean-architecture/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 59</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#behavior-and-structure">Behavior and Structure</a></li>
+<li class="toc-item toc-depth-0"><a href="#3-main-paradigms">3 Main Paradigms</a></li>
+<li class="toc-item toc-depth-0"><a href="#immutability-and-architecture">Immutability and Architecture</a></li>
+<li class="toc-item toc-depth-0"><a href="#design-principles">Design Principles</a></li>
+<li class="toc-item toc-depth-1"><a href="#solid-principles">SOLID Principles</a></li>
+<li class="toc-item toc-depth-2"><a href="#srp-the-single-responsibility-principle">SRP: The Single Responsibility Principle</a></li>
+<li class="toc-item toc-depth-2"><a href="#ocp-the-open-closed-principle">OCP: The Open-Closed Principle</a></li>
+<li class="toc-item toc-depth-2"><a href="#lsp-the-liskov-substitution-principle">LSP: The Liskov Substitution Principle</a></li>
+<li class="toc-item toc-depth-2"><a href="#isp-the-interface-segregation-principle">ISP: The Interface Segregation Principle</a></li>
+<li class="toc-item toc-depth-2"><a href="#dip-the-dependency-inversion-principle">DIP: The Dependency Inversion Principle</a></li>
+<li class="toc-item toc-depth-1"><a href="#component-cohesion">Component Cohesion</a></li>
+<li class="toc-item toc-depth-2"><a href="#rep-the-reuserelease-equivalence-principle">REP: The Reuse/Release Equivalence Principle</a></li>
+<li class="toc-item toc-depth-2"><a href="#ccp-the-common-closure-principle">CCP: The Common Closure Principle</a></li>
+<li class="toc-item toc-depth-2"><a href="#crp-the-common-reuse-principle">CRP: The Common Reuse Principle</a></li>
+<li class="toc-item toc-depth-1"><a href="#component-coupling">Component Coupling</a></li>
+<li class="toc-item toc-depth-2"><a href="#the-adp-acyclic-dependencies-principle">The ADP (Acyclic Dependencies Principle)</a></li>
+<li class="toc-item toc-depth-2"><a href="#the-weekly-build">The Weekly Build</a></li>
+<li class="toc-item toc-depth-2"><a href="#the-sdp-stable-dependencies-principle">The SDP (Stable Dependencies Principle)</a></li>
+<li class="toc-item toc-depth-2"><a href="#stability-metrics">Stability Metrics</a></li>
+<li class="toc-item toc-depth-0"><a href="#incoming-dependencies-this-metric-identifies-the-number-of-classes-outside-this-component-that-depend-on-classes-within-the-component">: Incoming dependencies. This metric identifies the number of classes outside this component that depend on classes within the component.</a></li>
+<li class="toc-item toc-depth-0"><a href="#outgoing-dependencies-this-metric-identifies-the-number-of-classes-inside-this-component-that-depend-on-classes-outside-the-component">: Outgoing dependencies. This metric identifies the number of classes inside this component that depend on classes outside the  component.</a></li>
+<li class="toc-item toc-depth-2"><a href="#the-sap-stable-abstractions-principle">The SAP (Stable Abstractions Principle)</a></li>
+<li class="toc-item toc-depth-0"><a href="#the-number-of-classes-in-the-component">: The number of classes in the component.</a></li>
+<li class="toc-item toc-depth-0"><a href="#the-number-of-abstract-classes-and-interfaces-in-the-component">: The number of abstract classes and interfaces in the component.</a></li>
+<li class="toc-item toc-depth-2"><a href="#distance-from-the-main-sequence">Distance from the main sequence</a></li>
+<li class="toc-item toc-depth-0"><a href="#architecture">Architecture</a></li>
+<li class="toc-item toc-depth-1"><a href="#development">Development</a></li>
+<li class="toc-item toc-depth-1"><a href="#deployment">Deployment</a></li>
+<li class="toc-item toc-depth-1"><a href="#operation">Operation</a></li>
+<li class="toc-item toc-depth-1"><a href="#maintenance">Maintenance</a></li>
+<li class="toc-item toc-depth-1"><a href="#keeping-options-open">Keeping Options Open</a></li>
+<li class="toc-item toc-depth-1"><a href="#independance">Independance</a></li>
+<li class="toc-item toc-depth-2"><a href="#decoupling-layers">Decoupling layers</a></li>
+<li class="toc-item toc-depth-2"><a href="#decoupling-use-cases">Decoupling use cases</a></li>
+<li class="toc-item toc-depth-2"><a href="#independent-develop-ability">Independent develop-ability</a></li>
+<li class="toc-item toc-depth-2"><a href="#independent-deployability">Independent deployability</a></li>
+<li class="toc-item toc-depth-2"><a href="#duplication">Duplication</a></li>
+<li class="toc-item toc-depth-0"><a href="#bounderies">Bounderies</a></li>
+<li class="toc-item toc-depth-0"><a href="#policy-and-level">Policy and Level</a></li>
+<li class="toc-item toc-depth-1"><a href="#policy">Policy</a></li>
+<li class="toc-item toc-depth-1"><a href="#level">Level</a></li>
+<li class="toc-item toc-depth-0"><a href="#the-purposes-of-an-architecture">The purposes of an architecture</a></li>
+<li class="toc-item toc-depth-0"><a href="#the-clean-architecture">The clean architecture</a></li>
+<li class="toc-item toc-depth-1"><a href="#entities">Entities</a></li>
+<li class="toc-item toc-depth-1"><a href="#use-cases">Use cases</a></li>
+<li class="toc-item toc-depth-1"><a href="#interface-adapters">Interface adapters</a></li>
+<li class="toc-item toc-depth-1"><a href="#frameworks-and-drivers">Frameworks and drivers</a></li>
+<li class="toc-item toc-depth-1"><a href="#testing-and-architecture">Testing and architecture</a></li>
+<li class="toc-item toc-depth-2"><a href="#presenters-and-views">Presenters and views</a></li>
+<li class="toc-item toc-depth-2"><a href="#database-gateways">Database gateways</a></li>
+<li class="toc-item toc-depth-2"><a href="#service-listeners">Service listeners</a></li>
+<li class="toc-item toc-depth-1"><a href="#partial-boundary">Partial boundary</a></li>
+<li class="toc-item toc-depth-1"><a href="#the-test-boundary">The test boundary</a></li>
+<li class="toc-item toc-depth-1"><a href="#details">Details</a></li>
+<li class="toc-item toc-depth-0"><a href="#four-architecture-approaches">Four architecture approaches</a></li>
+<li class="toc-item toc-depth-1"><a href="#package-by-layer">Package by layer</a></li>
+<li class="toc-item toc-depth-1"><a href="#package-by-feature">Package by feature</a></li>
+<li class="toc-item toc-depth-1"><a href="#ports-and-adapters">Ports and adapters</a></li>
+<li class="toc-item toc-depth-1"><a href="#package-by-component">Package by component</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

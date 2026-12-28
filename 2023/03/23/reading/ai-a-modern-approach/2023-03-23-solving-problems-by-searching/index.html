@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solving Problems by Searching — NullSpace</title>
+  <meta name="description" content="When the correct action to take is not immediately obvious, an agent may need to plan ahead: to consider a sequence of actions that form a path to a goal state. Such an agent is called a problem-solvi…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2023/03/23/reading/ai-a-modern-approach/2023-03-23-solving-problems-by-searching/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="Solving Problems by Searching — NullSpace" />
+  <meta property="og:description" content="When the correct action to take is not immediately obvious, an agent may need to plan ahead: to consider a sequence of actions that form a path to a goal state. Such an agent is called a problem-solvi…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2023/03/23/reading/ai-a-modern-approach/2023-03-23-solving-problems-by-searching/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Reading/">Reading</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2023-03-23T00:00:00.000Z">2023.03.23</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>3.1k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 13 分钟</span>
+      </div>
+      <h1 class="article-title">Solving Problems by Searching</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>When the correct action to take is not immediately obvious, an agent may need to plan ahead: to consider a sequence of actions that form a path to a goal state. Such an agent is called a <strong>problem-solving agent</strong>, and the computational process it undertakes is called <strong>search</strong>.</p>
+<h1 id="problem-solving-agents">Problem-Solving Agents</h1>
+<p>If the environment is completely unknown, then the agent can do no better than to execute one of the actions at random. With access to information about the world, the agent can follow the four-phase problem-solving process:</p>
+<ul>
+<li><strong>Goal formulation</strong>: Goals organize behavior by limiting the objectives and hence the actions to be considered.</li>
+<li><strong>Problem formulation</strong>: The agent devises a description of the states and actions necessary to reach the goal —— an abstract model of the relevant part of the world.</li>
+<li><strong>Search</strong>: The agent simulates sequences of actions in its model, searching until it finds a sequence of actions that reaches the goal. Such a sequence si called a <strong>solution</strong>.</li>
+<li><strong>Execution</strong>: The agent can now execute the actions in the solution, one at a time.</li>
+</ul>
+<p>In a fully observable, deterministic, known environment, the solution to any problem is a fixed sequence of actions. This is an <strong>open-loop</strong> system: ignoring the percepts breaks the loop between agent and environment. If there is a chance that the model is incorrect, or the environment is nondeterministic, then the agent would be safer using a <strong>closed-loop</strong> approach that monitors the percepts.</p>
+<h2 id="search-problems-and-solutions">Search Problems and Solutions</h2>
+<p>A search problem can be defined formally as follows:</p>
+<ul>
+<li><strong>state space</strong>: A set of possible states that the environment can be in.</li>
+<li><strong>initial state</strong>: that the agent starts in.</li>
+<li>A set of one or more <strong>goal states</strong>.</li>
+<li>The <strong>actions</strong> available to the agent. Given a state <span class="math-inline">$s$</span>, <span class="math-inline">$\text{ACTIONS}(s)$</span> returns a finite set of actions that can be executed in <span class="math-inline">$s$</span>. We say that each of these actions is <strong>applicable</strong> in <span class="math-inline">$s$</span>.</li>
+<li>A <strong>transition model</strong>, which describes what each action does. <span class="math-inline">$\text{RESULT}(s, a)$</span> returns the state that results from doing action <span class="math-inline">$a$</span> in state <span class="math-inline">$s$</span>.</li>
+<li>An <strong>action cost function</strong>, denoted by <span class="math-inline">$\text{ACTION-COST}(s, a, s&#39;)$</span>, that gives the numeric cost of applying action <span class="math-inline">$a$</span> in state <span class="math-inline">$s$</span> to reach <span class="math-inline">$s&#39;$</span>.</li>
+</ul>
+<p>A sequence of actions forms a <strong>path</strong>, and a <strong>solution</strong> is a path from the initial state to a goal state. An <strong>optimal solution</strong> has the lowest path cost among all solutions.</p>
+<h2 id="formulating-problems">Formulating Problems</h2>
+<p>Formulating problems is a process of finding an appropriate <strong>level of abstraction</strong>. The abstraction is <strong>valid</strong> if we can elaborate any abstract solution into a solution in the more detailed world. The abstraction is <strong>useful</strong> if carrying out each of the actions in the solution is easier than the original problem.</p>
+<h1 id="search-algorithms">Search Algorithms</h1>
+<p>A <strong>search algorithm</strong> takes a search problem as input and returns a solution, or an indication of failure. One type of algorithms superimposes a <strong>search tree</strong> over the state space graph, forming various paths from the initial state, trying to find a path that reaches a goal state.</p>
+<p>Each node in the search tree corresponds to a state in the state space and the edges in the search tree correspond to actions. The root of the three corresponds to the initial state of the problem.</p>
+<h2 id="best-first-search">Best-first Search</h2>
+<p>A general approach for expand the frontier is called <strong>best-first search</strong>, in which a node <span class="math-inline">$n$</span> is chosen, with minimum value of some <strong>evaluation function</strong>, <span class="math-inline">$f(n)$</span>.</p>
+<div class="code-block" data-lang="typescript"><div class="code-block-header"><span class="code-lang">typescript</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-typescript"><span class="hljs-comment">// Best-first Search Algorithm</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">BestFirstSearch</span>(<span class="hljs-params">
+    <span class="hljs-attr">problem</span>: <span class="hljs-title class_">Problem</span>, <span class="hljs-attr">f</span>: <span class="hljs-title class_">EvaluateFunction</span>
+</span>): <span class="hljs-title class_">Solution</span> | <span class="hljs-title class_">Failure</span> {
+    <span class="hljs-keyword">let</span> node = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Node</span>({ <span class="hljs-attr">state</span>: problem.<span class="hljs-property">initial</span> })
+    <span class="hljs-keyword">const</span> frontier = <span class="hljs-title class_">PriorityQueue</span>&lt;<span class="hljs-title class_">Node</span>&gt;({ <span class="hljs-attr">orderBy</span>: f })
+    <span class="hljs-keyword">const</span> reached = { [problem.<span class="hljs-property">initial</span>]: node }
+
+    <span class="hljs-keyword">while</span>(!frontier.<span class="hljs-title function_">isEmpty</span>()) {
+        node = frontier.<span class="hljs-title function_">pop</span>()
+        <span class="hljs-keyword">if</span> (problem.<span class="hljs-title function_">isGoal</span>(node.<span class="hljs-property">state</span>)) <span class="hljs-keyword">return</span> node
+
+        <span class="hljs-keyword">const</span> children = <span class="hljs-title class_">Expand</span>(problem, node)
+        children.<span class="hljs-title function_">forEach</span>(<span class="hljs-function"><span class="hljs-params">child</span> =&gt;</span> {
+            <span class="hljs-keyword">const</span> s = child.<span class="hljs-property">state</span>
+            <span class="hljs-keyword">if</span> (!reached[s] || child.<span class="hljs-property">pathCost</span> &lt; reached[s].<span class="hljs-property">pathCost</span>) {
+                reached[s] = child
+                frontier.<span class="hljs-title function_">push</span>(child)
+            }
+        })
+    }
+
+    <span class="hljs-keyword">return</span> <span class="hljs-title class_">Failure</span>
+}
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">Expand</span>(<span class="hljs-params"><span class="hljs-attr">problem</span>: <span class="hljs-title class_">Problem</span>, <span class="hljs-attr">node</span>: <span class="hljs-title class_">Node</span></span>): <span class="hljs-title class_">Node</span>[] {
+    <span class="hljs-keyword">const</span> s = node.<span class="hljs-property">state</span>
+    <span class="hljs-keyword">return</span> problem.<span class="hljs-title function_">actions</span>(s).<span class="hljs-title function_">map</span>(<span class="hljs-function"><span class="hljs-params">action</span> =&gt;</span> {
+        <span class="hljs-keyword">const</span> sp = problem.<span class="hljs-title function_">result</span>(s.<span class="hljs-property">action</span>)
+        <span class="hljs-keyword">const</span> cost = node.<span class="hljs-property">pathCost</span> + problem.<span class="hljs-title function_">actionCost</span>(s, action, sp)
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Node</span>({
+            <span class="hljs-attr">state</span>: s,
+            <span class="hljs-attr">parent</span>: node,
+            <span class="hljs-attr">action</span>: action,
+            <span class="hljs-attr">pathCost</span>: cost,
+        })
+    })
+}
+</code></pre></div>
+<aside class="editorial-aside"><p>💡 By employing different <span class="math-inline">$f(n)$</span> functions, we get different specific algorithms.</p>
+</aside>
+<h2 id="search-data-structures">Search Data Structures</h2>
+<h3 id="node">Node</h3>
+<p>A node in the tree is represented by a data structure with four components:</p>
+<ul>
+<li><strong>node.STATE</strong>: the state to which the node corresponds</li>
+<li><strong>node.PARENT</strong>: the node in the tree that generated this node</li>
+<li><strong>node.ACTION</strong>: the action that was applied to the parent’s state to generate this node</li>
+<li><strong>node.PATH-COST</strong>: the <strong>total cost</strong> of the path from the initial state to this node.</li>
+</ul>
+<p>Following the PARENT pointers back from a node allows to recover the states and actions along the path to that node.</p>
+<h3 id="frontier">Frontier</h3>
+<p>A data structure is needed to store the frontier. The appropriate choice is a queue of some kind.</p>
+<ul>
+<li><strong>IS-EMPTY(frontier)</strong>: returns true only if there are no nodes in the frontier</li>
+<li><strong>POP(frontier)</strong>: removes the top node from the frontier and returns it</li>
+<li><strong>TOP(frontier)</strong>: returns (but does not remove) the top node of the frontier</li>
+<li><strong>ADD(node, frontier)</strong>: inserts node into its proper place in the queue</li>
+</ul>
+<p>Three kinds of queues are used in search algorithms</p>
+<ul>
+<li>A <strong>priority queue</strong> first pops the node with the minimum cost according to some evaluation function, <span class="math-inline">$f$</span>. It is used in <strong>best-first search</strong>.</li>
+<li>A <strong>FIFO queue</strong> first pops the node that was added to the queue first. It is used in <strong>breadth-first search</strong>.</li>
+<li>A <strong>LIFO queue</strong> pops first the most recently added node. It is used in <strong>depth-frist search</strong>.</li>
+</ul>
+<h2 id="measuring-problem-solving-performance">Measuring Problem-Solving Performance</h2>
+<p>An algorithm’s performance can be evaluated in four ways:</p>
+<ul>
+<li><strong>Completeness</strong>: Is the algorithm guaranteed to find a solution when there is one, and to correctly report failure when there is not?</li>
+<li><strong>Cost optimality</strong>: Does it find a solution with the lowest path cost of all solutions?</li>
+<li><strong>Time complexity</strong>: How long does it take to find a solution?</li>
+<li><strong>Space complexity</strong>: How much memory is needed to perform the search?</li>
+</ul>
+<p>For an implicit state space, complexity can be measured in terms of <span class="math-inline">$d$</span>, the <strong>depth</strong> or number of actions in an optimal solution; <span class="math-inline">$m$</span>, the <strong>maximum number of actions in any path</strong>; and <span class="math-inline">$b$</span>, the <strong>branching factor</strong> or number of successors of a node that need to be considered.</p>
+<h1 id="uninformed-search-strategies">Uninformed Search Strategies</h1>
+<p>An uninformed search algorithm is given no clue about how close a state is to the goBal(s).</p>
+<h2 id="breadth-first-search">Breadth-First Search</h2>
+<p>When all actions have the same cost, an appropriate strategy is breadth-first-search, in which the root node is expanded first, then all the successors of the root node are expanded next, then their successors, and so on.</p>
+<div class="code-block" data-lang="typescript"><div class="code-block-header"><span class="code-lang">typescript</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-typescript"><span class="hljs-comment">// Breadth-First Search</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">BreathFirstSearch</span>(<span class="hljs-params"><span class="hljs-attr">problem</span>: <span class="hljs-title class_">Problem</span></span>): <span class="hljs-title class_">Node</span> | <span class="hljs-title class_">Failure</span> {
+    <span class="hljs-keyword">const</span> node = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Node</span>(problem.<span class="hljs-property">initial</span>)
+    
+    <span class="hljs-keyword">if</span> (problem.<span class="hljs-title function_">isGoal</span>(node.<span class="hljs-property">state</span>)) <span class="hljs-keyword">return</span> node
+
+    <span class="hljs-keyword">const</span> frontier = <span class="hljs-title class_">FIFOQueue</span>&lt;<span class="hljs-title class_">Node</span>&gt;()
+    <span class="hljs-keyword">const</span> reached = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Set</span>()
+
+    frontier.<span class="hljs-title function_">push</span>(node)
+    reached.<span class="hljs-title function_">add</span>(problem.<span class="hljs-property">initial</span>)
+
+    <span class="hljs-keyword">while</span> (!frontier.<span class="hljs-title function_">isEmpty</span>()) {
+        <span class="hljs-keyword">const</span> node = frontier.<span class="hljs-title function_">pop</span>()
+        <span class="hljs-keyword">const</span> children = <span class="hljs-title class_">Expand</span>(problem, node)
+        children.<span class="hljs-title function_">forEach</span>(<span class="hljs-function"><span class="hljs-params">child</span> =&gt;</span> {
+            <span class="hljs-keyword">const</span> s = child.<span class="hljs-property">state</span>
+            <span class="hljs-keyword">if</span> (problem.<span class="hljs-title function_">isGoal</span>(s)) <span class="hljs-keyword">return</span> child
+            <span class="hljs-keyword">if</span> (!reached.<span class="hljs-title function_">has</span>(s)) {
+                reached.<span class="hljs-title function_">add</span>(s)
+                frontier.<span class="hljs-title function_">push</span>(child)
+            }
+        })
+    }
+
+    <span class="hljs-keyword">return</span> <span class="hljs-title class_">Failure</span>
+}
+
+<span class="hljs-comment">// Uniform Cost Search</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">UniformCostSearch</span>(<span class="hljs-params"><span class="hljs-attr">problem</span>: <span class="hljs-title class_">Problem</span></span>): <span class="hljs-title class_">Node</span> | <span class="hljs-title class_">Failture</span> {
+    <span class="hljs-keyword">return</span> <span class="hljs-title class_">BestFirstSearch</span>(problem, <span class="hljs-title class_">PathCost</span>)
+}
+</code></pre></div>
+<p>Suppose a uniform tree where every state has <span class="math-inline">$b$</span> successors, the total number of nodes generated is</p>
+<div class="math-display">$$
+1 + b + b^2 + \cdots + b^d = O(b^d)
+$$</div>
+<p>All the nodes remain in memory, so both time and space complexity are <span class="math-inline">$O(b^d)$</span>.</p>
+<aside class="editorial-aside"><p>💡 In general, exponential-complexity search problems cannot be solved by uninformed search for any but the smallest instances.</p>
+</aside>
+<h2 id="dijkstras-algorithm-or-uniform-cost-search">Dijkstra’s Algorithm or Uniform-Cost Search</h2>
+<p>When actions have different costs, an obvious choice is to use best-first search where <strong>the evaluation function is the cost of the path from the root to the current node</strong>. This is called Dijkstra’s algorithm or uniform-cost search by the AI community.</p>
+<p>Given the cost of the optimal solution <span class="math-inline">$C^*$</span> and <span class="math-inline">$\epsilon$</span>, a lower bound on the cost of each action, then the algorithm’s worst-case time and space complexity is <span class="math-inline">$O(b^{1 + \lfloor C^* / \epsilon \rfloor})$</span>, which can be much bettwen than <span class="math-inline">$b^d$</span>. This is because uniform-cost search can explore large trees of actions with low costs before exploring paths involving a high-cost and perhaps useful action.</p>
+<h2 id="depth-first-search-and-the-problem-of-memory">Depth-First Search and the Problem of Memory</h2>
+<p><strong>Depth-first search</strong> always expands the <strong>deepest</strong> node in the frontier first. It could be implemented as a call to BEST-FIRST-SEARCH where the evaluation function <span class="math-inline">$f$</span> is the negative of the depth.</p>
+<p>In infinite state spaces, depth-first search is not systematic: it can get stuck going down an infinite path, even if there are no cycles.</p>
+<p>But where a tree-like search is feasible, depth-first search has much smaller needs for memory. A reached table is no kept at all, and the frontier is very small. A memory complexity of a depth-first tree-like search is <span class="math-inline">$O(bm)$</span>, where <span class="math-inline">$b$</span> is the branching factor and <span class="math-inline">$m$</span> is the maximum depth of the tree.</p>
+<aside class="editorial-aside"><p>💡 Because of its parsimonious use of memory, depth-first tree-like search has been adopted as the basic workhorse of many areas of AI.</p>
+</aside>
+<h2 id="depth-limited-and-iterative-deepening-search">Depth-Limited and Iterative Deepening Search</h2>
+<p>To keep depth-first search from wandering down and infinite path, we can use depth-limited search, a version of depth-first search in which we supply a depth limit, <span class="math-inline">$l$</span>, and treat all nodes in depth <span class="math-inline">$l$</span> as if they had no successors. The time complexity is <span class="math-inline">$O(b^l)$</span> and the space complexity is <span class="math-inline">$O(bl)$</span>.</p>
+<p><strong>Iterative deepening search</strong> solves the problem of picking a good value for <span class="math-inline">$l$</span> by trying all values: first 0, then 1, then 2 and so on —— until either a solution is found, or the depth limited search returns the <strong>failure value</strong> rather than the <strong>cutoff value</strong>.</p>
+<div class="code-block" data-lang="typescript"><div class="code-block-header"><span class="code-lang">typescript</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-typescript"><span class="hljs-comment">// Iterative Deepening Search</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">IterativeDeepeningSearch</span>(<span class="hljs-params"><span class="hljs-attr">problem</span>: <span class="hljs-title class_">Problem</span></span>): <span class="hljs-title class_">Node</span> | <span class="hljs-title class_">Failure</span> {
+    <span class="hljs-keyword">let</span> depth = <span class="hljs-number">0</span>
+    <span class="hljs-keyword">while</span> (<span class="hljs-literal">true</span>) {
+        <span class="hljs-keyword">const</span> result = <span class="hljs-title class_">DepthLimitedSearch</span>(problem, depth)
+        <span class="hljs-keyword">if</span> (result != <span class="hljs-variable constant_">CUTOFF</span>) <span class="hljs-keyword">return</span> result
+    }
+}
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">DepthLimitedSearch</span>(<span class="hljs-params"><span class="hljs-attr">problem</span>: <span class="hljs-title class_">Problem</span>, <span class="hljs-attr">limit</span>: <span class="hljs-built_in">number</span></span>): <span class="hljs-title class_">Node</span> | <span class="hljs-title class_">Failure</span> {
+    <span class="hljs-keyword">const</span> frontier = <span class="hljs-title class_">LIFOQueue</span>&lt;<span class="hljs-title class_">Node</span>&gt;()
+    <span class="hljs-keyword">const</span> result = <span class="hljs-title class_">Failure</span>
+
+    frontier.<span class="hljs-title function_">push</span>(problem.<span class="hljs-property">initial</span>)
+
+    <span class="hljs-keyword">while</span> (!frontier.<span class="hljs-title function_">isEmpty</span>()) {
+        <span class="hljs-keyword">const</span> node = frontier.<span class="hljs-title function_">pop</span>()
+        <span class="hljs-keyword">if</span> (problem.<span class="hljs-title function_">isGoal</span>(node.<span class="hljs-property">state</span>)) <span class="hljs-keyword">return</span> node
+        <span class="hljs-keyword">if</span> (<span class="hljs-title class_">Depth</span>.<span class="hljs-property">node</span> &gt; limit) {
+            result = <span class="hljs-variable constant_">CUTOFF</span>
+        } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (!<span class="hljs-title class_">IsCycle</span>(node)) {
+            <span class="hljs-title class_">Expand</span>(problem, node).<span class="hljs-title function_">forEach</span>(<span class="hljs-function"><span class="hljs-params">child</span> =&gt;</span> {
+                frontier.<span class="hljs-title function_">push</span>(child)
+            })
+        }
+    }
+
+    <span class="hljs-keyword">return</span> result
+}
+</code></pre></div>
+<p><img src="/assets/images/2023-03-23-solving-problems-by-searching/4-iterations-of-ids.png" alt="Four iterations of iterative deepening search for goal M on a binary tree, with the depth limit varying from 0 to 3. Note the interior nodes form a single path. The triangle marks the node to expand next; green nodes with dark outlines are on the frontier; the very faint nodes probably can’t be part of a solution with this depth limit." loading="lazy"></p>
+<aside class="editorial-aside"><p>💡 In general, iterative deepening is the preferred uninformed search method when the search state space is larger than can fit in memory and the depth of the solution is not known.</p>
+</aside>
+<h2 id="bidirectional-search">Bidirectional Search</h2>
+<p>Bidirectional search simultaneously searches forward from the initial state and backwards from the goal state(s), hoping that the two searches will meet. The motivation is that <span class="math-inline">$b^{d/2} + b^{d/2}$</span> is much less than <span class="math-inline">$b^d$</span>.</p>
+<div class="code-block" data-lang="typescript"><div class="code-block-header"><span class="code-lang">typescript</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-typescript"><span class="hljs-comment">// Bidirectional Best-First Search</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">BIBF_Search</span>(<span class="hljs-params">
+    <span class="hljs-attr">problemF</span>: <span class="hljs-title class_">Problem</span>,    <span class="hljs-comment">// forward problem</span>
+    <span class="hljs-attr">fF</span>: <span class="hljs-title class_">EvaluateFunction</span>, <span class="hljs-comment">// evaluate function for forward problem</span>
+    <span class="hljs-attr">problemB</span>: <span class="hljs-title class_">Problem</span>,    <span class="hljs-comment">// backward problem</span>
+    <span class="hljs-attr">fB</span>: <span class="hljs-title class_">EvaluateFunction</span>, <span class="hljs-comment">// evaluate function for backward problem</span>
+</span>): <span class="hljs-title class_">Node</span> | <span class="hljs-title class_">Failure</span> {
+    <span class="hljs-keyword">const</span> nodeF = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Node</span>(problemF.<span class="hljs-property">initial</span>)
+    <span class="hljs-keyword">const</span> nodeB = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Node</span>(problemB.<span class="hljs-property">initial</span>)
+    <span class="hljs-keyword">const</span> frontierF = <span class="hljs-title class_">PriorityQueue</span>&lt;<span class="hljs-title class_">Node</span>&gt;()
+    <span class="hljs-keyword">const</span> frontierB = <span class="hljs-title class_">PriorityQueue</span>&lt;<span class="hljs-title class_">Node</span>&gt;()
+    <span class="hljs-keyword">const</span> reachedF = { [nodeF.<span class="hljs-property">state</span>]: nodeF }
+    <span class="hljs-keyword">const</span> reachedB = { [nodeB.<span class="hljs-property">state</span>]: nodeB }
+
+    frontierF.<span class="hljs-title function_">push</span>(nodeF)
+    frontierB.<span class="hljs-title function_">push</span>(nodeB)
+
+    <span class="hljs-keyword">let</span> solution = <span class="hljs-title class_">Failure</span>
+
+    <span class="hljs-keyword">while</span> (!<span class="hljs-title class_">Terminated</span>(solution, frontierF, frontierB)) {
+        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">fF</span>(frontierF.<span class="hljs-title function_">top</span>()) &lt; <span class="hljs-title function_">fB</span>(frontierB.<span class="hljs-title function_">top</span>())) {
+            solution = <span class="hljs-title class_">Proceed</span>(
+                <span class="hljs-variable constant_">FORWARD</span>, prblemF, frontierF, reachedF,
+                reachedB, solution)
+        } <span class="hljs-keyword">else</span> {
+            solution = <span class="hljs-title class_">Proceed</span>(
+                <span class="hljs-variable constant_">BACKWARD</span>, prblemB, frontierB, reachedB,
+                reachedF, solution)
+
+        }
+    }
+
+    <span class="hljs-keyword">return</span> solution
+}
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">Proceed</span>(<span class="hljs-params">
+    <span class="hljs-attr">dir</span>: FORWARD | BACKWARD,
+    <span class="hljs-attr">problem</span>: <span class="hljs-title class_">Problem</span>,
+    frontier, reached, reached2, solution
+</span>): <span class="hljs-title class_">Solution</span> {
+    <span class="hljs-keyword">const</span> node = frontier.<span class="hljs-title function_">pop</span>()
+    <span class="hljs-title class_">Expand</span>(problem, node).<span class="hljs-title function_">forEach</span>(<span class="hljs-function"><span class="hljs-params">child</span> =&gt;</span> {
+        <span class="hljs-keyword">const</span> s = child.<span class="hljs-property">state</span>
+        <span class="hljs-keyword">if</span> (!reached[s] || <span class="hljs-title class_">PathCost</span>(child) &lt; <span class="hljs-title class_">PathCost</span>(reached[s])) {
+            reached[s] = child
+            frontier.<span class="hljs-title function_">push</span>(child)
+            <span class="hljs-keyword">if</span> (reached2[s]) {
+                solution2 = <span class="hljs-title class_">JoinNodes</span>(dir, child, reached2[s])
+                <span class="hljs-keyword">if</span> (<span class="hljs-title class_">PathCost</span>(solution2) &lt; <span class="hljs-title class_">PathCost</span>(solution)) {
+                    solution = solution2
+                }
+            }
+        }
+    })
+
+    <span class="hljs-keyword">return</span> solution
+}
+</code></pre></div>
+<p>For this to work, we need to keep track of two frontiers and two tables of reached states, and we need to be able to reason backwards: if state <span class="math-inline">$s&#39;$</span> is a successor of <span class="math-inline">$s$</span> in the forward direction, then we need to know that <span class="math-inline">$s$</span> is a successor of <span class="math-inline">$s&#39;$</span> in the backward direction.</p>
+<h2 id="comparing-uninformed-search-algorithms">Comparing Uninformed Search Algorithms</h2>
+<p><img src="/assets/images/2023-03-23-solving-problems-by-searching/algo-comparison.png" alt="Evaluation of search algorithms. b is the branching factor; m is the maximum depth of the search tree; d is the depth of the shallowest solution, or is m when there is no solution; l is the depth limit. Superscript caveats are as follows: 1 complete if b is finite, and the state space either has a solution or is finite. 2 complete if all action costs are ≥ ε &gt; 0; 3 cost-optimal if action costs are all identical; 4 if both directions are breadth-first or uniform-cost." loading="lazy"></p>
+<h1 id="informedheuristic-search-strategies">Informed(Heuristic) Search Strategies</h1>
+<p><strong>Informed Search</strong> strategy —— one that uses domain-specific hints about the location of goals —— can find solutions more efficiently than an uninformed strategy. This hints come in the form of a <strong>heuristic function</strong>, denoted <span class="math-inline">$h(n)$</span>:</p>
+<div class="math-display">$$
+h(n) = \small \text{estimated cost of the cheapest path from the state at node } n \text{ to a goal state}
+$$</div>
+<h2 id="greedy-best-first-search">Greedy Best-First Search</h2>
+<p><strong>Greedy best-first search</strong> is a form of best-first search that expands first the node with the lowest <span class="math-inline">$h(n)$</span> value —— the node that appears to be closest to the goal. So the evaluation function <span class="math-inline">$f(n) = h(n)$</span>.</p>
+<h2 id="a-search">A* Search</h2>
+<p>A* search uses the evaluation function</p>
+<div class="math-display">$$
+f(n) = g(n) + h(n)
+$$</div>
+<p>where <span class="math-inline">$g(n)$</span> is the path cost from the initial state to node <span class="math-inline">$n$</span>, and <span class="math-inline">$h(n)$</span> is the estimated cost of the shortest path from <span class="math-inline">$n$</span> to a goal state, so we have</p>
+<div class="math-display">$$
+f(n) = \small \text{estimated cost of the best path that continues from } n \text{ to a goal.}
+$$</div>
+<p>An example of A* search is shown as below.</p>
+<p><img src="/assets/images/2023-03-23-solving-problems-by-searching/a-star-example.png" alt="Stages in an A* search for Bucharest. Notes are labeled with f = g + h. The h values are the straight-line distances to Bucharest." loading="lazy"></p>
+<p>Stages in an A* search for Bucharest. Notes are labeled with f = g + h. The h values are the straight-line distances to Bucharest.</p>
+<p>Whether A* is cost-optimal depends on certain properties of the heuristic. A key property is <strong>admissibility</strong>: an admissible heuristic is one that never overestimates the cost to reach a goal.</p>
+<p>A slightly stronger property is called <strong>consistency</strong>. A heuristic <span class="math-inline">$h(n)$</span> is consistent if, for every node <span class="math-inline">$n$</span> and every successor <span class="math-inline">$n&#39;$</span> of <span class="math-inline">$n$</span> generated by an action <span class="math-inline">$a$</span>, we have</p>
+<div class="math-display">$$
+h(n) \leq c(n, a, n&#39;) + h(n&#39;)
+$$</div>
+<p><img src="/assets/images/2023-03-23-solving-problems-by-searching/triangular-inequality.png" alt="" loading="lazy"></p>
+<p>This is a form of the <strong>triangle inequality</strong>. If the heuristic <span class="math-inline">$h$</span> is consistent, then the single number <span class="math-inline">$h(n)$</span> will be less than the sum of the cost <span class="math-inline">$c(n, a, a&#39;)$</span> of the action from <span class="math-inline">$n$</span> to <span class="math-inline">$n&#39;$</span> plus the heuristic estimate <span class="math-inline">$h(n&#39;)$</span>.</p>
+<aside class="editorial-aside"><p>💡 Every consistent heuristic  is admissible (but not vice versa), so with a consistent heuristic, A* is cost-optimal. In addition, with a consistent heuristic, the first time we reach a state it will be on an optimal path, so we never have to re-add a state to the frontier, and never have to change an entry in reached.</p>
+</aside>
+<h2 id="search-contours">Search Contours</h2>
+<p>A useful way to visualize a search is to draw contours in the state space. Inside the contour labeled <span class="math-inline">$c$</span>, all nodes have <span class="math-inline">$f(n) = g(n) + h(n) \leq c$</span>. With uninform-cost search, the contours will be “circular” around the start state, spreading out equally in all directions with no preference towards the goal. With A* search using a good heuristic, the <span class="math-inline">$g+h$</span> bands will stretch toward a goal state and become more narrowly focused around an optimal path.</p>
+<p>If <span class="math-inline">$C^*$</span> is the cost of the optimal solution path, then we can say the following:</p>
+<ul>
+<li>A* expands all nodes that can be reached from the initial state on a path where every node on the path has <span class="math-inline">$f(n) &lt; C^*$</span>. We say these are <strong>surely expanded nodes</strong>.</li>
+<li>A* might then expand some of the nodes right on the “goal contour” (where <span class="math-inline">$f(n) = C^*$</span>) before selecting a goal node.</li>
+<li>A* expands no nodes with <span class="math-inline">$f(n) &gt; C^*$</span>.</li>
+</ul>
+<p>We say that A* with a consistent heuristic is <strong>optimally efficient</strong> in the sense that any algorithm that extends search paths from the initial state, and uses the same heuristic information, must expand all nodes that are surely expanded by A*.</p>
+<aside class="editorial-aside"><p>💡 That A* search is complete, cost-optimal, and optimally efficient among all such algorithms is rather satisfying. Unfortunately, it does not mean that A* is the answer to all our searching needs. <strong>The catch is that for many problems, the number of nodes expanded can be exponential in the length of the solution.</strong></p>
+</aside>
+<h2 id="satisficing-search-inadmissible-heuristic-and-weighted-a">Satisficing Search: Inadmissible Heuristic and Weighted A*</h2>
+<p>A* search has many good qualities, but it expands a lot of nodes. We can explore fewer nodes (taking less time and space) if we are willing to accept solutions that are suboptimal, but are “good enough” —— what are called <strong>satisficing solutions</strong>. If we allow A* search to use an <strong>inadmissible heuristic</strong> —— one that may overestimate —— then we risk missing the optimal solution, but the heuristic can potentially be more accurate, thereby reducing the number of nodes expanded.</p>
+<p><img src="/assets/images/2023-03-23-solving-problems-by-searching/grid-search.png" alt="Two searches on the same grid: (a) an A∗ search and (b) a weighted A∗ search with weight W = 2. The gray bars are obstacles, the purple line is the path from the green start to red goal, and the small dots are states that were reached by each search. On this particular problem, weighted A∗ explores 7 times fewer states and finds a path that is 5% more costly." loading="lazy"></p>
+<p>Two searches on the same grid: (a) an A∗ search and (b) a weighted A∗ search with weight <em>W</em> = 2. The gray bars are obstacles, the purple line is the path from the green start to red goal, and the small dots are states that were reached by each search. On this particular problem, weighted A∗ explores 7 times fewer states and finds a path that is 5% more costly.</p>
+<p>With an approach called <em><em>weighted A</em> search</em>* where we weight the heuristic value more heavily, giving us the evaluation function <span class="math-inline">$f(n) = g(n) + W \times h(n)$</span>, for some <span class="math-inline">$W &gt; 1$</span>.</p>
+<p>In general, if the optimal solution costs <span class="math-inline">$C^*$</span>, a weighted A* search will find a solution that costs somewhere between <span class="math-inline">$C^*$</span> and <span class="math-inline">$W \times C^*$</span>; but in practice we usually get results much closer to <span class="math-inline">$C^*$</span> than <span class="math-inline">$W \times C^*$</span>.</p>
+<p>Searches can be considered that evaluates states by combining <span class="math-inline">$g$</span> and <span class="math-inline">$h$</span> in various ways.</p>
+<div class="math-display">$$
+\begin{aligned}
+\text{A* search}: &amp;\ \ \ \ \  g(n) + h(n) &amp; (W = 1) \\
+\text{Uniform-cost search}: &amp;\ \ \ \ \  g(n) &amp; (W = 0) \\
+\text{Greedy best-first search}: &amp;\ \ \ \ \  h(n) &amp; (W = \infty) \\
+\text{Weighted A* search}: &amp;\ \ \ \ \  g(n) + W \times h(n) &amp; (1 &lt; W &lt; \infty) \\
+\end{aligned}
+$$</div>
+<p>There are a variety of suboptimal search algorithms, which can be characterized by the criteria for what counts as “good enough”.</p>
+<ul>
+<li><strong>bounded suboptimal search</strong>: we look for a solution that is guaranteed to be within a constant factor <span class="math-inline">$W$</span> of the optimal cost.</li>
+<li><strong>bounded-cost search</strong>: we look for a solution whose cost is less than some constant <span class="math-inline">$C$</span>.</li>
+<li><strong>unbounded-cost search</strong>: we accept a solution of any cost, as long as we can find it quickly.</li>
+</ul>
+<h2 id="memory-bounded-search">Memory-Bounded Search</h2>
+<p>Memory is split between the <strong>frontier</strong> and the <strong>reached</strong> states.</p>
+<p><strong>Beam search</strong> limits the size of the frontier. The easiest approach is to keep only the <span class="math-inline">$k$</span> nodes with the best <span class="math-inline">$f$</span>-scores, discarding any other expanded nodes.</p>
+<p><em><em>Iterative-deepening A</em> search (IDA</em>)** is to A* what iterative-deepening search is to depth-first: IDA* gives us the benefits of A* without the requirement to keep all reached states in memory, at a cost of visiting some states multiple times. In IDA* the cutoff is the <span class="math-inline">$f$</span>-cost <span class="math-inline">$(g + h)$</span>; at each iteration, the cutoff value is the smallest <span class="math-inline">$f$</span>-cost of any node that exceeded the cutoff on the previous iteration.</p>
+<p><strong>Recursive best-first search (RBFS)</strong> attempts to mimic the operation of standard best-first search, but using only linear space.</p>
+<h2 id="bidirectional-heuristic-search">Bidirectional Heuristic Search</h2>
+<p>Bidirectional search is sometimes more efficient than unidirectional search, sometimes not. In general, if we have a very good heuristic, then A* search produces search contours that are focused on the goal, and adding bidirectional search does not help much.</p>
+<h1 id="heuristic-functions">Heuristic Functions</h1>
+<h2 id="the-effect-of-heuristic-accuracy-on-performance">The Effect of Heuristic Accuracy on Performance</h2>
+<p>One way to characterize the quality of a heuristic is the <strong>effective branching factor <span class="math-inline">$b^*$</span></strong>. If the total number of nodes generated by A* for a particular problem is <span class="math-inline">$N$</span> and the solution depth is <span class="math-inline">$d$</span>, then <span class="math-inline">$b^*$</span> is the branching factor that a uniform tree of depth <span class="math-inline">$d$</span> would have to have in order to contain <span class="math-inline">$N+1$</span> nodes. Thus</p>
+<div class="math-display">$$
+N + 1 = 1 + b^* + (b^*)^2 + \cdots + (b^*)^d
+$$</div>
+<aside class="editorial-aside"><p>💡 The effective branching factor can vary across problem instances, but usually for a specific domain it is fairly constant across all nontrivial problem instances. <strong>Therefore, experimental measurements of <span class="math-inline">$b^*$</span> on a small set of problems can provide a good guide to the heuristic’s overall usefulness.</strong></p>
+</aside>
+<h2 id="generating-heuristic-from-relaxed-problems">Generating Heuristic from Relaxed Problems</h2>
+<p>A problem with fewer restrictions on the actions is called a <strong>relaxed problem</strong>. The state-space graph of the relaxed problem is a supergraph of the original state space because the removal of restrictions creates added edges in the graph. Because the relaxed problem adds edges to the state-space graph, any optimal solution in this original problem is, by definition, also a solution in the relaxed problem; but the relaxed problem may have better solutions if the added edges provide shortcuts. Hence, <strong>the cost of an optimal solution to a relaxed problem is an admissible heuristic for the original problem.</strong></p>
+<p>For example, if the 8-puzzle actions are described as</p>
+<blockquote>
+<p>A tile can move from square X to square Y if X is adjacent to Y and Y is blank.</p>
+</blockquote>
+<p>we can generate three relaxed problems by removing one or both of the conditions:</p>
+<p>(a) A tile can move from square X to square Y if X is adjacent to Y.</p>
+<p>(b) A tile can move from square X to square Y if Y is blank.</p>
+<p>(c) A tile can move from square X to square Y.</p>
+<p>From (a), we can derive Manhattan distance as a heuristic function. From (c), we can derive direct distance as a heuristic function.</p>
+<p>If a collection of admissible heuristic <span class="math-inline">$h_1, h_2, \dots, h_m$</span> is available for a problem and none of them is clearly better than others, which should be choose? As it turns out, we can have the best of all worlds, by defining</p>
+<div class="math-display">$$
+h(n) = \max\{h_1(n), h_2(n), \dots, h_k(n)\}
+$$</div>
+<p>This composite heuristic picks whichever function is most accurate on the node in question. Because the <span class="math-inline">$h_i$</span> components are admissible, <span class="math-inline">$h$</span> is admissible (and if <span class="math-inline">$h_i$</span> are all consistent, <span class="math-inline">$h$</span> is consistent). Furthermore, <span class="math-inline">$h$</span> dominates all of its component heuristics.</p>
+<h2 id="generating-heuristics-from-subproblems-pattern-databases">Generating Heuristics from Subproblems: Pattern Databases</h2>
+<p>Admissible heuristics can also be derived from the solution cost of a subproblem of a given problem.</p>
+<h2 id="generating-heuristics-with-landmarks">Generating Heuristics with Landmarks</h2>
+<p>A perfect heuristic could be generated by precomputing and storing the cost of the optimal path between <strong>landmark points</strong> from the vertices. For each landmark <span class="math-inline">$L$</span> and for each other vertex <span class="math-inline">$v$</span> in the graph, we compute and store <span class="math-inline">$C^*(v, L)$</span>, the exact cost of the optimal path from <span class="math-inline">$v$</span> to <span class="math-inline">$L$</span>. Given the stored <span class="math-inline">$C^*$</span> tables, we can easily create an efficient heuristic: the minimum, over all landmarks, of the cost of getting from the current node to the landmark, and then to the goal:</p>
+<div class="math-display">$$
+h_L(n) = \min_{L \in \text{Landmarks}} C^*(n, L) + C^*(L, goal)
+$$</div>
+<p><span class="math-inline">$h_L(n)$</span> is efficient but not admissible.</p>
+<div class="math-display">$$
+h_{DH}(n) = \max_{L \in \text{Landmarks}} \big|C^*(n, L) - C^*(goal, L)\big|
+$$</div>
+<p>This is called a <strong>differential heuristic</strong>.</p>
+<h1 id="summary">Summary</h1>
+<ul>
+<li>Before an agent can start searching, a well-defined <strong>problem</strong> must be formulated.</li>
+<li>A problem consists of five parts: the <strong>initial state</strong>, a set of <strong>actions</strong>, a <strong>transition model</strong> describing the results of those actions, a set of <strong>goal states</strong>, and an <strong>action cost function</strong>.</li>
+<li>The environment of the problem is represented by a <strong>state space graph</strong>. A <strong>path</strong> through the state space (a sequence of actions) from the initial state to a goal state is a <strong>solution</strong>.</li>
+<li>Search algorithms generally treat states and actions as <strong>atomic</strong>, without any internal structure (although we introduced features of states when it came time to do learning).</li>
+<li>Search algorithms are judged on the basis of <strong>completeness</strong>, <strong>cost optimality</strong>, <strong>time complexity</strong>, and <strong>space complexity</strong>.</li>
+<li><strong>Uninformed search</strong> methods have access only to the problem definition. Algorithms
+build a search tree in an attempt to find a solution. Algorithms differ based on which
+node they expand first:
+<ul>
+<li><strong>Best-first search</strong> selects nodes for expansion using an <strong>evaluation function</strong>.</li>
+<li><strong>Breadth-first search</strong> expands the shallowest nodes first; it is complete, optimal for unit action costs, but has exponential space complexity.</li>
+<li><strong>Uniform-cost search</strong> expands the node with lowest path cost, <span class="math-inline">$g(n)$</span>, and is optimal for general action costs.</li>
+<li><strong>Depth-first search</strong> expands the deepest unexpanded node first. It is neither complete nor optimal, but has linear space complexity. <strong>Depth-limited search</strong> adds a depth bound.</li>
+<li><strong>Iterative deepening search</strong> calls depth-first search with increasing depth limits until a goal is found. It is complete when full cycle checking is done, optimal for unit action costs, has time complexity comparable to breadth-first search, and has linear space complexity.</li>
+<li><strong>Bidirectional search</strong> expands two frontiers, one around the initial state and one around the goal, stopping when the two frontiers meet.</li>
+</ul>
+</li>
+<li><strong>Informed search</strong> methods have access to a <strong>heuristic function</strong> <span class="math-inline">$h(n)$</span> that estimates the cost of a solution from <span class="math-inline">$n$</span>. They may have access to additional information such as pattern databases with solution costs.
+<ul>
+<li><strong>Greedy best-first search</strong> expands nodes with minimal <span class="math-inline">$h(n)$</span>. It is not optimal but is often efficient.</li>
+<li><strong>A</strong>∗ <strong>search</strong> expands nodes with minimal <span class="math-inline">$f (n) = g(n) + h(n)$</span>. A∗ is complete and optimal, provided that <span class="math-inline">$h(n)$</span> is admissible. The space complexity of A∗ is still an issue for many problems.</li>
+<li><strong>Bidirectional A</strong>∗ <strong>search</strong> is sometimes more efficient than A∗ itself.</li>
+<li><strong>IDA</strong>∗ (iterative deepening A∗ search) is an iterative deepening version of A∗, and thus adresses the space complexity issue.</li>
+<li><strong>RBFS</strong> (recursive best-first search) and <strong>SMA</strong>∗ (simplified memory-bounded A∗) are robust, optimal search algorithms that use limited amounts of memory; given enough time, they can solve problems for which A∗ runs out of memory.</li>
+<li><strong>Beam search</strong> puts a limit on the size of the frontier; that makes it incomplete and suboptimal, but it often finds reasonably good solutions and runs faster than complete searches.</li>
+<li><strong>Weighted A</strong>∗ search focuses the search towards a goal, expanding fewer nodes, but sacrificing optimality.</li>
+</ul>
+</li>
+<li>The performance of heuristic search algorithms depends on the quality of the heuristic
+function. One can sometimes construct good heuristics by relaxing the problem definition, by storing precomputed solution costs for subproblems in a pattern database, by defining landmarks, or by learning from experience with the problem class.</li>
+</ul>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/AI/">#AI</a><a class="tag-inline" href="/tags/%E6%90%9C%E7%B4%A2/">#搜索</a><a class="tag-inline" href="/tags/%E6%96%B9%E6%B3%95%E8%AE%BA/">#方法论</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2023/03/08/reading/ai-a-modern-approach/index/"><span class="pager-dir">← 上一篇</span><span class="pager-title">AI: A Modern Approach</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2023/03/25/reading/ai-a-modern-approach/2023-03-25-search-in-complex-environments/"><span class="pager-dir">下一篇 →</span><span class="pager-title">Search in Complex Environments</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2023/03/25/reading/ai-a-modern-approach/2023-03-25-search-in-complex-environments/">
+          <span class="related-date">2023.03.25</span>
+          <span class="related-title">Search in Complex Environments</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/05/10/reading/ai-a-modern-approach/2023-05-10-logical-agent/">
+          <span class="related-date">2023.05.10</span>
+          <span class="related-title">Logical Agents</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/03/08/reading/ai-a-modern-approach/index/">
+          <span class="related-date">2023.03.08</span>
+          <span class="related-title">AI: A Modern Approach</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/03/08/reading/ai-a-modern-approach/2023-03-08-intelligent-agents/">
+          <span class="related-date">2023.03.08</span>
+          <span class="related-title">Intelligent Agents</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/06/13/reading/ai-a-modern-approach/2023-06-13-quantifying-uncertainty/">
+          <span class="related-date">2023.06.13</span>
+          <span class="related-title">Quantifying Uncertainty</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/04/23/reading/ai-a-modern-approach/2023-04-23-first-order-logic/">
+          <span class="related-date">2023.04.23</span>
+          <span class="related-title">First-Order Logic</span>
+          <span class="related-cat">Reading</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2023/03/23/reading/ai-a-modern-approach/2023-03-23-solving-problems-by-searching/" data-page-id="2023/03/23/reading/ai-a-modern-approach/2023-03-23-solving-problems-by-searching/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 29</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#problem-solving-agents">Problem-Solving Agents</a></li>
+<li class="toc-item toc-depth-1"><a href="#search-problems-and-solutions">Search Problems and Solutions</a></li>
+<li class="toc-item toc-depth-1"><a href="#formulating-problems">Formulating Problems</a></li>
+<li class="toc-item toc-depth-0"><a href="#search-algorithms">Search Algorithms</a></li>
+<li class="toc-item toc-depth-1"><a href="#best-first-search">Best-first Search</a></li>
+<li class="toc-item toc-depth-1"><a href="#search-data-structures">Search Data Structures</a></li>
+<li class="toc-item toc-depth-2"><a href="#node">Node</a></li>
+<li class="toc-item toc-depth-2"><a href="#frontier">Frontier</a></li>
+<li class="toc-item toc-depth-1"><a href="#measuring-problem-solving-performance">Measuring Problem-Solving Performance</a></li>
+<li class="toc-item toc-depth-0"><a href="#uninformed-search-strategies">Uninformed Search Strategies</a></li>
+<li class="toc-item toc-depth-1"><a href="#breadth-first-search">Breadth-First Search</a></li>
+<li class="toc-item toc-depth-1"><a href="#dijkstras-algorithm-or-uniform-cost-search">Dijkstra’s Algorithm or Uniform-Cost Search</a></li>
+<li class="toc-item toc-depth-1"><a href="#depth-first-search-and-the-problem-of-memory">Depth-First Search and the Problem of Memory</a></li>
+<li class="toc-item toc-depth-1"><a href="#depth-limited-and-iterative-deepening-search">Depth-Limited and Iterative Deepening Search</a></li>
+<li class="toc-item toc-depth-1"><a href="#bidirectional-search">Bidirectional Search</a></li>
+<li class="toc-item toc-depth-1"><a href="#comparing-uninformed-search-algorithms">Comparing Uninformed Search Algorithms</a></li>
+<li class="toc-item toc-depth-0"><a href="#informedheuristic-search-strategies">Informed(Heuristic) Search Strategies</a></li>
+<li class="toc-item toc-depth-1"><a href="#greedy-best-first-search">Greedy Best-First Search</a></li>
+<li class="toc-item toc-depth-1"><a href="#a-search">A* Search</a></li>
+<li class="toc-item toc-depth-1"><a href="#search-contours">Search Contours</a></li>
+<li class="toc-item toc-depth-1"><a href="#satisficing-search-inadmissible-heuristic-and-weighted-a">Satisficing Search: Inadmissible Heuristic and Weighted A*</a></li>
+<li class="toc-item toc-depth-1"><a href="#memory-bounded-search">Memory-Bounded Search</a></li>
+<li class="toc-item toc-depth-1"><a href="#bidirectional-heuristic-search">Bidirectional Heuristic Search</a></li>
+<li class="toc-item toc-depth-0"><a href="#heuristic-functions">Heuristic Functions</a></li>
+<li class="toc-item toc-depth-1"><a href="#the-effect-of-heuristic-accuracy-on-performance">The Effect of Heuristic Accuracy on Performance</a></li>
+<li class="toc-item toc-depth-1"><a href="#generating-heuristic-from-relaxed-problems">Generating Heuristic from Relaxed Problems</a></li>
+<li class="toc-item toc-depth-1"><a href="#generating-heuristics-from-subproblems-pattern-databases">Generating Heuristics from Subproblems: Pattern Databases</a></li>
+<li class="toc-item toc-depth-1"><a href="#generating-heuristics-with-landmarks">Generating Heuristics with Landmarks</a></li>
+<li class="toc-item toc-depth-0"><a href="#summary">Summary</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

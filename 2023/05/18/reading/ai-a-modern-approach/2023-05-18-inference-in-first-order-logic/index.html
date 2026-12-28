@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inference in First-Order Logic — NullSpace</title>
+  <meta name="description" content="Propositional vs. First-Order Inference One way to do first-order inference is to convert the first-order knowledge base to propositional logic and use propositional inference. The rule of Universal I…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2023/05/18/reading/ai-a-modern-approach/2023-05-18-inference-in-first-order-logic/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="Inference in First-Order Logic — NullSpace" />
+  <meta property="og:description" content="Propositional vs. First-Order Inference One way to do first-order inference is to convert the first-order knowledge base to propositional logic and use propositional inference. The rule of Universal I…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2023/05/18/reading/ai-a-modern-approach/2023-05-18-inference-in-first-order-logic/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Reading/">Reading</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2023-05-18T00:00:00.000Z">2023.05.18</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.0k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 4 分钟</span>
+      </div>
+      <h1 class="article-title">Inference in First-Order Logic</h1>
+    </header>
+
+    <div class="prose post-body">
+      <h1 id="propositional-vs-first-order-inference">Propositional vs. First-Order Inference</h1>
+<p>One way to do first-order inference is to convert the first-order knowledge base to propositional logic and use propositional inference.</p>
+<p>The rule of <strong>Universal Instantiation (UI)</strong> says that we can infer any sentence obtained by substituting a <strong>ground term</strong> for a universally quantified variable.</p>
+<p>Let <span class="math-inline">$\text{SUBST}(\theta, \alpha)$</span> denote the result of applying the substitution <span class="math-inline">$\theta$</span> to the sentence <span class="math-inline">$\alpha$</span>. Then the UI rule is written</p>
+<div class="math-display">$$
+\frac{\forall v \ \alpha}{\text{SUBST}(\{ v / g\}, \alpha)}
+$$</div>
+<p>for any variable <span class="math-inline">$v$</span> and the ground term <span class="math-inline">$g$</span>.</p>
+<p>For example, from</p>
+<div class="math-display">$$
+\forall x \ \text{King}(x) \land \text{Greedy}(x) \implies \text{Evil}(x)
+$$</div>
+<p>we can infer</p>
+<div class="math-display">$$
+\text{King}(John) \land \text{Greedy}(John) \implies \text{Evil}(John)
+$$</div>
+<p>Similarly, the rule of <strong>Existential Instantiation</strong> replace an existentially quantified variable with a single new constant symbol. The formal statement is as follows: for any sentence <span class="math-inline">$\alpha$</span>, variable <span class="math-inline">$v$</span>, and constant symbol <span class="math-inline">$k$</span> that does not appear elsewhere in the knowledge base,</p>
+<div class="math-display">$$
+\frac{\exists v \ \alpha}{\text{SUBST}(\{ v / k\}, \alpha)}
+$$</div>
+<p>for example, from</p>
+<div class="math-display">$$
+\exists x \ \text{Crown}(x) \land \text{OnHead}(x, John)
+$$</div>
+<p>we can infer</p>
+<div class="math-display">$$
+\text{Crown}(C_1) \land \text{OnHead}(C_1, John)
+$$</div>
+<p>as long as <span class="math-inline">$C_1$</span> does not appear elsewhere in the knowledge base.</p>
+<aside class="editorial-aside"><p>💡 Whereas Universal Instantiation can be applied many times to the same axiom to produce many different consequences, Existential Instantiation need only be applied once, and then the existentially quantified sentence can be discarded.</p>
+</aside>
+<h2 id="reduction-to-propositional-inference">Reduction to Propositional Inference</h2>
+<p>Any first-order knowledge base can be converted into a propositional knowledge base. An existentially quantified sentence can be replaced by one instantiation, a universally quantitified sentence can be replaced by the set of all possible instantiations.</p>
+<p>For example, suppose the knowledge base contains the following sentences:</p>
+<div class="math-display">$$
+\begin{align*}
+&amp; \forall x \ \text{King}(x) \land \text{Greedy}(x) \implies \text{Evil}(x) \\
+&amp; \text{King}(John) \\
+&amp; \text{Greedy}(John) \\
+&amp; \text{Brother}(Richard, John)
+\end{align*}
+$$</div>
+<p>the only objects are <span class="math-inline">$John$</span> and <span class="math-inline">$Richard$</span>. Applying UI to the first sentence using all possible substitutions, <span class="math-inline">$\{x / John\}$</span> and <span class="math-inline">$\{ x / Richard \}$</span> gives</p>
+<div class="math-display">$$
+\begin{align*}
+&amp; \text{King}(John) \land \text{Greedy}(John) \implies \text{Evil}(John) \\
+&amp; \text{King}(Richard) \land \text{Greedy}(Richard) \implies \text{Evil}(Richard)
+\end{align*}
+$$</div>
+<p>next replace ground atomic sentences, such as <span class="math-inline">$King(John)$</span>, with proposition symbols, such as <span class="math-inline">$JoinIsKing$</span>. Finally, apply any of the complete propositional algorithms to obtain conclusions such as <span class="math-inline">$JohnIsEvil$</span>, which is equivalent to <span class="math-inline">$Evil(John)$</span>.</p>
+<aside class="editorial-aside"><p>💡 The question of entailment for fisrt-order logic is <strong>semidecidable</strong> —— that is, algorithms exists that say yes to every entailed sentence, but no algorithm exists says no to every nonentailed sentence.</p>
+</aside>
+<h1 id="unification-and-frist-order-inference">Unification and Frist-Order Inference</h1>
+<p>Generalized Modus Ponens: For atomic sentences <span class="math-inline">$p_i, p_i&#39;$</span> and <span class="math-inline">$q$</span>, where there is a substitution <span class="math-inline">$\theta$</span> such that <span class="math-inline">$\text{SUBST}(\theta, p_i&#39;) = \text{SUBST}(\theta, p_i)$</span>, for all <span class="math-inline">$i$</span>,</p>
+<div class="math-display">$$
+\frac{p_1&#39;, p_2&#39;, \dots, p_n&#39;, (p_1 \land p_2 \land \dots \land p_n \implies q)}{\text{SUBST}(\theta, q)}
+$$</div>
+<p>For example</p>
+<div class="math-display">$$
+\begin{array}{ll}
+p_1&#39; = King(John) &amp; p_1 = King(x) \\
+p_2&#39; = Greedy(y) &amp; p_2 = Greedy(x) \\
+\theta = \{ x/John, y/John\} &amp; q = Evil(x) \\
+\text{SUBST}(\theta, q) = Evil(John)
+\end{array}
+$$</div>
+<p>Generalized Modus Ponens is a <strong>lifted</strong> version of Modus Ponens —— it raises Modus Ponens from ground (variable free) propositional logic to first-order logic. The key advantage of lifted inference rules over propositionalization is that they make only those substitutions that are required to allow particular inferences to proceed.</p>
+<h2 id="unification">Unification</h2>
+<p>Lifted inference rules require finding substitutions that make different logical expressions look identical. This process is called <strong>unification</strong> and is a key component of all first-order inference algorithms. The <span class="math-inline">$\text{UNIFY}$</span> algorithm takes two sentences and returns a <strong>unifier</strong> for them.</p>
+<div class="math-display">$$
+\text{UNIFY}(p, q) = \theta \text{ where } \text{SUBST}(\theta, p) = \text{SUBST}(\theta, q)
+$$</div>
+<p>We said that <span class="math-inline">$\text{UNIFY}$</span> should return a substitution that makes the two arguments look the same. But there could be more than one such unifier. Every unifiable pair of expressions has a single <strong>most general unifier (MGU)</strong> that is unique up to renaming and substitution of variables.</p>
+<p>The process of computing the most general unifiers is simple: recursively explore the two expressions simultaneously “side by side”, building up a unifier along the way, but failing if two corresponding points in the structures do not match.</p>
+<div class="code-block" data-lang="typescript"><div class="code-block-header"><span class="code-lang">typescript</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-typescript"><span class="hljs-comment">// Unification Algorithm</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">Unify</span>(<span class="hljs-params">x, y, θ</span>): <span class="hljs-title class_">Substitution</span> | <span class="hljs-title class_">Failure</span> {
+    <span class="hljs-keyword">if</span> (θ === <span class="hljs-title class_">Failure</span>) <span class="hljs-keyword">return</span> <span class="hljs-title class_">Failure</span>
+    <span class="hljs-keyword">if</span> (x === y) <span class="hljs-keyword">return</span> θ
+    <span class="hljs-keyword">if</span> (<span class="hljs-title class_">IsVariable</span>(x)) <span class="hljs-keyword">return</span> <span class="hljs-title class_">UnifyVar</span>(x, y, θ)
+    <span class="hljs-keyword">if</span> (<span class="hljs-title class_">IsVariable</span>(y)) <span class="hljs-keyword">return</span> <span class="hljs-title class_">UnifyVar</span>(y, x, θ)
+    <span class="hljs-keyword">if</span> (<span class="hljs-title class_">IsCompound</span>(x) &amp;&amp; <span class="hljs-title class_">IsCompound</span>(y)) {
+        <span class="hljs-keyword">return</span> <span class="hljs-title class_">Unify</span>(<span class="hljs-title class_">Args</span>(x), <span class="hljs-title class_">Args</span>(y), <span class="hljs-title class_">Unify</span>(<span class="hljs-title class_">Op</span>(x), <span class="hljs-title class_">Op</span>(y), θ))
+    } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (<span class="hljs-title class_">IsList</span>(x) &amp;&amp; <span class="hljs-title class_">IsList</span>(y)) {
+        <span class="hljs-keyword">return</span> <span class="hljs-title class_">Unify</span>(<span class="hljs-title class_">Rest</span>(x), <span class="hljs-title class_">Rest</span>(y), <span class="hljs-title class_">Unify</span>(<span class="hljs-title class_">First</span>(x), <span class="hljs-title class_">First</span>(y), θ))
+    }
+
+    <span class="hljs-keyword">return</span> <span class="hljs-title class_">Failure</span>
+}
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">UnifyVar</span>(<span class="hljs-params"><span class="hljs-keyword">var</span>, x, θ</span>): <span class="hljs-title class_">Substitution</span> {
+    <span class="hljs-comment">// { var/val } ∈ θ for some val</span>
+    <span class="hljs-keyword">let</span> subst = θ.<span class="hljs-title function_">find</span>(<span class="hljs-keyword">var</span>)
+    <span class="hljs-keyword">if</span> (subst) <span class="hljs-keyword">return</span> <span class="hljs-title class_">Unify</span>(subst.<span class="hljs-property">val</span>, x, θ)
+    <span class="hljs-comment">// { x/val } ∈ θ for some val</span>
+    subst = θ.<span class="hljs-title function_">find</span>(x)
+    <span class="hljs-keyword">if</span> (subst) <span class="hljs-keyword">return</span> <span class="hljs-title class_">Unify</span>(<span class="hljs-keyword">var</span>, subst.<span class="hljs-property">val</span>, θ)
+    <span class="hljs-keyword">if</span> (<span class="hljs-title class_">OccurCheck</span>(<span class="hljs-keyword">var</span>, x)) <span class="hljs-keyword">return</span> <span class="hljs-title class_">Failure</span>
+    <span class="hljs-comment">// add { var/x } to θ</span>
+    <span class="hljs-keyword">return</span> θ.<span class="hljs-title function_">add</span>([<span class="hljs-keyword">var</span>, x])
+}
+</code></pre></div>
+<p>The arguments <span class="math-inline">$x$</span> and <span class="math-inline">$y$</span> can be any expression: a constant or variable, or a compound expression such as a complex sentence or term, or a list of expressions. The argument <span class="math-inline">$\theta$</span> is a substitution, initially the empty substitution, but with <span class="math-inline">$\{ var / val\}$</span> pairs added to it as we recurse through the inputs, comparing the expressions element by element. In a compound expression such as <span class="math-inline">$F(A, B)$</span>, <span class="math-inline">$OP(x)$</span> field picks out the function symbol <span class="math-inline">$F$</span> and <span class="math-inline">$ARGS(x)$</span> field picks out the argument list <span class="math-inline">$(A, B)$</span></p>
+<h2 id="storage-and-retrieval">Storage and Retrieval</h2>
+<p>Underlying the <span class="math-inline">$\text{TELL}$</span>, <span class="math-inline">$\text{ASK}$</span>, and <span class="math-inline">$\text{ASKVARS}$</span> functions used to inform and interrogate a knowledge base are the more primitive <span class="math-inline">$\text{STORE}$</span> and <span class="math-inline">$\text{FETCH}$</span> functions. <span class="math-inline">$\text{STORE}(s)$</span> stores a sentence <span class="math-inline">$s$</span> into the knowledge base and <span class="math-inline">$\text{FETCH}(q)$</span> returns all unifiers such that the query <span class="math-inline">$q$</span> unifies with some sentence in the knowledge base.</p>
+<h1 id="forward-chaining">Forward Chaining</h1>
+<p>Those logical sentences that cannot be stated as a definite clause cannot be handled by this approach.</p>
+<h2 id="first-order-definite-clauses">First-Order Definite Clauses</h2>
+<p>First-order definite clauses are disjunctions of literals of which <em>exactly one is positive</em>. That means a definite clause is either atomic, or is an implication whose antecedent is a conjunction of positive literals and whose consequent is a single positive literal. Existential quantifiers are not allowed, and universal quantifiers are left implicit: if you see an <em>x</em> in a definite clause, that means there is an implicit <span class="math-inline">$\forall x$</span> **quantifier. For example</p>
+<div class="math-display">$$
+King(x) \land Greedy(x) \implies Evil(x)
+$$</div>
+<p>The literals <span class="math-inline">$King(John)$</span> and <span class="math-inline">$Greedy(y)$</span> is interpreted as “everyone is greedy” (the universal quantifier is implicit).</p>
+<h2 id="a-simple-forward-chaining-algorithm">A Simple Forward-Chaining Algorithm</h2>
+<p>Starting from the known facts. The process repeats until the query is answered (assuming that just one answer is required) or no new facts are added.</p>
+<p><img src="/assets/images/2023-05-18-inference-in-first-order-logic/an-inefficient-forward-chaning-algo.png" alt="A conceptually straightforward, but inefficient, forward-chaining algorithm. On each iteration, it adds to KB all the atomic sentences that can be inferred in one step from the implication sentences and the atomic sentences already in KB. The function STANDARDIZE-VARIABLES replaces all variables in its arguments with new ones that have not been used before." loading="lazy"></p>
+<p>On each iteration, it adds to KB all the atomic sentences that can be inferred in one step from the implication sentences and the atomic sentences already in KB. The function <code>STANDARDIZE-VARIABLES</code> replaces all variables in its arguments with new ones that have not been used before.</p>
+<h3 id="an-example">An example</h3>
+<p>Let us put definite clauses to work in representing the following problem:</p>
+<blockquote>
+<p>The law says that it is a crime for an American to sell weapons to hostile nations. The country Nono, an enemy of America, has some missiles, and all of its missiles were sold to it by Colonel West, who is American.</p>
+</blockquote>
+<div class="math-display">$$
+\begin{align}
+&amp; \text{American}(x) \land \text{Weapon}(y) \land \text{Sells}(x, y,z ) \land \text{Hostile}(z) \implies \text{Criminal}(x) \\
+&amp; \text{Owns}(Nono, M_1) \\
+&amp; \text{Missle}(M_1) \\
+&amp; \text{Missle}(x) \land \text{Owns}(Nono, x) \implies \text{Sells}(West, x, Nono) \\
+&amp; \text{Missile}(x) \implies \text{Weapon}(x) \\
+&amp; \text{Enemy}(x, America) \implies \text{Hostile}(x) \\
+&amp; \text{American}(West) \\
+&amp; \text{Enemy}(Nono, America)
+\end{align} \\
+$$</div>
+<ul>
+<li>On the first iteration, rule (1) has unsatisfied premises.
+<ul>
+<li>Rule (4) is satisfied with <span class="math-inline">$\{x/M_1\}$</span>, and <span class="math-inline">$\text{Sells}(West, M_1, Nono)$</span> is added.</li>
+<li>Rule (5) is satisfied with <span class="math-inline">$\{x/M_1\}$</span>, and <span class="math-inline">$\text{Weapon}(M_1)$</span> is added.</li>
+<li>Rule (6) is satisfied with <span class="math-inline">$\{x/Nono\}$</span>, and <span class="math-inline">$\text{Hostile}(Nono)$</span> is added.</li>
+</ul>
+</li>
+<li>On the second iteration, rule (1) is satisfied with <span class="math-inline">$\{ x/West, y/M_1, z/Nono\}$</span>, and the inference <span class="math-inline">$\text{Criminal}(West)$</span> is added.</li>
+</ul>
+<p><img src="/assets/images/2023-05-18-inference-in-first-order-logic/proof-tree.png" alt="The proof tree of the above example. The initial facts appear at the bottom level, facts inferred on the first iteration in the middle level, and facts inferred on the second iteration at the top level." loading="lazy"></p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/AI/">#AI</a><a class="tag-inline" href="/tags/%E6%96%B9%E6%B3%95%E8%AE%BA/">#方法论</a><a class="tag-inline" href="/tags/%E9%80%BB%E8%BE%91/">#逻辑</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2023/05/10/reading/ai-a-modern-approach/2023-05-10-logical-agent/"><span class="pager-dir">← 上一篇</span><span class="pager-title">Logical Agents</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2023/06/13/reading/ai-a-modern-approach/2023-06-13-quantifying-uncertainty/"><span class="pager-dir">下一篇 →</span><span class="pager-title">Quantifying Uncertainty</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2023/04/23/reading/ai-a-modern-approach/2023-04-23-first-order-logic/">
+          <span class="related-date">2023.04.23</span>
+          <span class="related-title">First-Order Logic</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/05/10/reading/ai-a-modern-approach/2023-05-10-logical-agent/">
+          <span class="related-date">2023.05.10</span>
+          <span class="related-title">Logical Agents</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/06/13/reading/ai-a-modern-approach/2023-06-13-quantifying-uncertainty/">
+          <span class="related-date">2023.06.13</span>
+          <span class="related-title">Quantifying Uncertainty</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/03/23/reading/ai-a-modern-approach/2023-03-23-solving-problems-by-searching/">
+          <span class="related-date">2023.03.23</span>
+          <span class="related-title">Solving Problems by Searching</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/03/08/reading/ai-a-modern-approach/index/">
+          <span class="related-date">2023.03.08</span>
+          <span class="related-title">AI: A Modern Approach</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/03/25/reading/ai-a-modern-approach/2023-03-25-search-in-complex-environments/">
+          <span class="related-date">2023.03.25</span>
+          <span class="related-title">Search in Complex Environments</span>
+          <span class="related-cat">Reading</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2023/05/18/reading/ai-a-modern-approach/2023-05-18-inference-in-first-order-logic/" data-page-id="2023/05/18/reading/ai-a-modern-approach/2023-05-18-inference-in-first-order-logic/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 9</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#propositional-vs-first-order-inference">Propositional vs. First-Order Inference</a></li>
+<li class="toc-item toc-depth-1"><a href="#reduction-to-propositional-inference">Reduction to Propositional Inference</a></li>
+<li class="toc-item toc-depth-0"><a href="#unification-and-frist-order-inference">Unification and Frist-Order Inference</a></li>
+<li class="toc-item toc-depth-1"><a href="#unification">Unification</a></li>
+<li class="toc-item toc-depth-1"><a href="#storage-and-retrieval">Storage and Retrieval</a></li>
+<li class="toc-item toc-depth-0"><a href="#forward-chaining">Forward Chaining</a></li>
+<li class="toc-item toc-depth-1"><a href="#first-order-definite-clauses">First-Order Definite Clauses</a></li>
+<li class="toc-item toc-depth-1"><a href="#a-simple-forward-chaining-algorithm">A Simple Forward-Chaining Algorithm</a></li>
+<li class="toc-item toc-depth-2"><a href="#an-example">An example</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>集异璧之大成 — NullSpace</title>
+  <meta name="description" content="集异璧之大成 Hofstadter 哥德尔定理背后的原理的形象化表现 两个映射背靠背具有了出乎意料的飞去来器效果。第一个映射是从纹道模式到声音，由一个唱机实现。第二个——很平常，但却常常被忽视——是从声音到唱机的震颤。注意第二个映射独立于第一个映射而存在，因为附近的任何声音——不仅是唱机自己产生的声音——都会引起这种震颤。哥德尔定理转述在这里就是：对任何一个唱机，都有它不能播放的唱片，因为后者会导…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2023/02/28/reading/2023-02-28-%E9%9B%86%E5%BC%82%E7%92%A7%E4%B9%8B%E5%A4%A7%E6%88%90/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="集异璧之大成 — NullSpace" />
+  <meta property="og:description" content="集异璧之大成 Hofstadter 哥德尔定理背后的原理的形象化表现 两个映射背靠背具有了出乎意料的飞去来器效果。第一个映射是从纹道模式到声音，由一个唱机实现。第二个——很平常，但却常常被忽视——是从声音到唱机的震颤。注意第二个映射独立于第一个映射而存在，因为附近的任何声音——不仅是唱机自己产生的声音——都会引起这种震颤。哥德尔定理转述在这里就是：对任何一个唱机，都有它不能播放的唱片，因为后者会导…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2023/02/28/reading/2023-02-28-%E9%9B%86%E5%BC%82%E7%92%A7%E4%B9%8B%E5%A4%A7%E6%88%90/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Reading/">Reading</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2023-02-28T00:00:00.000Z">2023.02.28</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>6.9k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 20 分钟</span>
+      </div>
+      <h1 class="article-title">集异璧之大成</h1>
+    </header>
+
+    <div class="prose post-body">
+      <figure class="book-cover">
+  <img src="/assets/images/books/集异璧之大成.png" />
+  <figcaption>
+    集异璧之大成
+    <br />
+    <span class="book-authors">Hofstadter</span>
+  </figcaption>
+</figure>
+<p><img src="/assets/images/2023-02-28-%E9%9B%86%E5%BC%82%E7%92%A7%E4%B9%8B%E5%A4%A7%E6%88%90/%E5%93%A5%E5%BE%B7%E5%B0%94%E5%AE%9A%E7%90%86%E8%83%8C%E5%90%8E%E7%9A%84%E5%8E%9F%E7%90%86%E7%9A%84%E5%BD%A2%E8%B1%A1%E5%8C%96%E8%A1%A8%E7%8E%B0.png" alt="哥德尔定理背后的原理的形象化表现" loading="lazy"></p>
+<p>哥德尔定理背后的原理的形象化表现</p>
+<blockquote>
+<p>两个映射背靠背具有了出乎意料的飞去来器效果。第一个映射是从纹道模式到声音，由一个唱机实现。第二个——很平常，但却常常被忽视——是从声音到唱机的震颤。注意第二个映射独立于第一个映射而存在，因为附近的任何声音——不仅是唱机自己产生的声音——都会引起这种震颤。哥德尔定理转述在这里就是：对任何一个唱机，都有它不能播放的唱片，因为后者会导致前者的间接自摧毁。</p>
+</blockquote>
+<p>上图与哥德尔定理之间的映射</p>
+<div class="math-display">$$
+\begin{align}
+唱机 &amp;\iff 数论的公理系统 \\
+低保真唱机 &amp;\iff “弱”公理系统 \\
+高保真唱机 &amp;\iff “强”公理系统 \\
+“完备的”唱机 &amp;\iff 数论的完全系统 \\
+唱机的图纸 &amp;\iff 形式系统的公理与规则 \\
+唱片 &amp;\iff 形式系统的符号串 \\
+可以播放的唱片 &amp;\iff 公理系统的定理 \\
+不能播放的唱片 &amp;\iff 公理系统的非定理 \\
+声音 &amp;\iff 数论的真陈述 \\
+可重现的声音 &amp;\iff 系统中经过解释了的定理 \\
+不可重现的声音 &amp;\iff 非定理的真陈述 \\
+\end{align}
+$$</div>
+<aside class="editorial-aside"><p>💡 曲名：“<strong>我不能在唱机 X 上播放</strong>” <span class="math-inline">$\iff$</span> 哥德尔串的隐含意义：“<strong>我不能在形式系统 X 中导出</strong>”</p>
+</aside>
+<p>一致性：每个定理经解释后都成为真的（在某个想象的世界里）。</p>
+<p>完全性：所有真的（在某个想象的世界里）且可表示成系统中的良构符号串的陈述都是定理。</p>
+<p>哥德尔不完全性定理说的是任何“足够强有力”的系统，由于起能力较强，因而是不完全的。即：存在良构的字符串，表示了数论中的真陈述，但不是定理。</p>
+<h1 id="意义位于何处">意义位于何处</h1>
+<h2 id="消息">消息</h2>
+<p>消息分为三个层面</p>
+<ol>
+<li>框架消息</li>
+<li>外在消息</li>
+<li>内在消息</li>
+</ol>
+<aside class="editorial-aside"><p>💡 理解内在消息就是抽取出发送人所要传递的意义。</p>
+</aside>
+<p>框架消息是这样的一种消息：“我是一条消息，你有本事就来解释我”它是由信息携带者总体的结构特征隐含传递的。</p>
+<aside class="editorial-aside"><p>💡 理解框架消息就是确认需要一种解码机制。</p>
+</aside>
+<p>外在消息，有信息中的符号模式及结构隐含地携带的信息，说明如何去解释内在消息。</p>
+<aside class="editorial-aside"><p>💡 理解外在消息就是建造——或知道如何建造——能正确解释内在消息的解码机制。</p>
+</aside>
+<p>在理解任何一条消息之前，你必须有另一条消息来告诉你如何理解这条消息，换句话说，存在一个具有无穷多层次的消息体系，这就阻止了对任何消息的理解。</p>
+<h1 id="命题演算">命题演算</h1>
+<h2 id="形式系统定义">形式系统定义</h2>
+<p><strong>符号表</strong>：</p>
+<div class="math-display">$$
+\{
+&lt;, &gt;, P, Q, R, &#39;, \land, \lor, \to,  \sim, [, ]
+\}
+$$</div>
+<p><strong>原子</strong>：<span class="math-inline">$P, Q, R$</span> 都称作原子，新的原子是在老的原子的右上角加撇构成，比如 <span class="math-inline">$P&#39;, Q&#39;, R&#39;&#39;$</span> 等。所有原子都是良构的。</p>
+<p><strong>形成规则</strong>：如果 <span class="math-inline">$x$</span> 和 <span class="math-inline">$y$</span> 都是良构的，那么以下四种串也是良构的：</p>
+<ol>
+<li><span class="math-inline">$\sim x$</span></li>
+<li><span class="math-inline">$&lt;x \land y&gt;$</span></li>
+<li><span class="math-inline">$&lt;x \lor y&gt;$</span></li>
+<li><span class="math-inline">$&lt;x \to y&gt;$</span></li>
+</ol>
+<p><strong>联结规则</strong>：如果 <span class="math-inline">$x$</span> 和 <span class="math-inline">$y$</span> 都是系统的定理，那么串 <span class="math-inline">$&lt;x\land y&gt;$</span> 也是该系统的定理。</p>
+<p><strong>分隔规则</strong>：如果 <span class="math-inline">$&lt;x \land y&gt;$</span> 是一个定理，那么 <span class="math-inline">$x$</span> 和 <span class="math-inline">$y$</span> 都是定理。</p>
+<p><strong>双重弯号规则</strong>：<span class="math-inline">$\sim \sim$</span> 可以从任何定理中删去，也可以嵌入任何定理中，条件是所得的结果是良构串。</p>
+<p><strong>幻想规则</strong>：令 <span class="math-inline">$x$</span> 为幻想的前提，然后通过遵循系统的规则的推导，得到幻想的结果 <span class="math-inline">$y$</span>。那么“假如 <span class="math-inline">$x$</span> 是一个定理，那么 <span class="math-inline">$y$</span> 就会是一个定理”。</p>
+<p><strong>搬入规则</strong>：在一个幻想里，任何来自“现实性”高一个层次的定理都可以拿进并使用。</p>
+<p><strong>分离规则</strong>：如果 <span class="math-inline">$x$</span> 和 <span class="math-inline">$&lt;x \to y&gt;$</span> 两者都是定理，那么 <span class="math-inline">$y$</span> 是一个定理。</p>
+<p><strong>易位规则</strong>：<span class="math-inline">$&lt;x \to y&gt;$</span> 与 <span class="math-inline">$&lt;\sim x \to \sim y&gt;$</span> 是可互换的。</p>
+<p><strong>德·摩根规则</strong>：<span class="math-inline">$&lt;\sim x \land \sim y&gt;$</span> 与 <span class="math-inline">$\sim&lt;x \lor y&gt;$</span> 是可互换的。</p>
+<p><strong>思维陀螺规则</strong>：<span class="math-inline">$&lt;x \lor y&gt;$</span> 与 <span class="math-inline">$&lt;\sim x \to y&gt;$</span> 是可互换的。（有点像程序语言里的逻辑短路）</p>
+<h3 id="幻想规则例子">幻想规则例子</h3>
+<div class="code-block" data-lang="text"><div class="code-block-header"><span class="code-lang">text</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-text">[       推入幻想
+    P     前提
+    ~~P   结果（根据双重弯号规则）
+]       弹出幻想
+</code></pre></div>
+<p>这个幻想说明：假如 <span class="math-inline">$P$</span> 是一个定理，那么 <span class="math-inline">$\sim \sim P$</span> 也是一个定理。使用符号来表示便是 <span class="math-inline">$&lt;P \to \sim \sim P&gt;$</span></p>
+<div class="code-block" data-lang="text"><div class="code-block-header"><span class="code-lang">text</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-text">[           推入幻想
+    &lt;P^Q&gt;     前提
+    P         分隔
+    Q         分隔
+    &lt;Q^P&gt;     联结      
+]           弹出幻想
+</code></pre></div>
+<p>由此得到的幻想规则是 <span class="math-inline">$&lt;&lt;P \land Q&gt; \to &lt;Q \land P&gt;&gt;$</span></p>
+<aside class="editorial-aside"><p>💡 最后得到的才是幻想规则，中括号里面的只是幻想过程。</p>
+</aside>
+<h3 id="搬入规则的例子">搬入规则的例子</h3>
+<div class="code-block" data-lang="text"><div class="code-block-header"><span class="code-lang">text</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-text">[               推入
+    P             外层幻想的前提
+    [             再次推入
+        Q           内层幻想的前提
+        P           把 P 搬入内层幻想
+        &lt;P^Q&gt;       联结
+    ]             弹出内层幻想，回到外层幻想
+    &lt;Q→&lt;P^Q&gt;&gt;     幻想规则
+]               弹出
+&lt;P→&lt;Q→&lt;P^Q&gt;&gt;&gt;   幻想规则
+</code></pre></div>
+<h1 id="印符数论">印符数论</h1>
+<p>TNT（Topographical Number Theory）。使用形式系统表达数论。</p>
+<h2 id="系统定义">系统定义</h2>
+<h3 id="数字">数字</h3>
+<p>数字使用后继的记法，也就是</p>
+<p>零：0</p>
+<p>一：S0</p>
+<p>二：SS0</p>
+<p>三：SSS0</p>
+<h3 id="变元和术语">变元和术语</h3>
+<p>使用字母表达变元，字母不够的时候可以加撇</p>
+<h3 id="运算">运算</h3>
+<p>运算只定义加法和乘法，用常规的记号进行。比如 b + c，b x c。</p>
+<h3 id="原子与命题符号">原子与命题符号</h3>
+<p>命题验算中的所有符号，除了用于构成原子的字母 P，Q，R 之外，都在 TNT 中使用。<strong>原子的角色将由这样的串来充当：当它们解释出来时，是一些关于相等的陈述。</strong>比如 S0 = SS0 或 ~(SS0 + SS0) = SSS0 等。</p>
+<h3 id="自由变元和量词">自由变元和量词</h3>
+<p>存在自由变元的良构公式不具备真假性，比如 (b + S0) = SS0。因为 b 未指定，所以不能表达出真假。但如果加上<strong>全称量词 <span class="math-inline">$\forall$</span></strong> 或者<strong>存在量词 <span class="math-inline">$\exists$</span></strong>，则具备了真假性。</p>
+<h2 id="tnt-的五条公理">TNT 的五条公理</h2>
+<p>上面的定义只能不断通过规则构造出良构串，然而是否能通过印符系统来给出真描述的规则呢？先从五个公理入手。</p>
+<div class="math-display">$$
+\begin{align}
+公理1 &amp;: \forall a: \sim Sa = 0 \\
+公理2 &amp;: \forall a: (a+0) = a \\
+公理3 &amp;: \forall a: \forall b: (a + Sb) = S(a + b) \\
+公理4 &amp;: \forall a: a \cdot 0 = 0 \\
+公理5 &amp;: \forall a: \forall b: (a \cdot Sb) = ((a \cdot b) + a) \\
+\end{align}
+$$</div>
+<h2 id="tnt-新规则">TNT 新规则</h2>
+<p><strong>特称规则</strong>与<strong>概括规则</strong>，将全称量词取消并且加回，<strong>互换规则</strong>提供全称量词与存在量词的互换。</p>
+<h3 id="特称规则">特称规则</h3>
+<p>假设 <span class="math-inline">$u$</span> 是一个出现在串 <span class="math-inline">$x$</span> 中的变元，如果串 <span class="math-inline">$\forall u: x$</span> 是一个定理，则 <span class="math-inline">$x$</span> 也是定理。并且，对 <span class="math-inline">$x$</span> 中的 <span class="math-inline">$u$</span> 做任何替换得到的串同样是定理。</p>
+<h3 id="概括规则">概括规则</h3>
+<p>假设 <span class="math-inline">$x$</span> 是一个定理，其中的变元 <span class="math-inline">$u$</span> 是自由出现的，那么 <span class="math-inline">$\forall u : x$</span> 是一个定理。</p>
+<h3 id="互换规则">互换规则</h3>
+<p>假设 <span class="math-inline">$u$</span> 是一个变元，那么串 <span class="math-inline">$\forall u: \sim$</span> 与 <span class="math-inline">$\sim \exists u:$</span> 在任何定理中的任何地方都是可以互换的。</p>
+<h3 id="存在规则">存在规则</h3>
+<p>假设一个项（可以含有变元，只要是自由的）在一个定理中出现一次或多次，那么，这个项的任何（或者是一些，或者是所有）出现都可以用一个不在定理中出现的变元来替代，相应的存在量词则必须放在最前面。</p>
+<h3 id="等号规则">等号规则</h3>
+<p>对称：如果 <span class="math-inline">$r = s$</span> 是一个定理，那么 <span class="math-inline">$s = r$</span> 同样也是定理。</p>
+<p>传递：如果 <span class="math-inline">$r = s$</span> 和 <span class="math-inline">$s = t$</span> 都是定理，那么 <span class="math-inline">$r = s$</span> 也是定理。</p>
+<h3 id="后继规则">后继规则</h3>
+<p>加 <span class="math-inline">$S$</span>：如果 <span class="math-inline">$r = t$</span> 是一个定理，那么 <span class="math-inline">$Sr = St$</span> 是一个定理。</p>
+<p>去 <span class="math-inline">$S$</span>：如果 <span class="math-inline">$Sr = St$</span> 是一个定理，那么 <span class="math-inline">$r = t$</span> 是一个定理。</p>
+<h2 id="omega-不完全系统"><span class="math-inline">$\omega$</span> 不完全系统</h2>
+<aside class="editorial-aside"><p>💡 一个系统是 <span class="math-inline">$\omega$</span> 不完全的，如果在一个金字塔中所有的串都是定理，而全程量化的概述串却不是一个定理。</p>
+</aside>
+<p>比如，在 TNT 系统中可以推导出下面的金字塔串</p>
+<div class="math-display">$$
+(0 + S0) = S0 \\
+(0 + SS0) = SS0 \\
+(0 + SSS0) = SSS0 \\
+(0 + SSSS0) = SSSS0 \\
+$$</div>
+<p>但其全称量词化的串</p>
+<div class="math-display">$$
+\forall a: (0 + a) = a
+$$</div>
+<p>却不能通过规则推导出来。这意味着，这个串在系统里是不可判定的。这种不一致性的产生是由于下面两件事的对立</p>
+<ol>
+<li>一个由一些定理组成的金字塔，它们集合起来断言所有的自然数具有某种性质。</li>
+<li>一个单个的定理，它看上去是断言并非所有的自然数具有该性质。</li>
+</ol>
+<p>这种不一致性成为 <span class="math-inline">$\omega$</span> 不一致性。一个 <span class="math-inline">$\omega$</span> 不一致的系统更像一个被人们“初拒后纳”的非欧几里得几何。<strong>这意味着：迄今所介绍的 TNT 的公理和规则并没有完全固定住对 TNT 符号的解释。</strong></p>
+<h1 id="二元论">二元论</h1>
+<h2 id="顿悟">顿悟</h2>
+<p>所谓顿悟，最简明扼要地说或许就是：超越二元论。二元论是指把世界从概念上划分为种种范畴。二元论不仅是概念上对世界的划分，同样也是感知上对世界的划分。</p>
+<p>禅宗来看，<strong>二元论的核心就是词语——普通的词</strong>。对词的使用必然导致二元化，因此每个词很明显地就代表了一个概念范畴。所以，禅宗的一个主要部分就是反对依靠词语而斗争。</p>
+<p>如果依赖词语走向真理，那就如同一个依赖一个不完全的形式系统而走向真理。一个形式系统的确会给你一些真理，但是无论一个形式系统多么强有力，都不可能给出所有真理。</p>
+<p>摒弃感知，摒弃逻辑，词语，二元化的思维——这就是禅宗的实质，主义的实质。禅宗采纳整体论，并且推向逻辑上的极端。如果整体论是断言事物必须作为一个整体被理解，而非其各个部分的总和，那么禅宗走的更远，认为整个世界根本就不能被划分为一个个事物。划分世界就会侮辱歧途，因而就不能达到顿悟了。</p>
+<h2 id="哥德尔配数">哥德尔配数</h2>
+<p>若有一条印符规则，它在任一十进制表示的数中移动，改变，删除或插入数码，那么这条规则可由同样的一条算术规则来替代，后者包括对 10 的方幂的算术运算以及加，减等运算。</p>
+<p>一旦对一个形式系统进行了哥德尔配数，立刻就有了一组规则，使我们得到完整的<strong>哥德尔同构</strong>。结果就是，<strong>我们可以把对任一形式系统的研究——事实上即对所有形式系统的研究——转成数论工作。</strong></p>
+<p>当把形式系统研究转换成数论研究时，就会产生这类问题，对每个算数话的系统都可以问，<strong>“我们能否用一种递归可枚举的办法刻画不可产生的数？”</strong></p>
+<h2 id="对-tnt-进行哥德尔配数">对 TNT 进行哥德尔配数</h2>
+<p>对 TNT 的符号进行哥德尔配数，然后将其推理规则“算术化”。下面是一些对应关系。</p>
+<div class="math-display">$$
+\begin{vmatrix}
+符号 &amp;\ \ \ \ \ \ \   密码子 \\
+0 &amp;\ \ \ \ \ \ \   666 \\
+S &amp;\ \ \ \ \ \ \   123 \\
+= &amp;\ \ \ \ \ \ \   111 \\
++ &amp;\ \ \ \ \ \ \   112 \\
+\cdot &amp;\ \ \ \ \ \ \   236 \\
+( &amp;\ \ \ \ \ \ \   362 \\
+) &amp;\ \ \ \ \ \ \   323 \\
+&lt; &amp;\ \ \ \ \ \ \   212 \\
+&gt; &amp;\ \ \ \ \ \ \   213 \\
+[ &amp;\ \ \ \ \ \ \   312 \\
+] &amp;\ \ \ \ \ \ \   313 \\
+a &amp;\ \ \ \ \ \ \   262 \\
+&#39; &amp;\ \ \ \ \ \ \   163 \\
+\land &amp;\ \ \ \ \ \ \   161 \\
+\lor &amp;\ \ \ \ \ \ \   616 \\
+\to &amp;\ \ \ \ \ \ \   633 \\
+\sim &amp;\ \ \ \ \ \ \   333 \\
+\exists &amp;\ \ \ \ \ \ \   626 \\
+\forall &amp;\ \ \ \ \ \ \   636 \\
+: &amp;\ \ \ \ \ \ \   611 \\
+\end{vmatrix}
+$$</div>
+<p>每个 TNT 符号都与由 1、2、3 和 6 组成的一个三位数配对，配对原则只是有助于记忆。公理的记法将进行如下转换</p>
+<div class="math-display">$$
+\begin{align}
+\forall &amp; a &amp; : &amp; \sim &amp; S &amp; a &amp; = &amp; 0 \\
+626 &amp; 262 &amp; 636 &amp; 223 &amp; 123 &amp; 262 &amp; 111 &amp; 666
+\end{align}
+$$</div>
+<p>这样看来，对于定理的推导就是一系列高度曲折的数论变换，每个变换都作用在一个或多个作为输入的数之上，给出输出的数。这些产生出来的数，称为 TNT 数。</p>
+<p>这种对 TNT 的“哥德尔化”引出了一个新的数论谓词：</p>
+<div class="math-display">$$
+\text{a 是个 TNT 数}
+$$</div>
+<p>我们如果在前面加一个弯号，得到的串表示一个互补的命题：</p>
+<div class="math-display">$$
+\text{a 不是一个 TNT 数}
+$$</div>
+<p>如果我们把所有 a 都替换成与 123，666，111，666 相应的 TNT 数码，我们会得到一个 TNT 串，它可以从两个层次上来解释。首先，这个串说的是</p>
+<div class="math-display">$$
+\text{123, 666, 111, 666 不是个 TNT 数}
+$$</div>
+<p>但因为有一个连结 TNT 数与 TNT 定理的同构，这个串还有第二层含义，就是</p>
+<div class="math-display">$$
+\text{S0 = 0 不是 TNT 的定理}
+$$</div>
+<p>这个双重性证实了 <strong>TNT 中有谈论其他 TNT 串的符号串</strong>。换句话说，我们在外面用于谈论 TNT 的元语言，多少是部分地在 TNT 内部遭到了模仿。<strong>这种事情之所以发生，是因为任何形式系统的构建都可以在 N（数论） 中得到反映。是数论的形式化的本质导致其元语言嵌在其自身中。</strong>这一看法被冠以“数理逻辑的中心法则”，用一个两步的图解来描述。</p>
+<div class="math-display">$$
+\text{TNT} \to \text{N} \to \text{元 TNT}
+$$</div>
+<p>TNT 的一个串有一个 N 中的解释，而 N 中的一个陈述可以有一个第二意义，即作为 TNT 的陈述。</p>
+<h1 id="论-tnt-及有关系统中形式上不可判定的命题">论 TNT 及有关系统中形式上不可判定的命题</h1>
+<p>两个关于哥德尔定理证明的核心想法</p>
+<ul>
+<li>某些 TNT符号串能解释成在谈论另一些 TNT 符号串，这是哥德尔配数的产物。</li>
+<li>这种自我审视的性质可以全部集中于一个单个的符号串，于是这个符号串所注视的唯一交点就是它自己了。本质上，这种“聚焦手法”可以上溯到康托尔的对角线方法。</li>
+</ul>
+<h2 id="证明对">证明对</h2>
+<p>一个证明对是一对以某种特殊方式结合在一起的自然数。这里的想法是：</p>
+<aside class="editorial-aside"><p>💡 两个自然数 <span class="math-inline">$m$</span> 和 <span class="math-inline">$n$</span> 形成一个 TNT 证明对，当且仅当 <span class="math-inline">$m$</span> 是某个 TNT 推导的哥德尔数，而该推导的最末一行是哥德尔数为 <span class="math-inline">$n$</span> 的符号串。</p>
+</aside>
+<p>实际上是构造了一种映射，将整个推导过程（推导过程必须是合法的）进行哥德尔数编码，得到 <span class="math-inline">$m$</span>，然后 <span class="math-inline">$n$</span> 为推导的最后一行，也就是推导结果。比如在 WJU 系统中，令 <span class="math-inline">$m = 3131131111301$</span>，<span class="math-inline">$n = 301$</span>，因为存在推导</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp">WJ <span class="hljs-comment">// 31</span>
+WJJ <span class="hljs-comment">// 311</span>
+WJJJJ <span class="hljs-comment">// 31111</span>
+WUJ <span class="hljs-comment">// 301</span>
+
+m = <span class="hljs-number">3131131111301</span>
+n = <span class="hljs-number">301</span>
+</code></pre></div>
+<p>所以 <span class="math-inline">$m$</span> 和 <span class="math-inline">$n$</span> 构成了一个证明对。</p>
+<h2 id="是证明对是原始递归的">“是证明对”是原始递归的</h2>
+<aside class="editorial-aside"><p>💡 <strong>基本事实1</strong>：“是证明对”这一性质是原始递归的数论性质，因而可以用一个 BlooP 程序测试。</p>
+</aside>
+<p>这和另一个密切相关的数论性质——“是定理数”——有个值得注意的对比。要断定 <span class="math-inline">$n$</span> 是一个定理数，就是要断定存在某个 <span class="math-inline">$m$</span> 能与 <span class="math-inline">$n$</span> 形成证明对，所以这有可能将要进行一场无穷尽的追寻。</p>
+<aside class="editorial-aside"><p>💡 <strong>基本事实2</strong>：“构成证明对”这一性质可以用 BlooP 测试，因而被一个有两个自由变元的公式在 TNT 中所体现。</p>
+</aside>
+<h1 id="一个更强有力的形式系统">一个更强有力的形式系统</h1>
+<p>TNT 的弱点何在？本质上就是在于它能表示自指陈述——具体说，就是陈述**“我在形式系统 TNT中不可证”<strong>。或者，</strong>“没有一个自然数与本符号串的哥德尔数形成 TNT 证明对”**。</p>
+<p>在一个给定的系统中，是否可能利用哥德尔的自指方法构造一个不可判定的符号串，依赖于三个基本条件：</p>
+<ol>
+<li>该系统要足够丰富，一遍全部所需要的有关数的陈述，无论真假，都能在其中表示。（做不到这一点，就意味着形式系统从一开始就弱得不能与 TNT 匹配，因为它连 TNT 能表示的那些数论概念都表示不了。）</li>
+<li>所有的一般递归关系都能用该系统的公式体现。（做不到这一点，就意味着该系统不能用定理来把握一般递归的真理，也就是说，这种系统是不能用来产生数论中的全部真理的。）</li>
+<li>公理以及根据该系统的规则所确定的印符模式，都能通过某个有终止的过程来辨认。（做不到这一点，就意味着无法区分该系统中的有效推导和无效推导——因而该“形式系统”根本就不是形式化的，更谈不上是良定义的了。）</li>
+</ol>
+<p>满足了这三个条件，就保证每个一致的系统都不完全，因为哥德尔的构造能得以实施。<strong>系统本身的丰富性使其垮台，由于该系统强得能有自指句子，这种垮台现象就不可避免。</strong></p>
+<h1 id="印符遗传学">印符遗传学</h1>
+<h2 id="基础概念">基础概念</h2>
+<h3 id="串基酶">串，基，酶</h3>
+<p>使用四个字母，A，C，T，G，这四个字母可以组成一些串，GGGG，ATTACCA 等。在遗传学中，这些串为 DNA 片段。</p>
+<p>可以对串进行一些操作，可以想象一台程序化的机器在串上移来移去施加操作，这些活动着的机器称为“印符酶”，简称酶。有四种酶，喜欢 A 的酶，喜欢 C 的酶等等。假设一个酶由三项操作构成：</p>
+<ol>
+<li>删除拴着这个酶的单元（并把酶往右移动一个单元）</li>
+<li>向右移动一个单元</li>
+<li>在当前单元右边插入一个 T</li>
+</ol>
+<p>那么这个酶的作用就是将 ACA 变为 CAT。</p>
+<h3 id="复制状态">复制状态</h3>
+<p>复制一个串的时候，并不是直接复制它，而是产生出它的补串。</p>
+<h3 id="氨基酸">氨基酸</h3>
+<p>总拥有十五种类型</p>
+<ul>
+<li>cut —— 切断串</li>
+<li>del —— 从串里删除一个基</li>
+<li>swi —— 把酶转移到另一个串上</li>
+<li>mvr —— 右移一个单元</li>
+<li>mvl —— 左移一个单元</li>
+<li>cop —— 进入复制状态</li>
+<li>off —— 退出复制状态</li>
+<li>ina —— 在本单元右侧插入 A</li>
+<li>inc —— 在本单元右侧插入 C</li>
+<li>ing —— 在本单元右侧插入 G</li>
+<li>int —— 在本单元右侧插入 T</li>
+<li>rpy —— 寻找右边最近的嘧啶</li>
+<li>rpu —— 寻找右边最近的嘌呤</li>
+<li>lpy —— 寻找左边最近的嘧啶</li>
+<li>lpu —— 寻找左边最近的嘌呤</li>
+</ul>
+<p>于是，每个酶都由一系列的氨基酸制成。比如</p>
+<div class="math-display">$$
+rpu - inc - cop - mvr - mvl - swi - lpu - int
+$$</div>
+<p>这个氨基酸，作用在串 TAGATCCAGTCCATCGA 上的时候，如果这个酶从中间的 G 开始操作，最终会得到两个串，ATC 和 TAGATCCAGTCCATCGA。</p>
+<h3 id="印符遗传密码">印符遗传密码</h3>
+<p>一个串中各对相邻的基——称作“二元组”——表示各种不同的氨基酸，总共有 16 种可能的二元组：AA，AC，AG，AT，CA，CC 等，而氨基酸共有 15 种。</p>
+<p><img src="/assets/images/2023-02-28-%E9%9B%86%E5%BC%82%E7%92%A7%E4%B9%8B%E5%A4%A7%E6%88%90/%E5%8D%B0%E7%AC%A6%E9%81%97%E4%BC%A0%E5%AF%86%E7%A0%81.png" alt="" loading="lazy"></p>
+<p>按照这个表，一个串便能口述成一种酶了。例如串</p>
+<blockquote>
+<p>TAGATCCAGTCCACATCGA</p>
+</blockquote>
+<p>分解成二元组就是</p>
+<blockquote>
+<p>TA GA TC CA GT CC AC AT CG A</p>
+</blockquote>
+<p>翻译成酶就是</p>
+<p>rpy-ina-rpu-mvr-int-mvl-cut-swi-cop</p>
+<p>剩下的 A 没什么用处。</p>
+<h3 id="酶的三级结构">酶的三级结构</h3>
+<p>一级结构指的是氨基酸序列，而三级结构指的是其折叠方式。表中的下标含义为</p>
+<ul>
+<li>l：左</li>
+<li>r：右</li>
+<li>s：直</li>
+</ul>
+<p>用上面的酶做例子，其三级结构为</p>
+<p><img src="/assets/images/2023-02-28-%E9%9B%86%E5%BC%82%E7%92%A7%E4%B9%8B%E5%A4%A7%E6%88%90/%E9%85%B6%E7%9A%84%E4%B8%89%E7%BA%A7%E7%BB%93%E6%9E%84.png" alt="" loading="lazy"></p>
+<p>在酶的三级结构中，第一段和最后一段的相对方向决定了酶应该拴在什么地方。我们总能调整酶的方向，使其第一段指向右方，如果这样做了，那么最后一段就决定了酶所栓的位置。</p>
+<p><img src="/assets/images/2023-02-28-%E9%9B%86%E5%BC%82%E7%92%A7%E4%B9%8B%E5%A4%A7%E6%88%90/%E9%85%B6%E7%9A%84%E4%B8%89%E7%BA%A7%E7%BB%93%E6%9E%842.png" alt="" loading="lazy"></p>
+<h3 id="标点基因与核糖体">标点，基因与核糖体</h3>
+<p>印符遗传密码 AA 起到标点的作用，比如串</p>
+<blockquote>
+<p>CG GA TA CT AA AC CG A</p>
+</blockquote>
+<p>就是两个酶编码，分别是</p>
+<blockquote>
+<p>cop-ina-rpy-off 和 cut-cop</p>
+</blockquote>
+<p>AA 把该串分成了两个”基因“。<strong>基因的定义是：一个串中给一个酶编码的那个部分。</strong></p>
+<p><strong>读串并产生出它们编码的酶，这种装置称为核糖体</strong>。</p>
+<h2 id="印符遗传学的自复制">印符遗传学的自复制</h2>
+<p>通过一个初始串，核糖体作用在其上面，就产生出该串编码的所有酶。然后让这些酶接触原本的串，得到一批”子串“。这些子串又通过核糖体的作用得到第二代酶，这些酶作用在子串上，如此循环往复。<strong>问题是：最终，在某一代里，能找到最初那个串的两个副本吗？</strong></p>
+<p><img src="/assets/images/2023-02-28-%E9%9B%86%E5%BC%82%E7%92%A7%E4%B9%8B%E5%A4%A7%E6%88%90/%E8%87%AA%E6%88%91%E5%A4%8D%E5%88%B6.png" alt="" loading="lazy"></p>
+<h3 id="dna-与核苷酸">DNA 与核苷酸</h3>
+<p>DNA 由两条核苷酸长链构成，而一个核苷酸由三部分构成</p>
+<ol>
+<li>脱去一个特殊氧原子的，称为”核糖“的一种糖</li>
+<li>磷酸基</li>
+<li>一个基</li>
+</ol>
+<p>区别各种核苷酸的东西只是这个”基“，出现在 DNA 核苷酸中的四种类型的基是</p>
+<ul>
+<li>A：腺嘌呤</li>
+<li>G：鸟嘌呤</li>
+<li>C：胞嘧啶</li>
+<li>T：胸腺嘧啶</li>
+</ul>
+<p>其中 A-T 配对，C-G 配对。</p>
+<h3 id="信使-rna-与核糖体">信使 RNA 与核糖体</h3>
+<p>细胞核内有一种特殊类型的酶把 DNA 序列中的一个长段复制到一个新串 —— 信使 RNA 串（mRNA） —— 上。然后，这个 mRNA 离开细胞核，在细胞质中跑进核糖体内，这些核糖体再根据这个 mRNA 来制造酶。<strong>在细胞核内把 DNA 复制到 mRNA 上的过程叫转录</strong>。</p>
+<p>RNA 为”核糖核酸“，其核苷酸里都包含 DNA 核苷酸所缺的那个氧原子。另外 RNA 用尿嘧啶这个基，没有胸腺嘧啶。转录的过程为</p>
+<p><img src="/assets/images/2023-02-28-%E9%9B%86%E5%BC%82%E7%92%A7%E4%B9%8B%E5%A4%A7%E6%88%90/%E8%BD%AC%E5%BD%95.png" alt="" loading="lazy"></p>
+<h3 id="氨基酸-2">氨基酸</h3>
+<p>蛋白质由一系列的氨基酸组成。</p>
+<p><img src="/assets/images/2023-02-28-%E9%9B%86%E5%BC%82%E7%92%A7%E4%B9%8B%E5%A4%A7%E6%88%90/%E6%B0%A8%E5%9F%BA%E9%85%B8.png" alt="" loading="lazy"></p>
+<h3 id="核糖体">核糖体</h3>
+<p>当一个 mRNA 游离出来进入细胞质，然后遇到一个核糖体的时候，就会发生翻译的过程。这个翻译过程是一切生命的根本所在。</p>
+<p>每三个核苷酸编码一个氨基酸，编码表与印符遗传密码类似，只是数量更多罢了。核糖体每三个三个地读核苷酸，然后生成一个新的氨基酸，并把这个氨基酸加到正在生产的蛋白质上。由此，蛋白质就在核糖体内被制造出来了。</p>
+<p><img src="/assets/images/2023-02-28-%E9%9B%86%E5%BC%82%E7%92%A7%E4%B9%8B%E5%A4%A7%E6%88%90/%E9%81%97%E4%BC%A0%E5%AF%86%E7%A0%81.png" alt="遗传密码。信使RNA串中的每个三元组就这样为二十种氮基酸(及一个标点符号)编码。" loading="lazy"></p>
+<p><img src="/assets/images/2023-02-28-%E9%9B%86%E5%BC%82%E7%92%A7%E4%B9%8B%E5%A4%A7%E6%88%90/%E8%82%8C%E7%BA%A2%E8%9B%8B%E7%99%BD.png" alt="从一些高分辨率的X光资料推断出的肌红蛋白的结构。大尺寸的“扭曲管道”形状是三级结构，内部的细螺旋——“阿尔法 螺旋”——是二级结构。" loading="lazy"></p>
+<p><img src="/assets/images/2023-02-28-%E9%9B%86%E5%BC%82%E7%92%A7%E4%B9%8B%E5%A4%A7%E6%88%90/mRNA.png" alt="一段 mRNA 通过核糖体。漂浮在附近的是些 tRNA 分子，它们带有能被核糖体抓来并加进正在生成的蛋白质中的氨基酸。 遗传密码作为一个整体包含在 tRNA 分子内。要注意，基对(A-U，C-G)在图中由卡在一起的字型表示。" loading="lazy"></p>
+<p>一段 mRNA 通过核糖体。漂浮在附近的是些 tRNA 分子，它们带有能被核糖体抓来并加进正在生成的蛋白质中的氨基酸。 遗传密码作为一个整体包含在 tRNA 分子内。要注意，基对(A-U，C-G)在图中由卡在一起的字型表示。</p>
+<p>细胞质周围漂浮着大量的“四叶草”（如上图），在其中一个叶片上拴着一个氨基酸，氨基酸对面的叶片上有一个成为<strong>反密码子</strong>的核苷酸三元组。当 mRNA 进入核糖体的时候，核糖体会吸收一个其反密码子刚好与 mRNA 互补的四叶草，，然后拿下其叶子上的氨基酸，用一个共价键将其粘到正在生成的蛋白质上。这种草的名字为<strong>转移 RNA（ tRNA）</strong>。</p>
+<p>于是，简而言之，我们眼前是这样一幅画面:从 DNA 御座出发，DNA 把信使 RNA 的一些⻓串送到细胞 质中的核糖体上;而核糖体利用盘旋在自己周围的那些 tRNA“单词卡片”，根据 mRNA 中含有的蓝图，一个氨 基酸接一个氨基酸地、高效率地构造蛋白质。DNA 仅指示了蛋白质的一级结构。但这足够了，因为当蛋白质从 核糖体中出来时，它们便“魔术般地”折叠成复杂的形态，从而有能力像一台大功率的化学机器一样行动。</p>
+<aside class="editorial-aside"><p>💡 核糖体本身也是由各类蛋白质和<strong>核糖体 RNA（rRNA）</strong>构成。</p>
+</aside>
+<h3 id="蛋白质功能">蛋白质功能</h3>
+<p>酶是如何在细胞里的分子上起作用？酶是折叠的多肽链，每个酶中都有一个裂缝或口袋或某种清晰定义的外观特性，酶在那里拴住某个种类的分子。这个地点叫<strong>活性部位</strong>，拴在那里的分子叫<strong>基质</strong>。酶可以有不止一个活性部位和不止一个基质。</p>
+<p>一旦把酶与其基质拴在一起，就会发生某种电荷不平衡状态，随后，电荷——以电子或质子的形式——就围绕着拴住的分子流动并重新排布自己。达到平衡时，基质可能已经发生了意义深刻的化学变化。</p>
+<h1 id="丘奇图灵论题">丘奇—图灵论题</h1>
+<h2 id="同构形式">同构形式</h2>
+<p>假定有一种方法，一个有感知能力的生物可以利用它逐个把数分成两类。又假定这种方法总能在有穷的时间内得到答案，而且对于一个给定的数总能给出相同的答案。那么，存在某个有终止的 FlooP 程序（即一般的递归函数），它给出的答案恰好与这个有感知能力的生物的方法所得到的答案一样。<strong>而且，这个心智过程与这个 FlooP 程序在下述意义上同构：在某个层次上，计算机和大脑各自执行的那些步骤之间存在一个对应。</strong></p>
+<p><img src="/assets/images/2023-02-28-%E9%9B%86%E5%BC%82%E7%92%A7%E4%B9%8B%E5%A4%A7%E6%88%90/FlooP.png" alt="自然数的性质能在人类大脑和计算机程序中得到反映。这两个不同的描述因而能在一个适当的抽象层次上彼此对应" loading="lazy"></p>
+<p>自然数的性质能在人类大脑和计算机程序中得到反映。这两个不同的描述因而能在一个适当的抽象层次上彼此对应</p>
+<h2 id="微观形式">微观形式</h2>
+<p>一个生物体的各个组成部分的行为能用计算机来模拟。也就是说，任何元素（为典型起见，就假定是一个细胞）的行为，都能用一个 FlooP 程序（即一般递归函数）—— 在给定该元素的内部状态和外部环境的一个足够精确的描述之后 —— 计算到任意精确的程度。</p>
+<p><img src="/assets/images/2023-02-28-%E9%9B%86%E5%BC%82%E7%92%A7%E4%B9%8B%E5%A4%A7%E6%88%90/%E5%BE%AE%E8%A7%82%E5%BD%A2%E5%BC%8F.png" alt="大脑的符号层漂浮于神经元活动之上，从而反应了世界。不过能在计算机上模拟的那种神经元活动本身并不能产生思维，那得靠组织中的一些更高的层次" loading="lazy"></p>
+<p>大脑的符号层漂浮于神经元活动之上，从而反应了世界。不过能在计算机上模拟的那种神经元活动本身并不能产生思维，那得靠组织中的一些更高的层次</p>
+<h2 id="简化论形式">简化论形式</h2>
+<p>全部的大脑过程都可以从一个可计算的基质中导出。</p>
+<p><img src="/assets/images/2023-02-28-%E9%9B%86%E5%BC%82%E7%92%A7%E4%B9%8B%E5%A4%A7%E6%88%90/%E7%AE%80%E5%8C%96%E8%AE%BA%E5%BD%A2%E5%BC%8F.png" alt="使人热衷于从事人工智能研究的关键，在于这样一种观念:心智的符号层次能从它们的神经原基质上被“撇出”，并用诸如 计算机的电子基质之类的方法实现。至于对大脑的复制需要做到什么深度，现在还完全不清楚" loading="lazy"></p>
+<p>使人热衷于从事人工智能研究的关键，在于这样一种观念:心智的符号层次能从它们的神经原基质上被“撇出”，并用诸如 计算机的电子基质之类的方法实现。至于对大脑的复制需要做到什么深度，现在还完全不清楚</p>
+<h2 id="人工智能形式">人工智能形式</h2>
+<p>任何种类的心智过程都可以用一个计算机程序来模拟，而该程序的基础语言与 FlooP 一样强，也就是说全体部分递归函数都能用这种语言程序化。</p>
+<h2 id="丘奇定理">丘奇定理</h2>
+<p>在任何强如 TNT 的形式系统中都不可能有判定定理的过程。</p>
+<h1 id="人工智能">人工智能</h1>
+<h2 id="泰斯勒定理">泰斯勒定理</h2>
+<p>一旦某些心智功能被程序化了，人们很快就不再把它看做“真正的思维”的一种本质成分。人工智能是尚未做到的东西。</p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/">#人工智能</a><a class="tag-inline" href="/tags/GEB/">#GEB</a><a class="tag-inline" href="/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/">#读书笔记</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2023/01/27/math/2023-01-27-%E5%93%A5%E5%BE%B7%E5%B0%94%E8%AF%81%E6%98%8E/"><span class="pager-dir">← 上一篇</span><span class="pager-title">哥德尔证明</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2023/03/08/reading/ai-a-modern-approach/2023-03-08-intelligent-agents/"><span class="pager-dir">下一篇 →</span><span class="pager-title">Intelligent Agents</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2020/08/22/reading/2020-08-22-%E5%AB%8C%E3%82%8F%E3%82%8C%E3%82%8B%E5%8B%87%E6%B0%97/">
+          <span class="related-date">2020.08.22</span>
+          <span class="related-title">嫌われる勇気</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/10/28/reading/deep-reinforcement-learning-in-action/2023-10-28-introduction/">
+          <span class="related-date">2023.10.28</span>
+          <span class="related-title">Introduction</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/10/28/reading/deep-reinforcement-learning-in-action/index/">
+          <span class="related-date">2023.10.28</span>
+          <span class="related-title">Deep Reinforcement Learning in Action</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/11/27/reading/deep-reinforcement-learning-in-action/2023-11-27-curiosity-driven-exploration/">
+          <span class="related-date">2023.11.27</span>
+          <span class="related-title">Curiosity-driven exploration</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/11/25/reading/deep-reinforcement-learning-in-action/2023-11-25-distributional-dqn/">
+          <span class="related-date">2023.11.25</span>
+          <span class="related-title">Distributional DQN - Getting the full story</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/11/12/reading/deep-reinforcement-learning-in-action/2023-11-12-tackling-more-complex-problems-with-actor-critic-methods/">
+          <span class="related-date">2023.11.12</span>
+          <span class="related-title">Tackling more complex problems with actor-critic methods</span>
+          <span class="related-cat">Reading</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2023/02/28/reading/2023-02-28-%E9%9B%86%E5%BC%82%E7%92%A7%E4%B9%8B%E5%A4%A7%E6%88%90/" data-page-id="2023/02/28/reading/2023-02-28-集异璧之大成/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 52</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#意义位于何处">意义位于何处</a></li>
+<li class="toc-item toc-depth-1"><a href="#消息">消息</a></li>
+<li class="toc-item toc-depth-0"><a href="#命题演算">命题演算</a></li>
+<li class="toc-item toc-depth-1"><a href="#形式系统定义">形式系统定义</a></li>
+<li class="toc-item toc-depth-2"><a href="#幻想规则例子">幻想规则例子</a></li>
+<li class="toc-item toc-depth-2"><a href="#搬入规则的例子">搬入规则的例子</a></li>
+<li class="toc-item toc-depth-0"><a href="#印符数论">印符数论</a></li>
+<li class="toc-item toc-depth-1"><a href="#系统定义">系统定义</a></li>
+<li class="toc-item toc-depth-2"><a href="#数字">数字</a></li>
+<li class="toc-item toc-depth-2"><a href="#变元和术语">变元和术语</a></li>
+<li class="toc-item toc-depth-2"><a href="#运算">运算</a></li>
+<li class="toc-item toc-depth-2"><a href="#原子与命题符号">原子与命题符号</a></li>
+<li class="toc-item toc-depth-2"><a href="#自由变元和量词">自由变元和量词</a></li>
+<li class="toc-item toc-depth-1"><a href="#tnt-的五条公理">TNT 的五条公理</a></li>
+<li class="toc-item toc-depth-1"><a href="#tnt-新规则">TNT 新规则</a></li>
+<li class="toc-item toc-depth-2"><a href="#特称规则">特称规则</a></li>
+<li class="toc-item toc-depth-2"><a href="#概括规则">概括规则</a></li>
+<li class="toc-item toc-depth-2"><a href="#互换规则">互换规则</a></li>
+<li class="toc-item toc-depth-2"><a href="#存在规则">存在规则</a></li>
+<li class="toc-item toc-depth-2"><a href="#等号规则">等号规则</a></li>
+<li class="toc-item toc-depth-2"><a href="#后继规则">后继规则</a></li>
+<li class="toc-item toc-depth-1"><a href="#omega-不完全系统">$\omega$ 不完全系统</a></li>
+<li class="toc-item toc-depth-0"><a href="#二元论">二元论</a></li>
+<li class="toc-item toc-depth-1"><a href="#顿悟">顿悟</a></li>
+<li class="toc-item toc-depth-1"><a href="#哥德尔配数">哥德尔配数</a></li>
+<li class="toc-item toc-depth-1"><a href="#对-tnt-进行哥德尔配数">对 TNT 进行哥德尔配数</a></li>
+<li class="toc-item toc-depth-0"><a href="#论-tnt-及有关系统中形式上不可判定的命题">论 TNT 及有关系统中形式上不可判定的命题</a></li>
+<li class="toc-item toc-depth-1"><a href="#证明对">证明对</a></li>
+<li class="toc-item toc-depth-1"><a href="#是证明对是原始递归的">“是证明对”是原始递归的</a></li>
+<li class="toc-item toc-depth-0"><a href="#一个更强有力的形式系统">一个更强有力的形式系统</a></li>
+<li class="toc-item toc-depth-0"><a href="#印符遗传学">印符遗传学</a></li>
+<li class="toc-item toc-depth-1"><a href="#基础概念">基础概念</a></li>
+<li class="toc-item toc-depth-2"><a href="#串基酶">串，基，酶</a></li>
+<li class="toc-item toc-depth-2"><a href="#复制状态">复制状态</a></li>
+<li class="toc-item toc-depth-2"><a href="#氨基酸">氨基酸</a></li>
+<li class="toc-item toc-depth-2"><a href="#印符遗传密码">印符遗传密码</a></li>
+<li class="toc-item toc-depth-2"><a href="#酶的三级结构">酶的三级结构</a></li>
+<li class="toc-item toc-depth-2"><a href="#标点基因与核糖体">标点，基因与核糖体</a></li>
+<li class="toc-item toc-depth-1"><a href="#印符遗传学的自复制">印符遗传学的自复制</a></li>
+<li class="toc-item toc-depth-2"><a href="#dna-与核苷酸">DNA 与核苷酸</a></li>
+<li class="toc-item toc-depth-2"><a href="#信使-rna-与核糖体">信使 RNA 与核糖体</a></li>
+<li class="toc-item toc-depth-2"><a href="#氨基酸-2">氨基酸</a></li>
+<li class="toc-item toc-depth-2"><a href="#核糖体">核糖体</a></li>
+<li class="toc-item toc-depth-2"><a href="#蛋白质功能">蛋白质功能</a></li>
+<li class="toc-item toc-depth-0"><a href="#丘奇图灵论题">丘奇—图灵论题</a></li>
+<li class="toc-item toc-depth-1"><a href="#同构形式">同构形式</a></li>
+<li class="toc-item toc-depth-1"><a href="#微观形式">微观形式</a></li>
+<li class="toc-item toc-depth-1"><a href="#简化论形式">简化论形式</a></li>
+<li class="toc-item toc-depth-1"><a href="#人工智能形式">人工智能形式</a></li>
+<li class="toc-item toc-depth-1"><a href="#丘奇定理">丘奇定理</a></li>
+<li class="toc-item toc-depth-0"><a href="#人工智能">人工智能</a></li>
+<li class="toc-item toc-depth-1"><a href="#泰斯勒定理">泰斯勒定理</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

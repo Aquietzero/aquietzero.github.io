@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>光线追踪初步 — NullSpace</title>
+  <meta name="description" content="本文主要讲述光线追踪最基础的部分，包括整个思路的各个组成部分以及基本原理。为了略去不必要的细节，本文的伪代码基本采用 ts 语法。需要查阅细节的话，可以自行搜索，各种光线追踪教材里面都包含非常多的细节。 综述 光线追踪是一种计算机图形学技术，用于模拟光在场景中的传播和交互。它通过追踪光线的路径来生成逼真的图像。下面是常见的使用场景： - 渲染真实感图像：光线追踪可以生成高度逼真的图像，包括光照、阴…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2024/11/09/computer/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="光线追踪初步 — NullSpace" />
+  <meta property="og:description" content="本文主要讲述光线追踪最基础的部分，包括整个思路的各个组成部分以及基本原理。为了略去不必要的细节，本文的伪代码基本采用 ts 语法。需要查阅细节的话，可以自行搜索，各种光线追踪教材里面都包含非常多的细节。 综述 光线追踪是一种计算机图形学技术，用于模拟光在场景中的传播和交互。它通过追踪光线的路径来生成逼真的图像。下面是常见的使用场景： - 渲染真实感图像：光线追踪可以生成高度逼真的图像，包括光照、阴…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2024/11/09/computer/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Computer/">Computer</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2024-11-09T00:00:00.000Z">2024.11.09</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>4.0k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 12 分钟</span>
+      </div>
+      <h1 class="article-title">光线追踪初步</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>本文主要讲述光线追踪最基础的部分，包括整个思路的各个组成部分以及基本原理。为了略去不必要的细节，本文的伪代码基本采用 ts 语法。需要查阅细节的话，可以自行搜索，各种光线追踪教材里面都包含非常多的细节。</p>
+<h1 id="综述">综述</h1>
+<p>光线追踪是一种计算机图形学技术，用于模拟光在场景中的传播和交互。它通过追踪光线的路径来生成逼真的图像。下面是常见的使用场景：</p>
+<ul>
+<li>渲染真实感图像：光线追踪可以生成高度逼真的图像，包括光照、阴影、反射和折射效果。</li>
+<li>电影和动画制作：许多电影和动画制作公司使用光线追踪来创建逼真的特效和场景。</li>
+<li>游戏开发：光线追踪在游戏开发中越来越受欢迎，用于实现更真实的光照和阴影效果。</li>
+</ul>
+<p><img src="/assets/images/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/exp1.png" alt="光线追踪应用 - 1" loading="lazy"></p>
+<p><img src="/assets/images/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/exp2.png" alt="光线追踪应用 - 2" loading="lazy"></p>
+<p>光线追踪可以算是一种离线算法，因为其巨大的计算量，并不适合实时计算（至少在我目前看到的来说）这意味着光线追踪产生的结果是一张图片。而不像其他实时算法一样，计算得到的是某个时刻的世界的信息（比如物体位置，运动速度，光线颜色等）。</p>
+<p>而要得到一张图片，无疑需要确定这张图片每个像素的颜色，“光线追踪”得名于对光线的追踪，像素的颜色实际上是某一条光线经过各种反射，折射等运动与变换，最终击中这个像素点，那么我们沿着这条光线反向追踪，通过综合这条光线经过的各种环境与材质参与的颜色混合，得到其最终颜色，而这个颜色就是这个像素点的颜色。</p>
+<p>通过对击中各个像素点的光线进行追踪，计算其颜色，就得到最终产物的产物。这个过程可以使用如下的伪代码表示。</p>
+<div class="code-block" data-lang="tsx"><div class="code-block-header"><span class="code-lang">tsx</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> <span class="hljs-title function_">render</span> = (<span class="hljs-params"><span class="hljs-attr">width</span>: <span class="hljs-built_in">number</span>, <span class="hljs-attr">height</span>: <span class="hljs-built_in">number</span></span>) =&gt; {
+    <span class="hljs-keyword">const</span> image = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Image</span>()
+    
+    <span class="hljs-comment">// 逐行循环</span>
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> row = <span class="hljs-number">0</span>; row &lt; height; row++) {
+        <span class="hljs-comment">// 逐列循环</span>
+        <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> col = <span class="hljs-number">0</span>; col &lt; width; col++) {
+            <span class="hljs-comment">// 当前需要渲染的像素</span>
+            <span class="hljs-keyword">const</span> pixel = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Vector2</span>(row, col)
+            <span class="hljs-comment">// 计算从 origin 到该像素世界坐标的光线</span>
+            <span class="hljs-keyword">const</span> ray = <span class="hljs-title function_">getRay</span>(pixel)
+            <span class="hljs-comment">// 计算光线的颜色</span>
+            <span class="hljs-keyword">const</span> color = <span class="hljs-title function_">getColor</span>(ray)
+            <span class="hljs-comment">// 设置颜色</span>
+            image.<span class="hljs-title function_">setColor</span>(pixel, color)
+        }
+    }
+    
+    <span class="hljs-keyword">return</span> image
+}
+</code></pre></div>
+<p>从上面的主要流程可以看到，光线追踪的核心逻辑是获取光线的颜色，整个流程最关键只有两步：</p>
+<ol>
+<li>获取光线</li>
+<li>获取光线的颜色</li>
+</ol>
+<p>下面详细阐述如何获取光线，以及如何获取光线的颜色。而整个光线追踪的学问，可以说均包含在这两个步骤当中，对立面各个环节的细节进行不同的设计和考虑，就得到不同的渲染结果。</p>
+<h1 id="获取光线">获取光线</h1>
+<h2 id="渲染模型">渲染模型</h2>
+<p>从高层次来看，产物得到的图片，是对世界某一个瞬间的记录，对于静态环境来说，这个瞬间实际上就是光线的集合在一个<strong>平面</strong>上的体现。</p>
+<p>对于人眼来说，这个“平面”是我们的眼睛，眼球上满布的视锥细胞将光转化为颜色。对于相机来说，这个“平面”是成像平面，对于旧式相机来说，光的信息留存在了胶片上。</p>
+<p><img src="/assets/images/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/render-model.png" alt="几乎所有三维计算机图形技术，在高层次来看都会使用这种渲染方法" loading="lazy"></p>
+<p>几乎所有三维计算机图形技术，在高层次来看都会使用这种渲染方法</p>
+<p>上图展示了一个高层次的渲染模型，左下方是产物图片。图片的每一个像素颜色，均来源于世界的物体。</p>
+<p><img src="/assets/images/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/render-pixel.png" alt="" loading="lazy"></p>
+<p>而这个世界物体的颜色，则来源于光线。</p>
+<p><img src="/assets/images/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/render-by-light.png" alt="" loading="lazy"></p>
+<p>这个很容易理解，回想中学时代的物理，我们看到的物体的颜色，实际上是光射向物体之后反射进入我们眼睛的颜色，简单来说，这个颜色就是由物体的表面性质决定的。不过实际上情况会复杂很多，因为光经过各种反射会有能量损耗，在不同物体表面反射的时候也有不同的行为。</p>
+<p>但由于我们主流程是渲染一张图片，逐行逐列地确定每个像素的颜色，所以实际上我们是在<strong>追踪这些入射光线</strong>。</p>
+<p><img src="/assets/images/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/ray-tracing.png" alt="" loading="lazy"></p>
+<p>所以第一步我们先要计算从摄像机焦点发出的射向某一个像素点的光线方程。</p>
+<h2 id="相机几何">相机几何</h2>
+<p>如上所述，相机几何处理的问题是计算“相机射向成像平面某一个像素的光线”，由于对于成像平面来说，我们是一个个像素点来反向追踪光线的，所以只要我们知道成像平面左下角（理论上可以选择其他点，选左下角只是一个习惯性约定）的坐标，这样我们通过加上实际像素对应成像平面左下角的偏移，来得到射向该像素的光线。</p>
+<p><img src="/assets/images/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/screen-coordinate.png" alt="" loading="lazy"></p>
+<h3 id="相机变量">相机变量</h3>
+<p>由上面的讨论可以得到相机需要记录以下参数。</p>
+<ul>
+<li><code>origin</code> ：相机位置</li>
+<li><code>lowerLeftCorner</code> ：成像平面左下角坐标</li>
+<li><code>horizontal</code> ：成像平面水平向量</li>
+<li><code>vertical</code> ：成像平面竖直向量</li>
+</ul>
+<p>有了这些变量，我们可以简单计算这条射向某个像素的光线。为了方便扩展，像素坐标不用整数 <span class="math-inline">$[x, y]$</span> 来表示，而是使用水平偏移量百分比 <span class="math-inline">$s$</span> 与竖直方向便宜百分比 <span class="math-inline">$t$</span> 来表示，这样成像平面中心表示为 <span class="math-inline">$[0.5, 0.5]$</span>。</p>
+<h3 id="相机参数">相机参数</h3>
+<p>上面的相机变量是跟相机相关的位置参数，而相机还有另一组参数，更像是相机的固有属性，比如相机的广角大小，比如相机成像平面的长宽比等，相机变量实际上是需要依赖这些参数计算出来的。</p>
+<p><img src="/assets/images/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/camera-params.png" alt="" loading="lazy"></p>
+<p>为了简化模型，将相机焦点与成像平面之间的距离设置为 1，也就是焦距为 1，这个值可以是任意值，对应的计算发生相应变化即可。由上图可以计算出成像平面的高度，再乘以成像平面宽高比 <code>aspectRatio</code>，则可以得到成像平面的宽度。</p>
+<p>由于相机是可以任意转向的，所以必须把相机位置，相机朝向统一考虑，才能计算成像平面左下角的坐标。</p>
+<p><img src="/assets/images/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/camera-rotation.png" alt="" loading="lazy"></p>
+<p>观察上图，<code>lookFrom</code> 是相机位置，<code>lookAt</code> 是照相机向着的物体位置。<span class="math-inline">$w$</span> 是相机朝向方向的反方向，<span class="math-inline">$vup$</span> 是竖直向上的方向。可以通过叉乘得到与两个向量垂直的向量，为了计算方便，另 <span class="math-inline">$w, v, u$</span> 都是单位向量，于是有</p>
+<div class="math-display">$$
+\begin{align*}
+u &amp;= \text{unitVector}( w \times  vup )\\
+v &amp;= \text{unitVector}(w \times u)
+\end{align*}
+$$</div>
+<p>由此得到下面的伪代码。</p>
+<div class="code-block" data-lang="tsx"><div class="code-block-header"><span class="code-lang">tsx</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-tsx"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Camera</span> {
+    <span class="hljs-attr">origin</span>: <span class="hljs-title class_">Point3</span>;
+    <span class="hljs-attr">lowerLeftCorner</span>: <span class="hljs-title class_">Point3</span>;
+    <span class="hljs-attr">horizontal</span>: <span class="hljs-title class_">Vector3</span>;
+    <span class="hljs-attr">vertical</span>: <span class="hljs-title class_">Vector3</span>;
+    
+    <span class="hljs-title function_">constructor</span>(<span class="hljs-params">
+        <span class="hljs-attr">lookFrom</span>: <span class="hljs-title class_">Point3</span>,
+        <span class="hljs-attr">lookAt</span>: <span class="hljs-title class_">Point3</span>,
+        <span class="hljs-attr">vup</span>: <span class="hljs-title class_">Vector3</span>,
+        <span class="hljs-attr">vfov</span>: <span class="hljs-built_in">number</span>, <span class="hljs-comment">// vertical field-of-view in degrees</span>
+        <span class="hljs-attr">aspectRatio</span>: <span class="hljs-built_in">number</span>
+    </span>) {
+        <span class="hljs-keyword">const</span> theta = <span class="hljs-title function_">degreesToRadians</span>(vfov);
+        <span class="hljs-keyword">const</span> h = <span class="hljs-title function_">tan</span>(theta/<span class="hljs-number">2</span>);
+        <span class="hljs-keyword">const</span> viewportHeight = <span class="hljs-number">2.0</span> * h;
+        <span class="hljs-keyword">const</span> viewportWidth = aspectRatio * viewportHeight;
+        
+        <span class="hljs-keyword">const</span> w = <span class="hljs-title function_">unitVector</span>(lookFrom - lookAt);
+        <span class="hljs-keyword">const</span> u = <span class="hljs-title function_">unitVector</span>(<span class="hljs-title function_">cross</span>(vup, w));
+        <span class="hljs-keyword">const</span> v = <span class="hljs-title function_">cross</span>(w, u);
+        
+        <span class="hljs-variable language_">this</span>.<span class="hljs-property">origin</span> = lookFrom;
+        <span class="hljs-variable language_">this</span>.<span class="hljs-property">horizontal</span> = viewportWidth * u;
+        <span class="hljs-variable language_">this</span>.<span class="hljs-property">vertical</span> = viewportHeight * v;
+        <span class="hljs-variable language_">this</span>.<span class="hljs-property">lowerLeftCorner</span> = origin - horizontal/<span class="hljs-number">2</span> - vertical/<span class="hljs-number">2</span> - w;
+    }
+}
+</code></pre></div>
+<h3 id="发射光线">发射光线</h3>
+<p>有了相机几何基础，我们就可以从相机向屏幕的某个像素点发射一条光线。</p>
+<p><img src="/assets/images/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/get-ray.png" alt="" loading="lazy"></p>
+<div class="code-block" data-lang="tsx"><div class="code-block-header"><span class="code-lang">tsx</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-tsx"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Camera</span> {
+    <span class="hljs-keyword">const</span> <span class="hljs-title function_">getRay</span>(<span class="hljs-attr">s</span>: <span class="hljs-built_in">number</span>, <span class="hljs-attr">t</span>: <span class="hljs-built_in">number</span>): <span class="hljs-function"><span class="hljs-params">Ray</span> =&gt;</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Ray</span>(
+            <span class="hljs-variable language_">this</span>.<span class="hljs-property">origin</span>,
+            <span class="hljs-variable language_">this</span>.<span class="hljs-property">lowerLeftCorner</span>
+                + s*<span class="hljs-variable language_">this</span>.<span class="hljs-property">horizontal</span>
+                + t*<span class="hljs-variable language_">this</span>.<span class="hljs-property">vertical</span>
+                - <span class="hljs-variable language_">this</span>.<span class="hljs-property">origin</span>    
+        )
+    }
+}
+</code></pre></div>
+<h1 id="获取光线颜色">获取光线颜色</h1>
+<p>要确定像素的颜色，实际上是反向追踪从相机发出的光线，观察其击中的物体（或者无击中）的性质，累积这些性质对光线产生的影响，从而得到光线最终到达成像平面的颜色。在初中物理中，我们知道太阳光是可以分解为不同的颜色，我们也知道光的三原色，白色的太阳光照射到物体上，有部分光被吸收，部分被反射或者折射，所以在光传播的过程中，每击中一个物体，其能量就会减弱，被反射或者折射的光继续传播，然后击中下一个物体，如此重复，直到击中相机的成像平面。</p>
+<p>所以需要获取光线的颜色，有两部分需要计算</p>
+<ul>
+<li><strong>光线的传播行为</strong>：慢反射，镜面反射，折射，能量衰减…</li>
+<li><strong>可击中的物体及其材质</strong>：漫反射材质，镜面反射材质，折射材质…</li>
+</ul>
+<h2 id="光线的传播行为">光线的传播行为</h2>
+<p>越真实的物理效果，会使用更多样的光线传播方式，会采用更精确的更符合物理规律的方式计算，比如将光视作光谱，一个连续的波。不过本文作为光线追踪的初步，只将光视作一种颜色，一个 <span class="math-inline">$[r, g, b]$</span> 三元组。</p>
+<p>光传播的时候是一个递归过程，从发射点开始，击中物体，然后改变方向继续传播，然后击中物体，最后反向到达光源。</p>
+<p><img src="/assets/images/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/ray-behavior.png" alt="" loading="lazy"></p>
+<p>我们先定义一个击中记录结构，用于记录击中点的性质。</p>
+<div class="code-block" data-lang="tsx"><div class="code-block-header"><span class="code-lang">tsx</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-tsx"><span class="hljs-keyword">interface</span> <span class="hljs-title class_">HitRecord</span> {
+    <span class="hljs-attr">p</span>: <span class="hljs-title class_">Point</span>;           <span class="hljs-comment">// 击中点</span>
+    <span class="hljs-attr">normal</span>: <span class="hljs-title class_">Vector3</span>;    <span class="hljs-comment">// 击中点的表面法向量</span>
+    <span class="hljs-attr">t</span>: <span class="hljs-built_in">number</span>;          <span class="hljs-comment">// 光线参数方程的解</span>
+    <span class="hljs-attr">material</span>: <span class="hljs-title class_">Material</span>; <span class="hljs-comment">// 击中点所在物体的材质</span>
+    <span class="hljs-attr">frontFace</span>: <span class="hljs-built_in">boolean</span>; <span class="hljs-comment">// 击中点的表面是否向着光来的方向</span>
+}
+</code></pre></div>
+<p>整个反射的递归过程可以描述如下</p>
+<div class="code-block" data-lang="tsx"><div class="code-block-header"><span class="code-lang">tsx</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> <span class="hljs-title function_">rayColor</span> = (<span class="hljs-params"><span class="hljs-attr">ray</span>: <span class="hljs-title class_">Ray</span>, <span class="hljs-attr">world</span>: <span class="hljs-title class_">Hittable</span>, <span class="hljs-attr">depth</span>: <span class="hljs-built_in">number</span></span>) =&gt; {
+    <span class="hljs-comment">// 递归达到最大深度限制，就返回黑色</span>
+    <span class="hljs-keyword">if</span> (depth &lt;= <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Color</span>(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>)
+    
+    <span class="hljs-comment">// 计算光线能击中的最近的物体</span>
+    <span class="hljs-keyword">const</span> <span class="hljs-attr">hitRecord</span>: <span class="hljs-title class_">HitRecord</span> = world.<span class="hljs-title function_">hit</span>(ray, <span class="hljs-number">0.001</span>, <span class="hljs-title class_">Infinity</span>)
+    
+    <span class="hljs-comment">// 如果有击中，计算散射光线</span>
+    <span class="hljs-keyword">if</span> (hitRecord) {
+        <span class="hljs-keyword">const</span> {
+            scatterd <span class="hljs-keyword">as</span> <span class="hljs-title class_">Ray</span>, 
+            attenuation <span class="hljs-keyword">as</span> <span class="hljs-title class_">Color</span>,
+        } = hitRecord.<span class="hljs-property">material</span>.<span class="hljs-title function_">scatter</span>(ray, hitRecord)
+        
+      <span class="hljs-comment">// 如果有散射（漫反射，镜面反射，折射）</span>
+        <span class="hljs-keyword">if</span> (scattered &amp;&amp; attenuation) {
+            <span class="hljs-comment">// 递归调用（不断传播）</span>
+            <span class="hljs-keyword">return</span> attenuation * <span class="hljs-title function_">rayColor</span>(scattered, world, depth - <span class="hljs-number">1</span>)
+        }
+        
+        <span class="hljs-keyword">return</span> <span class="hljs-title class_">Color</span>(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>)
+    }
+    
+    <span class="hljs-comment">// 没击中任何物体，返回背景色</span>
+    <span class="hljs-keyword">return</span> backgroundColor
+}
+</code></pre></div>
+<h3 id="漫反射">漫反射</h3>
+<p>日常中看到的大部分物体都是漫反射物体，这类物体表面是粗糙的，不透明的，我们看到它们的颜色，是由它们反射最多的光来确定的。</p>
+<p><img src="/assets/images/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/diffusion.png" alt="" loading="lazy"></p>
+<p>上图是慢反射示意图。我们看到一个慢反射物体的颜色，是由其反射的最多的光的颜色来决定的，比如一个红色的球，那意味着这个球反射最多的是红光。</p>
+<p><img src="/assets/images/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/diffusion-model.png" alt="" loading="lazy"></p>
+<p>在漫反射中，为了模拟物体凹凸不平的样子，光线不会严格遵循入射角等于反射角，而是进行一个微小程度的随机。上图中入射光线是 <span class="math-inline">$\textbf{r}$</span>，击中点的法向量是 <span class="math-inline">$\textbf{N}$</span>，为了模拟这个微小的随机，在单位圆内随机生成一个小向量 <span class="math-inline">$\textbf{s}$</span>，这样反射光线方程如下</p>
+<div class="math-display">$$
+\textbf{r&#39;} = \color{blue}\textbf{r} \color{black} + \textbf{P} + \color{red}\textbf{N} \color{black}+ \color{green}\textbf{s}
+$$</div>
+<p>代码实现如下</p>
+<div class="code-block" data-lang="tsx"><div class="code-block-header"><span class="code-lang">tsx</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> <span class="hljs-title function_">scatter</span> = (<span class="hljs-params"><span class="hljs-attr">r</span>: <span class="hljs-title class_">Ray</span>, <span class="hljs-attr">hitRecord</span>: <span class="hljs-title class_">HitRecord</span></span>) =&gt; {
+    <span class="hljs-comment">// 漫散射光线</span>
+    <span class="hljs-keyword">const</span> scattered = r + hitRecord.<span class="hljs-property">p</span> + hitRecord.<span class="hljs-property">normal</span> + <span class="hljs-title function_">randomVectorInSphere</span>()
+    <span class="hljs-comment">// 物体颜色（红色）</span>
+    <span class="hljs-keyword">const</span> color = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Color</span>(<span class="hljs-number">255</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>)
+    
+    <span class="hljs-keyword">return</span> {
+        scattered,
+        <span class="hljs-attr">attenuation</span>: color,
+    }
+}
+</code></pre></div>
+<p>得到的效果如下图所示</p>
+<p><img src="/assets/images/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/diffusion-result.png" alt="" loading="lazy"></p>
+<h3 id="镜面反射">镜面反射</h3>
+<p>在镜面反射里，光线完全遵从入射角等于反射角。</p>
+<p><img src="/assets/images/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/reflection.png" alt="" loading="lazy"></p>
+<p>上面是一个镜面反射的示意图，其中 <span class="math-inline">$\textbf{s}$</span> 的方向与击中点的法向量 <span class="math-inline">$\textbf{N}$</span> 方向相同，其值为入射光线 <span class="math-inline">$\textbf{r}$</span> 在 <span class="math-inline">$\textbf{N}$</span> 方向上的投影，通过点乘可以算出。由此得到反射光线的方程为</p>
+<div class="math-display">$$
+\begin{align*}
+\textbf{r&#39;} &amp;= \color{blue}\textbf{r} \color{black} + 2 \color{green}\textbf{s} \\
+&amp;= \color{blue}\textbf{r} \color{black} + 2 |\color{blue}\textbf{r} \color{black} \cdot \color{red}\textbf{N} \color{black}| \color{red}\textbf{N}
+\end{align*}
+$$</div>
+<p>代码实现如下</p>
+<div class="code-block" data-lang="tsx"><div class="code-block-header"><span class="code-lang">tsx</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> <span class="hljs-title function_">scatter</span> = (<span class="hljs-params"><span class="hljs-attr">r</span>: <span class="hljs-title class_">Ray</span>, <span class="hljs-attr">hitRecord</span>: <span class="hljs-title class_">HitRecord</span></span>) =&gt; {
+  <span class="hljs-keyword">const</span> N = hitRecord.<span class="hljs-property">normal</span>
+    <span class="hljs-comment">// 镜面反射光线</span>
+    <span class="hljs-keyword">const</span> scattered = r + <span class="hljs-number">2</span> * <span class="hljs-title function_">dot</span>(r, N) * N 
+    <span class="hljs-comment">// 物体颜色（红色）</span>
+    <span class="hljs-keyword">const</span> color = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Color</span>(<span class="hljs-number">255</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>)
+    
+    <span class="hljs-keyword">return</span> {
+        scattered,
+        <span class="hljs-attr">attenuation</span>: color,
+    }
+}
+</code></pre></div>
+<p>得到的效果如下图所示</p>
+<p><img src="/assets/images/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/metal-result.png" alt="" loading="lazy"></p>
+<h3 id="折射">折射</h3>
+<p>对于绝缘体，比如水，比如空气来说，会发生折射现象。光线射向这些绝缘体，会直接穿透，并且改变一定角度继续前进，这个改变的角度遵循 Snell 定理。</p>
+<p><img src="/assets/images/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/refraction.png" alt="" loading="lazy"></p>
+<p>Snell 定理如下</p>
+<div class="math-display">$$
+\eta \cdot \sin \theta = \eta&#39; \cdot \sin \theta &#39;
+$$</div>
+<p>为了得到折射光线的方向，我们要计算 <span class="math-inline">$\theta&#39;$</span></p>
+<div class="math-display">$$
+\sin \theta&#39; = \frac{\eta}{\eta&#39;} \cdot \sin \theta
+$$</div>
+<p>在折射侧，令折射光线为 <span class="math-inline">$\textbf{R}&#39;$</span>，法向量为 <span class="math-inline">$\textbf{n}&#39;$</span>，它们之间的夹角为 <span class="math-inline">$\theta&#39;$</span>，我们可以在法向量平衡，以及法向量垂直两个方向对 <span class="math-inline">$\textbf{R}&#39;$</span> 进行分解，得到</p>
+<div class="math-display">$$
+\textbf{R}&#39; = \textbf{R}&#39;_{\perp} + \textbf{R}&#39;_{\sinhortparallel}
+$$</div>
+<p>解一下方程可得</p>
+<div class="math-display">$$
+\begin{align*}
+\textbf{R}&#39;_{\perp} &amp;= \frac{\eta}{\eta&#39;}(\textbf{R} + \cos \theta \textbf{n}) \\
+\textbf{R}&#39;_\sinhortparallel &amp;= -\sqrt{1 - |\textbf{R}&#39;_\perp|^2 \textbf{n}}
+\end{align*}
+$$</div>
+<p>上式的未知数为 <span class="math-inline">$\cos \theta$</span>，由余弦定理可知 <span class="math-inline">$\textbf{a} \cdot \textbf{b} = |\textbf{a}||\textbf{b}| \cos \theta$</span>，如果两个向量都是单位向量，那么 <span class="math-inline">$\textbf{a} \cdot \textbf{b} = \cos \theta$</span> 。于是可以将 <span class="math-inline">$\textbf{R}&#39;_\perp$</span> 写为</p>
+<div class="math-display">$$
+\textbf{R}&#39;_\perp = \frac{\eta}{\eta&#39;}(\textbf{R} + (-\textbf{R} \cdot \textbf{n}) \textbf{n})
+$$</div>
+<p>下面是代码实现</p>
+<div class="code-block" data-lang="tsx"><div class="code-block-header"><span class="code-lang">tsx</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-tsx"><span class="hljs-keyword">const</span> <span class="hljs-title function_">scatter</span> = (<span class="hljs-params"><span class="hljs-attr">r</span>: <span class="hljs-title class_">Ray</span>, <span class="hljs-attr">hitRecord</span>: <span class="hljs-title class_">HitRecord</span></span>) =&gt; {
+  <span class="hljs-keyword">const</span> N = hitRecord.<span class="hljs-property">normal</span>
+  <span class="hljs-keyword">const</span> n = N.<span class="hljs-title function_">normalize</span>()
+  <span class="hljs-keyword">const</span> uv = r.<span class="hljs-title function_">normalize</span>()
+  <span class="hljs-keyword">const</span> cosTheta = <span class="hljs-title function_">dot</span>(-uv, n)
+  
+    <span class="hljs-comment">// 折射光线垂直分量</span>
+    <span class="hljs-keyword">const</span> rPerp = etaRatio * (uv + cosTheta * n)
+    <span class="hljs-comment">// 折射光线平行分量</span>
+    <span class="hljs-keyword">const</span> rParallel = -<span class="hljs-title class_">Math</span>.<span class="hljs-title function_">sqrt</span>(<span class="hljs-number">1</span> - rPerp.<span class="hljs-title function_">lengthSquared</span>() * n)
+    <span class="hljs-comment">// 折射光线</span>
+    <span class="hljs-keyword">const</span> scattered = rPerp + rParallel
+    
+    <span class="hljs-comment">// 折射不衰减，也就是不带上自己的颜色（透明）</span>
+    <span class="hljs-keyword">const</span> color = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Color</span>(<span class="hljs-number">1</span>, <span class="hljs-number">1</span>, <span class="hljs-number">1</span>)
+    
+    <span class="hljs-keyword">return</span> {
+        scattered,
+        <span class="hljs-attr">attenuation</span>: color,
+    }
+}
+</code></pre></div>
+<p>得到的效果如下图所示</p>
+<p><img src="/assets/images/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/refraction-result.png" alt="" loading="lazy"></p>
+<h2 id="可击中物体及其材质">可击中物体及其材质</h2>
+<p>在上面光的传播一节里，已经给出了如何递归地“回溯”光线的流程，里面涉及到一个比较重要的步骤 <code>world.hit</code>，这个步骤是为了找到射出的光是否击中物体，以及击中点的具体信息，而击中点的信息则是上面定义的 <code>HitRecord</code> 结构，里面记录了击中点的位置，法向量，击中物的材质等。所以整个步骤的关键在于，如何找到击中的物体，以及计算击中点的位置。</p>
+<h3 id="可击中集合">可击中集合</h3>
+<p>从一个简单而抽象的思维考虑这个问题，可以将世界看成一组可击中的物体，然后每个物体都可以单独计算是否被击中，当然，物体也是可以嵌套的，这样我们可以得到下面朴素的实现。</p>
+<div class="code-block" data-lang="tsx"><div class="code-block-header"><span class="code-lang">tsx</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-tsx"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Hittables</span> {
+    <span class="hljs-attr">objects</span>: <span class="hljs-title class_">Hittable</span>[] = [];
+    
+    <span class="hljs-title function_">hit</span>(<span class="hljs-params"><span class="hljs-attr">ray</span>: <span class="hljs-title class_">Ray</span>, <span class="hljs-attr">tMin</span>: <span class="hljs-built_in">number</span>, <span class="hljs-attr">tMax</span>: <span class="hljs-built_in">number</span></span>) {
+        <span class="hljs-keyword">const</span> <span class="hljs-attr">hitRecord</span>: <span class="hljs-title class_">HitRecord</span>
+        <span class="hljs-keyword">const</span> <span class="hljs-attr">hitAnything</span>: <span class="hljs-built_in">boolean</span> = <span class="hljs-literal">false</span>
+        <span class="hljs-keyword">const</span> closestSoFar = tMax
+        
+        <span class="hljs-comment">// 逐个物体进行碰撞检测</span>
+        _.<span class="hljs-title function_">each</span>(<span class="hljs-variable language_">this</span>.<span class="hljs-property">objects</span>, <span class="hljs-function"><span class="hljs-params">object</span> =&gt;</span> {
+            <span class="hljs-keyword">const</span> {
+                <span class="hljs-attr">hitAnything</span>: hasHitSomething,
+                <span class="hljs-attr">hitRecord</span>: record,
+            } = <span class="hljs-built_in">object</span>.<span class="hljs-title function_">hit</span>(ray, tMin, closestSoFar))
+            
+            <span class="hljs-comment">// 如果和某个物体发生了碰撞，记录碰撞信息</span>
+            <span class="hljs-keyword">if</span> (hasHitSomething) {
+                hitAnything = <span class="hljs-literal">true</span>
+                closestSoFar = record.<span class="hljs-property">t</span>
+                hitRecord = record
+            }
+        })
+        
+        <span class="hljs-keyword">return</span> { hitAnything, hitRecord }
+    }
+}
+</code></pre></div>
+<p><img src="/assets/images/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/solutions.png" alt="" loading="lazy"></p>
+<p>需要注意到的是，每次碰撞检测之后，会记录解 <code>record.t</code> ，并且将这个解当做是目前“最大的解”，从而看后面是否还存在比这个最大的解更小的解，因为目标是找到最近的<strong>击中</strong>对象。</p>
+<h3 id="可击中物体">可击中物体</h3>
+<p>在上面的代码里，对于每个物体来说，需要自行判断射过来的光线是否击中了自己，也就是 <code>object.hit</code> 方法，从这个角度来说，代码是很通用的。可以向世界添加各种各样的物体，只要这些物体提供 <code>hit</code> 方法即可。</p>
+<p>所以我们可以实现各种可击中物体，比如球体，比如立方体，比如复杂模型。对于这些物体来说，击中方法的实现可能如下</p>
+<ul>
+<li><strong>球体</strong>：求解射线与球的交点，可以直接解方程获得，但是需要判断解是否在 <span class="math-inline">$[t_\text{min}, t_\text{max}]$</span> 内</li>
+<li><strong>立方体</strong>：求解射线与立方体的交点与球体无异</li>
+<li><strong>复杂模型</strong>：对于复杂模型来说，模型是由一堆三角形组成，判断光线是否与模型相交，等于判断光线是否与模型里面的某个（某些）三角形相交</li>
+</ul>
+<p>这实际上是碰撞检测的领域，碰撞检测一般分为两个阶段</p>
+<ul>
+<li><strong>宏观阶段</strong>：判断粗粒度结构是否相交（判断光线与子空间，或者包围盒是否相交）</li>
+<li><strong>微观阶段</strong>：判断细粒度是否相交，并且求解（判断光线是否与物体的某个面相交）</li>
+</ul>
+<p>由于这不属于光线追踪的范畴，在此略过。</p>
+<h3 id="物体的材质">物体的材质</h3>
+<p>材质是物体的属性之一，在物体进行碰撞检测的时候，如果存在击中以及有合理解，那么物体的材质会记录在击中记录里。下面是物体（可击中物体）的定义。</p>
+<div class="code-block" data-lang="tsx"><div class="code-block-header"><span class="code-lang">tsx</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-tsx"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Hittable</span> {
+    <span class="hljs-attr">material</span>: <span class="hljs-title class_">Material</span>
+    
+    <span class="hljs-title function_">hit</span>(<span class="hljs-params"><span class="hljs-attr">ray</span>: <span class="hljs-title class_">Ray</span>, <span class="hljs-attr">tMin</span>: <span class="hljs-built_in">number</span>, <span class="hljs-attr">tMax</span>: <span class="hljs-built_in">number</span></span>) {
+        <span class="hljs-keyword">const</span> <span class="hljs-attr">hitRecord</span>: <span class="hljs-title class_">HitRecord</span>
+        <span class="hljs-keyword">const</span> <span class="hljs-attr">hitAnything</span>: <span class="hljs-built_in">boolean</span> = <span class="hljs-literal">false</span>
+        
+        <span class="hljs-comment">// 求解过程</span>
+        <span class="hljs-keyword">const</span> t = <span class="hljs-title class_">Solve</span>(<span class="hljs-variable language_">this</span>, ray)
+        
+        <span class="hljs-comment">// 无击中</span>
+        <span class="hljs-keyword">if</span> (t &lt; tMin || t &gt; tMax) <span class="hljs-keyword">return</span> { <span class="hljs-attr">hitAnything</span>: <span class="hljs-literal">false</span> }
+        
+        <span class="hljs-comment">// 击中</span>
+        hitRecord.<span class="hljs-property">p</span> = ray.<span class="hljs-title function_">at</span>(t) <span class="hljs-comment">// 击中点</span>
+        hitRecord.<span class="hljs-property">normal</span> = <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">calculateNormal</span>(hitRecord.<span class="hljs-property">p</span>) <span class="hljs-comment">// 计算击中点法向量</span>
+        hitRecord.<span class="hljs-property">material</span> = <span class="hljs-variable language_">this</span>.<span class="hljs-property">material</span> <span class="hljs-comment">// 记录材质信息</span>
+    }
+}
+</code></pre></div>
+<p>注意到，材质信息实际上是击中之后赋值到击中记录里的，这个材质信息会在计算光的后续光线 <code>scattered</code> 的时候用到，具体可以参见“光的传播行为”一节。</p>
+<h1 id="整体架构">整体架构</h1>
+<p>上面介绍了光线追踪基本流程的所有要素。下面给出整个光线追踪流程的宏观架构图。</p>
+<p><img src="/assets/images/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/architecture.png" alt="" loading="lazy"></p>
+<ul>
+<li><strong>红色部分</strong>：物体部分，可击中物体 <code>Hittable</code> 是抽象类，可以派生各种各样的可击中物体。</li>
+<li><strong>蓝色部分</strong>：材质部分，物体包含材质 <code>Material</code>，材质是物体的固有属性，材质决定光的传播行为。</li>
+<li><strong>黑色部分</strong>：主流程，从相机发射光线，射向世界 <code>Hittables</code>，进行碰撞检测并求解击中记录，通过击中记录获得光线的颜色，然后在成像平面的对应像素上赋值。</li>
+</ul>
+<p>下面是《Ray Tracing in One Weekend》最后的一个较为复杂的场景，综合了上述所说的效果。</p>
+<p><img src="/assets/images/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/final-result.png" alt="" loading="lazy"></p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA/">#计算机</a><a class="tag-inline" href="/tags/%E6%B8%B8%E6%88%8F%E6%8A%80%E6%9C%AF/">#游戏技术</a><a class="tag-inline" href="/tags/%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA/">#光线追踪</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2024/10/26/piano/2024-10-26-%E8%AE%B020241019%E6%B7%B1%E5%9C%B3%E9%9F%B3%E4%B9%90%E5%8E%85%E6%BC%94%E5%87%BA/"><span class="pager-dir">← 上一篇</span><span class="pager-title">记深圳音乐厅演出</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2024/12/19/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2024-12-19-%E9%9A%8F%E6%83%B3/"><span class="pager-dir">下一篇 →</span><span class="pager-title">随想 - 2024/12/19</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2024/10/22/reading/ray-tracing-in-one-weekend/index/">
+          <span class="related-date">2024.10.22</span>
+          <span class="related-title">Ray Tracing in One Weekend 系列</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2024/10/21/reading/ray-tracing-in-one-weekend/2024-10-21-%E6%9D%90%E8%B4%A8/">
+          <span class="related-date">2024.10.21</span>
+          <span class="related-title">材质</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2024/10/13/reading/ray-tracing-in-one-weekend/2024-10-13-%E5%9B%BE%E7%89%87-%E5%90%91%E9%87%8F-%E7%9B%B8%E6%9C%BA-%E8%83%8C%E6%99%AF/">
+          <span class="related-date">2024.10.13</span>
+          <span class="related-title">图片，向量，相机，背景</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2024/10/13/reading/ray-tracing-in-one-weekend/2024-10-13-%E7%90%83-%E7%89%A9%E4%BD%93-%E6%B3%95%E5%90%91%E9%87%8F-%E6%8A%97%E9%94%AF%E9%BD%BF/">
+          <span class="related-date">2024.10.13</span>
+          <span class="related-title">球，物体，法向量，抗锯齿</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2024/10/22/reading/ray-tracing-in-one-weekend/2024-10-22-%E5%8F%AF%E7%A7%BB%E5%8A%A8%E7%9B%B8%E6%9C%BA-%E5%A4%B1%E7%84%A6-%E5%B0%81%E9%9D%A2%E5%9C%BA%E6%99%AF/">
+          <span class="related-date">2024.10.22</span>
+          <span class="related-title">可移动相机，失焦，封面场景</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2026/08/19/computer/Game/2026-08-19-%E8%BF%98%E6%98%AF%E6%83%B3%E5%81%9A%E6%B8%B8%E6%88%8F/">
+          <span class="related-date">2026.08.19</span>
+          <span class="related-title">还是想做游戏</span>
+          <span class="related-cat">Computer</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2024/11/09/computer/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/" data-page-id="2024/11/09/computer/2024-11-09-光线追踪初步/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 17</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#综述">综述</a></li>
+<li class="toc-item toc-depth-0"><a href="#获取光线">获取光线</a></li>
+<li class="toc-item toc-depth-1"><a href="#渲染模型">渲染模型</a></li>
+<li class="toc-item toc-depth-1"><a href="#相机几何">相机几何</a></li>
+<li class="toc-item toc-depth-2"><a href="#相机变量">相机变量</a></li>
+<li class="toc-item toc-depth-2"><a href="#相机参数">相机参数</a></li>
+<li class="toc-item toc-depth-2"><a href="#发射光线">发射光线</a></li>
+<li class="toc-item toc-depth-0"><a href="#获取光线颜色">获取光线颜色</a></li>
+<li class="toc-item toc-depth-1"><a href="#光线的传播行为">光线的传播行为</a></li>
+<li class="toc-item toc-depth-2"><a href="#漫反射">漫反射</a></li>
+<li class="toc-item toc-depth-2"><a href="#镜面反射">镜面反射</a></li>
+<li class="toc-item toc-depth-2"><a href="#折射">折射</a></li>
+<li class="toc-item toc-depth-1"><a href="#可击中物体及其材质">可击中物体及其材质</a></li>
+<li class="toc-item toc-depth-2"><a href="#可击中集合">可击中集合</a></li>
+<li class="toc-item toc-depth-2"><a href="#可击中物体">可击中物体</a></li>
+<li class="toc-item toc-depth-2"><a href="#物体的材质">物体的材质</a></li>
+<li class="toc-item toc-depth-0"><a href="#整体架构">整体架构</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

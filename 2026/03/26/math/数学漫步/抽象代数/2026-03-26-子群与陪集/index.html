@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>子群与陪集：群的内部结构 — NullSpace</title>
+  <meta name="description" content="学习完群的基本概念后，我们来探索群的内部结构。子群本身也是一个群；而陪集则是将群&quot;分割&quot;成若干等大块的工具。拉格朗日定理揭示了子群阶数与群阶数之间的深刻联系。 子群 定义 设 H 是群 G 的非空子集。若 H 在 G 的运算下也构成一个群，则称 H 是 G 的一个 子群 ，记作 H \leq G。 通俗解释 子群就是&quot;群中套群&quot;。H 中的元素不仅自己可以随便运算，而且运算结果还在 H 里面，同时…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E5%AD%90%E7%BE%A4%E4%B8%8E%E9%99%AA%E9%9B%86/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="子群与陪集：群的内部结构 — NullSpace" />
+  <meta property="og:description" content="学习完群的基本概念后，我们来探索群的内部结构。子群本身也是一个群；而陪集则是将群&quot;分割&quot;成若干等大块的工具。拉格朗日定理揭示了子群阶数与群阶数之间的深刻联系。 子群 定义 设 H 是群 G 的非空子集。若 H 在 G 的运算下也构成一个群，则称 H 是 G 的一个 子群 ，记作 H \leq G。 通俗解释 子群就是&quot;群中套群&quot;。H 中的元素不仅自己可以随便运算，而且运算结果还在 H 里面，同时…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E5%AD%90%E7%BE%A4%E4%B8%8E%E9%99%AA%E9%9B%86/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Math/">Math</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2026-03-26T00:00:00.000Z">2026.03.26</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.6k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 5 分钟</span>
+      </div>
+      <h1 class="article-title">子群与陪集：群的内部结构</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>学习完群的基本概念后，我们来探索群的内部结构。子群本身也是一个群；而陪集则是将群&quot;分割&quot;成若干等大块的工具。拉格朗日定理揭示了子群阶数与群阶数之间的深刻联系。</p>
+<h1 id="子群">子群</h1>
+<h2 id="定义">定义</h2>
+<p>设 <span class="math-inline">$H$</span> 是群 <span class="math-inline">$G$</span> 的非空子集。若 <span class="math-inline">$H$</span> 在 <span class="math-inline">$G$</span> 的运算下也构成一个群，则称 <span class="math-inline">$H$</span> 是 <span class="math-inline">$G$</span> 的一个<strong>子群</strong>，记作 <span class="math-inline">$H \leq G$</span>。</p>
+<h2 id="通俗解释">通俗解释</h2>
+<p>子群就是&quot;群中套群&quot;。<span class="math-inline">$H$</span> 中的元素不仅自己可以随便运算，而且运算结果还在 <span class="math-inline">$H$</span> 里面，同时 <span class="math-inline">$H$</span> 也包含单位元和逆元。子结构在数学中非常常见，比如线性代数里的子空间。</p>
+<h2 id="子群的判定定理">子群的判定定理</h2>
+<h3 id="定理子群的两步判定法">定理：子群的两步判定法</h3>
+<p>设 <span class="math-inline">$H$</span> 是群 <span class="math-inline">$G$</span> 的非空子集。则 <span class="math-inline">$H \leq G$</span> 当且仅当：</p>
+<ol>
+<li>对任意 <span class="math-inline">$a, b \in H$</span>，有 <span class="math-inline">$ab \in H$</span>（<strong>封闭性</strong>）</li>
+<li>对任意 <span class="math-inline">$a \in H$</span>，有 <span class="math-inline">$a^{-1} \in H$</span>（<strong>逆元存在</strong>）</li>
+</ol>
+<aside data-title="证明" class="editorial-aside"><p>（<span class="math-inline">$\Rightarrow$</span>）若 <span class="math-inline">$H$</span> 是子群，则显然满足这两条。</p>
+<p>（<span class="math-inline">$\Leftarrow$</span>）若满足两条：</p>
+<ul>
+<li>由封闭性，运算在 <span class="math-inline">$H$</span> 上是二元运算</li>
+<li>结合律继承自 <span class="math-inline">$G$</span></li>
+<li>取任意 <span class="math-inline">$a \in H$</span>，由 (2) 知 <span class="math-inline">$a^{-1} \in H$</span>，再由 (1) 取 <span class="math-inline">$b = a^{-1}$</span> 得 <span class="math-inline">$aa^{-1} = e \in H$</span>，故单位元存在</li>
+<li>由 (2) 知逆元存在</li>
+</ul>
+<p>故 <span class="math-inline">$H$</span> 是子群。</p>
+</aside>
+<h3 id="定理子群的一步判定法">定理：子群的一步判定法</h3>
+<p>设 <span class="math-inline">$H$</span> 是群 <span class="math-inline">$G$</span> 的非空子集。则 <span class="math-inline">$H \leq G$</span> 当且仅当对任意 <span class="math-inline">$a, b \in H$</span>，有 <span class="math-inline">$ab^{-1} \in H$</span>。</p>
+<aside data-title="证明" class="editorial-aside"><p>（<span class="math-inline">$\Rightarrow$</span>）若 <span class="math-inline">$H$</span> 是子群，则 <span class="math-inline">$b^{-1} \in H$</span>，再由封闭性得 <span class="math-inline">$ab^{-1} \in H$</span>。</p>
+<p>（<span class="math-inline">$\Leftarrow$</span>）若条件成立：</p>
+<ul>
+<li>取 <span class="math-inline">$a = b$</span>，得 <span class="math-inline">$bb^{-1} = e \in H$</span></li>
+<li>取 <span class="math-inline">$a = e$</span>，得 <span class="math-inline">$eb^{-1} = b^{-1} \in H$</span></li>
+<li>取任意 <span class="math-inline">$a, b \in H$</span>，由上步知 <span class="math-inline">$b^{-1} \in H$</span>，再由条件得 <span class="math-inline">$a(b^{-1})^{-1} = ab \in H$</span></li>
+</ul>
+<p>故满足两步判定法的条件，<span class="math-inline">$H$</span> 是子群。</p>
+</aside>
+<p>一步判定法更常用，因为它只需要检验一个条件！</p>
+<h1 id="例子">例子</h1>
+<h2 id="整数加法群的子群">整数加法群的子群</h2>
+<p><span class="math-inline">$(\mathbb{Z}, +)$</span> 是 <span class="math-inline">$(\mathbb{Q}, +)$</span>、<span class="math-inline">$(\mathbb{R}, +)$</span>、<span class="math-inline">$(\mathbb{C}, +)$</span> 的子群。</p>
+<p>更一般地，<span class="math-inline">$n\mathbb{Z} = \{nk \mid k \in \mathbb{Z}\}$</span> 是 <span class="math-inline">$\mathbb{Z}$</span> 的子群。例如 <span class="math-inline">$2\mathbb{Z} = \{\ldots, -4, -2, 0, 2, 4, \ldots\}$</span>。</p>
+<h2 id="特殊线性群">特殊线性群</h2>
+<p>回顾：一般线性群 <span class="math-inline">$GL_n(\mathbb{R})$</span> 是所有 <span class="math-inline">$n \times n$</span> 可逆实矩阵（即行列式不为零的矩阵）在矩阵乘法下构成的群。</p>
+<p>在其中挑出行列式<strong>恰好等于 1</strong> 的那些矩阵，构成<strong>特殊线性群</strong>：</p>
+<div class="math-display">$$SL_n(\mathbb{R}) = \{A \in GL_n(\mathbb{R}) \mid \det(A) = 1\}$$</div>
+<p>用一步判定法验证 <span class="math-inline">$SL_n(\mathbb{R}) \leq GL_n(\mathbb{R})$</span>：</p>
+<p>对任意 <span class="math-inline">$A, B \in SL_n(\mathbb{R})$</span>，需要证明 <span class="math-inline">$AB^{-1} \in SL_n(\mathbb{R})$</span>：</p>
+<div class="math-display">$$\det(AB^{-1}) = \det(A) \cdot \det(B^{-1}) = \det(A) \cdot \frac{1}{\det(B)} = 1 \cdot \frac{1}{1} = 1$$</div>
+<p>因此 <span class="math-inline">$AB^{-1}$</span> 的行列式仍然是 1，属于 <span class="math-inline">$SL_n(\mathbb{R})$</span>。</p>
+<p>以 <span class="math-inline">$n = 2$</span> 为例，<span class="math-inline">$SL_2(\mathbb{R})$</span> 包含所有满足 <span class="math-inline">$ad - bc = 1$</span> 的矩阵 $</p>
+<div class="math-display">\begin{pmatrix} a &amp; b \\ c &amp; d \end{pmatrix}</div>
+<p>$，比如：</p>
+<div class="math-display">$$\begin{pmatrix} 1 &amp; 3 \\ 0 &amp; 1 \end{pmatrix}, \quad \begin{pmatrix} 0 &amp; -1 \\ 1 &amp; 0 \end{pmatrix}, \quad \begin{pmatrix} 2 &amp; 1 \\ 1 &amp; 1 \end{pmatrix}$$</div>
+<p>这个例子体现了子群验证的关键：行列式的乘法性质 <span class="math-inline">$\det(AB) = \det(A)\det(B)$</span> 正好保证了封闭性。类似的思路在后续群同态中会再次出现。</p>
+<h2 id="平凡子群">平凡子群</h2>
+<p>对任意群 <span class="math-inline">$G$</span>，<span class="math-inline">$\{e\}$</span> 和 <span class="math-inline">$G$</span> 本身都是子群，称为<strong>平凡子群</strong>。其他子群称为<strong>非平凡子群</strong>。</p>
+<h2 id="循环子群">循环子群</h2>
+<p>若 <span class="math-inline">$a \in G$</span>，定义 <span class="math-inline">$\langle a \rangle = \{a^n \mid n \in \mathbb{Z}\}$</span>，称为由 <span class="math-inline">$a$</span> 生成的<strong>循环子群</strong>。显然 <span class="math-inline">$\langle a \rangle \leq G$</span>。例如，在 <span class="math-inline">$\mathbb{Z}_6$</span> 中，<span class="math-inline">$\langle [2] \rangle = \{[0], [2], [4]\}$</span> 是一个子群。</p>
+<h1 id="陪集">陪集</h1>
+<h2 id="背景划分的需求">背景：划分的需求</h2>
+<p>给定子群 <span class="math-inline">$H \leq G$</span>，我们想要把群 <span class="math-inline">$G$</span> 分割成若干等大的块。每个块称为一个<strong>陪集</strong>。</p>
+<h2 id="定义-2">定义</h2>
+<p>设 <span class="math-inline">$H \leq G$</span>。</p>
+<ul>
+<li><strong>左陪集</strong>：<span class="math-inline">$aH = \{ah \mid h \in H\}$</span>，其中 <span class="math-inline">$a \in G$</span></li>
+<li><strong>右陪集</strong>：<span class="math-inline">$Ha = \{ha \mid h \in H\}$</span>，其中 <span class="math-inline">$a \in G$</span></li>
+</ul>
+<p><span class="math-inline">$a$</span> 称为该陪集的<strong>代表元</strong>。</p>
+<p>左陪集 <span class="math-inline">$aH$</span> 就是把子群 <span class="math-inline">$H$</span> &quot;翻译&quot;一遍：<span class="math-inline">$H$</span> 中的每个元素 <span class="math-inline">$h$</span> 都变成 <span class="math-inline">$ah$</span>。这就像给 <span class="math-inline">$H$</span> 按上一个&quot;前缀&quot; <span class="math-inline">$a$</span>。</p>
+<blockquote>
+<p>💡 想象 <span class="math-inline">$H$</span> 是一栋楼的所有房间，<span class="math-inline">$aH$</span> 就是把这些房间都编上门牌号 <span class="math-inline">$a$</span> 开头。</p>
+</blockquote>
+<h2 id="陪集的性质">陪集的性质</h2>
+<h3 id="定理陪集与代表元">定理：陪集与代表元</h3>
+<p>对 <span class="math-inline">$a, b \in G$</span>，以下等价：</p>
+<ol>
+<li><span class="math-inline">$aH = bH$</span></li>
+<li><span class="math-inline">$a^{-1}b \in H$</span></li>
+<li><span class="math-inline">$b \in aH$</span></li>
+</ol>
+<aside data-title="证明" class="editorial-aside"><ul>
+<li><span class="math-inline">\(1\)</span> <span class="math-inline">$\Rightarrow$</span> (2)：若 <span class="math-inline">$aH = bH$</span>，则 <span class="math-inline">$b = be \in bH = aH$</span>，故存在 <span class="math-inline">$h \in H$</span> 使 <span class="math-inline">$b = ah$</span>，于是 <span class="math-inline">$a^{-1}b = h \in H$</span>。</li>
+<li><span class="math-inline">\(2\)</span> <span class="math-inline">$\Rightarrow$</span> (3)：若 <span class="math-inline">$a^{-1}b = h \in H$</span>，则 <span class="math-inline">$b = ah \in aH$</span>。</li>
+<li><span class="math-inline">\(3\)</span> <span class="math-inline">$\Rightarrow$</span> (1)：若 <span class="math-inline">$b = ah_0$</span>，则对任意 <span class="math-inline">$bh = ah_0h \in aH$</span>，有 <span class="math-inline">$bH \subseteq aH$</span>；反之 <span class="math-inline">$a = bh_0^{-1} \in bH$</span>，故 <span class="math-inline">$aH \subseteq bH$</span>。故相等。</li>
+</ul>
+</aside>
+<p><strong>例子</strong>：取 <span class="math-inline">$G = \mathbb{Z}_6 = \{0, 1, 2, 3, 4, 5\}$</span>（模 6 加法群），子群 <span class="math-inline">$H = \{0, 3\}$</span>。</p>
+<p>先列出所有左陪集（这里运算是加法，所以 <span class="math-inline">$a + H$</span> 代替 <span class="math-inline">$aH$</span>）：</p>
+<ul>
+<li><span class="math-inline">$0 + H = \{0, 3\}$</span></li>
+<li><span class="math-inline">$1 + H = \{1, 4\}$</span></li>
+<li><span class="math-inline">$2 + H = \{2, 5\}$</span></li>
+<li><span class="math-inline">$3 + H = \{3, 0\} = \{0, 3\}$</span></li>
+</ul>
+<p>注意 <span class="math-inline">$0 + H = 3 + H$</span>，同一个陪集可以有不同的代表元。用定理的三个条件来验证为什么 <span class="math-inline">$0 + H = 3 + H$</span>：</p>
+<ol>
+<li><span class="math-inline">$0 + H = 3 + H = \{0, 3\}$</span> ✓（两个陪集相等）</li>
+<li><span class="math-inline">$-0 + 3 = 3 \in H$</span> ✓（<span class="math-inline">$a^{-1}b \in H$</span>，加法群中即 <span class="math-inline">$b - a \in H$</span>）</li>
+<li><span class="math-inline">$3 \in 0 + H = \{0, 3\}$</span> ✓（<span class="math-inline">$b \in aH$</span>）</li>
+</ol>
+<p>再看 <span class="math-inline">$1 + H \neq 2 + H$</span>，因为 <span class="math-inline">$-1 + 2 = 1 \notin H = \{0, 3\}$</span>，条件 (2) 不满足，所以它们是不同的陪集。</p>
+<p>最终 <span class="math-inline">$\mathbb{Z}_6$</span> 被分成三块：<span class="math-inline">$\{0, 3\}$</span>、<span class="math-inline">$\{1, 4\}$</span>、<span class="math-inline">$\{2, 5\}$</span>，每块大小都是 <span class="math-inline">$|H| = 2$</span>。</p>
+<p>如果把全集 <span class="math-inline">$G$</span> 看成一个圆形，那么其子集 <span class="math-inline">$H$</span> 就是圆上的一小块，而其陪集，就是将这一小块进行移动。</p>
+<h3 id="定理陪集的大小">定理：陪集的大小</h3>
+<p>任意陪集 <span class="math-inline">$aH$</span> 与 <span class="math-inline">$H$</span> 等势（一样大），即 <span class="math-inline">$|aH| = |H|$</span>。</p>
+<aside data-title="证明" class="editorial-aside"><p>映射 <span class="math-inline">$\phi: H \to aH$</span>，<span class="math-inline">$h \mapsto ah$</span> 是双射：</p>
+<ul>
+<li>单射：若 <span class="math-inline">$ah_1 = ah_2$</span>，则由消去律得 <span class="math-inline">$h_1 = h_2$</span></li>
+<li>满射：显然每个 <span class="math-inline">$ah$</span> 都是映射的像</li>
+</ul>
+</aside>
+<p>这说明所有陪集都和 <span class="math-inline">$H$</span> 一样&quot;大&quot;！</p>
+<h1 id="拉格朗日定理">拉格朗日定理</h1>
+<h2 id="定理拉格朗日定理">定理：拉格朗日定理</h2>
+<p>设 <span class="math-inline">$G$</span> 是有限群，<span class="math-inline">$H \leq G$</span>，则 <span class="math-inline">$|H|$</span> 整除 <span class="math-inline">$|G|$</span>，且 <span class="math-inline">$|G| = [G:H] \cdot |H|$</span>，其中 <span class="math-inline">$[G:H]$</span> 是陪集个数（称为<strong>指数</strong>）。</p>
+<aside data-title="证明" class="editorial-aside"><p><span class="math-inline">$G$</span> 可以分解为若干不相交的左陪集的并：</p>
+<div class="math-display">$$G = a_1H \cup a_2H \cup \cdots \cup a_kH$$</div>
+<p>这些陪集两两不相交（若相交则相等），每个陪集大小为 <span class="math-inline">$|H|$</span>，故：</p>
+<div class="math-display">$$|G| = k \cdot |H| = [G:H] \cdot |H|$$</div>
+<p>其中 <span class="math-inline">$[G:H] = k$</span> 是陪集个数，称为指数。</p>
+</aside>
+<p>想象一把梳子（子群 <span class="math-inline">$H$</span>），齿的位置是固定的。把梳子放在数轴上，梳齿刚好盖住一些位置；然后把梳子<strong>平移</strong>一格（乘上一个元素 <span class="math-inline">$a$</span>，得到陪集 <span class="math-inline">$aH$</span>），梳齿又盖住了新的一批位置；再滑一格，再盖住一批……最终整条数轴上的所有位置都被梳齿不重不漏地盖满。因为每次梳齿盖住的位置数（陪集大小）完全一样，所以总位置数（群的大小）一定是梳齿数（子群大小）的整数倍。</p>
+<p>回到前面 <span class="math-inline">$\mathbb{Z}_6$</span> 的例子：子群 <span class="math-inline">$H = \{0, 3\}$</span> 就是一把两齿梳子，齿间距为 3。放在起点盖住 <span class="math-inline">$\{0, 3\}$</span>；右滑 1 格盖住 <span class="math-inline">$\{1, 4\}$</span>；再滑 1 格盖住 <span class="math-inline">$\{2, 5\}$</span>——三次平移恰好梳遍全部 6 个位置，<span class="math-inline">$6 = 3 \times 2$</span>。反过来，<span class="math-inline">$\mathbb{Z}_6$</span> 不可能有大小为 4 的子群——没有任何 4 齿的梳子能通过平移不重不漏地梳遍 6 个位置。</p>
+<h2 id="推论">推论</h2>
+<ol>
+<li><strong>素数阶群</strong>：若 <span class="math-inline">$|G|$</span> 是素数，则 <span class="math-inline">$G$</span> 是循环群。由于素数除了 <span class="math-inline">$1$</span> 之外没有整数因子，所以只能是循环群了</li>
+<li><strong>元素的阶</strong>：任意元素的阶整除群的阶（因为 <span class="math-inline">$\langle a \rangle \leq G$</span>）</li>
+<li><strong>费马小定理</strong>：若 <span class="math-inline">$a \not\equiv 0 \pmod{p}$</span>，则 <span class="math-inline">$a^{p-1} \equiv 1 \pmod{p}$</span>（作为 <span class="math-inline">$\mathbb{Z}_p^\times$</span> 的应用）</li>
+</ol>
+<h1 id="例子-2">例子</h1>
+<h2 id="例mathbbz-的子群与指数">例：<span class="math-inline">$\mathbb{Z}$</span> 的子群与指数</h2>
+<p><span class="math-inline">$\mathbb{Z}$</span> 的子群形如 <span class="math-inline">$n\mathbb{Z}$</span>。对 <span class="math-inline">$n\mathbb{Z} \leq m\mathbb{Z}$</span>，有 <span class="math-inline">$n\mathbb{Z} \subseteq m\mathbb{Z}$</span> 当且仅当 <span class="math-inline">$m \mid n$</span>。</p>
+<p>指数 <span class="math-inline">$[ \mathbb{Z} : n\mathbb{Z} ] = n$</span>，因为陪集为 <span class="math-inline">$0 + n\mathbb{Z}, 1 + n\mathbb{Z}, \ldots, (n-1) + n\mathbb{Z}$</span>。</p>
+<h2 id="例s_3-的子群">例：<span class="math-inline">$S_3$</span> 的子群</h2>
+<p><span class="math-inline">$S_3 = \{e, (12), (13), (23), (123), (132)\}$</span> 有以下子群：</p>
+<ul>
+<li><span class="math-inline">$\{e\}$</span>，阶 <span class="math-inline">$1$</span></li>
+<li><span class="math-inline">$\{e, (12)\}$</span>，阶 <span class="math-inline">$2$</span></li>
+<li><span class="math-inline">$\{e, (13)\}$</span>，阶 <span class="math-inline">$2$</span></li>
+<li><span class="math-inline">$\{e, (23)\}$</span>，阶 <span class="math-inline">$2$</span></li>
+<li><span class="math-inline">$\{e, (123), (132)\}$</span>，阶 <span class="math-inline">$3$</span></li>
+<li><span class="math-inline">$S_3$</span>，阶 <span class="math-inline">$6$</span></li>
+</ul>
+<p><span class="math-inline">$6$</span> 的因子有 <span class="math-inline">$1, 2, 3, 6$</span>，恰好对应所有子群的阶！</p>
+<h1 id="小结">小结</h1>
+<ul>
+<li>子群是群的非空子集，在原运算下也构成群</li>
+<li>子群判定有一步法和两步法</li>
+<li>陪集是将群按子群分割的产物，所有陪集大小相同</li>
+<li>拉格朗日定理：子群阶数整除群阶数 <span class="math-inline">$|G| = [G:H] \cdot |H|$</span></li>
+<li>指数 <span class="math-inline">$[G:H]$</span> 是陪集的个数</li>
+</ul>
+<p>拉格朗日定理是有限群论的基础定理，它将陪伴我们后续学习循环群、群同态等内容。</p>
+<h1 id="概念关系图">概念关系图</h1>
+<p>下图展示了本篇关于子群、陪集与拉格朗日定理的核心概念及其相互关系：</p>
+<div class="concept-graph" data-src="/assets/data/graphs/subgroup-coset-lagrange.json"></div>
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%95%B0%E5%AD%A6/">#数学</a><a class="tag-inline" href="/tags/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/">#抽象代数</a><a class="tag-inline" href="/tags/%E7%BE%A4%E8%AE%BA/">#群论</a><a class="tag-inline" href="/tags/%E5%AD%90%E7%BE%A4/">#子群</a><a class="tag-inline" href="/tags/%E9%99%AA%E9%9B%86/">#陪集</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/index/"><span class="pager-dir">← 上一篇</span><span class="pager-title">抽象代数概览</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E7%BE%A4/"><span class="pager-dir">下一篇 →</span><span class="pager-title">群 - 从具体到抽象</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2026/04/08/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-08-%E6%AD%A3%E8%A7%84%E5%AD%90%E7%BE%A4%E4%B8%8E%E5%95%86%E7%BE%A4/">
+          <span class="related-date">2026.04.08</span>
+          <span class="related-title">正规子群与商群：陪集的代数结构</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/04/12/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-12-%E7%90%86%E6%83%B3%E4%B8%8E%E5%95%86%E7%8E%AF/">
+          <span class="related-date">2026.04.12</span>
+          <span class="related-title">理想与商环：环的&quot;正规子群&quot;</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/index/">
+          <span class="related-date">2026.03.25</span>
+          <span class="related-title">抽象代数概览</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E7%BE%A4/">
+          <span class="related-date">2026.03.26</span>
+          <span class="related-title">群 - 从具体到抽象</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/27/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-27-%E5%BE%AA%E7%8E%AF%E7%BE%A4%E4%B8%8E%E7%94%9F%E6%88%90%E5%85%83/">
+          <span class="related-date">2026.03.27</span>
+          <span class="related-title">循环群与生成元：最&quot;简单&quot;的群</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/04/10/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-10-%E7%8E%AF%E4%B8%8E%E5%9F%9F/">
+          <span class="related-date">2026.04.10</span>
+          <span class="related-title">环与域：两个运算的世界</span>
+          <span class="related-cat">Math</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E5%AD%90%E7%BE%A4%E4%B8%8E%E9%99%AA%E9%9B%86/" data-page-id="2026/03/26/math/数学漫步/抽象代数/2026-03-26-子群与陪集/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 25</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#子群">子群</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义">定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#通俗解释">通俗解释</a></li>
+<li class="toc-item toc-depth-1"><a href="#子群的判定定理">子群的判定定理</a></li>
+<li class="toc-item toc-depth-2"><a href="#定理子群的两步判定法">定理：子群的两步判定法</a></li>
+<li class="toc-item toc-depth-2"><a href="#定理子群的一步判定法">定理：子群的一步判定法</a></li>
+<li class="toc-item toc-depth-0"><a href="#例子">例子</a></li>
+<li class="toc-item toc-depth-1"><a href="#整数加法群的子群">整数加法群的子群</a></li>
+<li class="toc-item toc-depth-1"><a href="#特殊线性群">特殊线性群</a></li>
+<li class="toc-item toc-depth-1"><a href="#平凡子群">平凡子群</a></li>
+<li class="toc-item toc-depth-1"><a href="#循环子群">循环子群</a></li>
+<li class="toc-item toc-depth-0"><a href="#陪集">陪集</a></li>
+<li class="toc-item toc-depth-1"><a href="#背景划分的需求">背景：划分的需求</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义-2">定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#陪集的性质">陪集的性质</a></li>
+<li class="toc-item toc-depth-2"><a href="#定理陪集与代表元">定理：陪集与代表元</a></li>
+<li class="toc-item toc-depth-2"><a href="#定理陪集的大小">定理：陪集的大小</a></li>
+<li class="toc-item toc-depth-0"><a href="#拉格朗日定理">拉格朗日定理</a></li>
+<li class="toc-item toc-depth-1"><a href="#定理拉格朗日定理">定理：拉格朗日定理</a></li>
+<li class="toc-item toc-depth-1"><a href="#推论">推论</a></li>
+<li class="toc-item toc-depth-0"><a href="#例子-2">例子</a></li>
+<li class="toc-item toc-depth-1"><a href="#例mathbbz-的子群与指数">例：$\mathbb{Z}$ 的子群与指数</a></li>
+<li class="toc-item toc-depth-1"><a href="#例s_3-的子群">例：$S_3$ 的子群</a></li>
+<li class="toc-item toc-depth-0"><a href="#小结">小结</a></li>
+<li class="toc-item toc-depth-0"><a href="#概念关系图">概念关系图</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script src="/assets/lib/concept-graph/concept-graph-loader.js"></script>
+</body>
+</html>

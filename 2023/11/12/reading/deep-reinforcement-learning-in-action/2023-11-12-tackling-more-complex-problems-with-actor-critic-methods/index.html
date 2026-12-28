@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tackling more complex problems with actor-critic methods — NullSpace</title>
+  <meta name="description" content="The REINFORCE algorithm is generally implemented as an episodic algorithm , meaning that we only apply it to update our model parameters after the agent has completed an entire episode. The policy is…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2023/11/12/reading/deep-reinforcement-learning-in-action/2023-11-12-tackling-more-complex-problems-with-actor-critic-methods/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="Tackling more complex problems with actor-critic methods — NullSpace" />
+  <meta property="og:description" content="The REINFORCE algorithm is generally implemented as an episodic algorithm , meaning that we only apply it to update our model parameters after the agent has completed an entire episode. The policy is…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2023/11/12/reading/deep-reinforcement-learning-in-action/2023-11-12-tackling-more-complex-problems-with-actor-critic-methods/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Reading/">Reading</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2023-11-12T00:00:00.000Z">2023.11.12</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>2.1k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 9 分钟</span>
+      </div>
+      <h1 class="article-title">Tackling more complex problems with actor-critic methods</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>The REINFORCE algorithm is generally implemented as an <strong>episodic algorithm</strong>, meaning that we only apply it to update our model parameters after the agent has completed an entire episode. The policy is a function, <span class="math-inline">$\pi: S \to P(a)$</span>, it takes a state and returns a probability distribution over actions.</p>
+<p><img src="/assets/images/2023-11-12-tackling-more-complex-problems-with-actor-critic-methods/policy-network.png" alt="" loading="lazy"></p>
+<p>At the end of the episode, we compute the <strong>return</strong> of the episode, which is the sum of the discounted rewards in the episode. The return is calculated as</p>
+<div class="math-display">$$
+R = \sum_t \gamma_t \cdot r_t
+$$</div>
+<p>The loss function we minimize is defined as below</p>
+<div class="math-display">$$
+\text{Loss} = -\log(P(a|S)) \cdot R
+$$</div>
+<p>So with REINFORCE we just keep sampling episodes from the agent and environment, and periodically update the policy parameters by minimizing this loss. By sampling a full episode, we get a pretty good idea of the true value of an action because we can see its downstream effects rather than just its immediate effect. But not all environments are episodic, and sometimes we want to be able to make updates in an incremental or <strong>online</strong> faction.</p>
+<p><strong>Distributed advantage actor-critic (DA2C)</strong> is a new kind of policy gradient method that will have the online-learning advantages of DQN without a replay buffer. It will also have the advantages of policy methods where we can directly sample actions from the probability distribution over actions.</p>
+<h1 id="combining-the-value-and-policy-function">Combining the value and policy function</h1>
+<p>Q-learning uses a trainable function to directly model the value (the expected reward) of an action, given a state. On the other hand, the advantage of direct policy learning is that we get a true conditional probability distribution over actions, <span class="math-inline">$P(a|S)$</span>, that we can directly sample from to take an action.</p>
+<p>We can combine these two approaches to get the advantages of both. In building such a combined value-policy learning algorithm, we will start the policy learner as the foundation. There are two challenges we want to overcome to increase the robustness of the policy learner:</p>
+<ul>
+<li>We want to <em>improve the sample efficiency</em> by updating more frequently.</li>
+<li>We want to <em>decrease the variance of the reward</em> we used to update our model.</li>
+</ul>
+<p>The idea behind a combined value-policy algorithm is to use the value learner to reduce the variance in the rewards that are used to train the policy. That is, instead of minimizing the REINFORCE loss that included direct reference to the observed return <span class="math-inline">$R$</span> from an episode, we instead add a baseline value such that the loss is now</p>
+<div class="math-display">$$
+\text{Loss} = -\underbrace{\log(\pi(a|S))}_{\substack{\text{Log probability of} \\ \text{action given state}}} \cdot (R - \underbrace{V_\pi(S)}_{\substack{\text{state} \\ \text{value}}})
+$$</div>
+<p>The quantity <span class="math-inline">$R - V_\pi(S)$</span> is actually the <strong>advantage</strong> of taking action <span class="math-inline">$a$</span> under state <span class="math-inline">$S$</span>.</p>
+<p>Algorithms of this sort are called <strong>actor-critic methods</strong>, where “actor” refers to the policy, because that’s where the actions are generated, and “critic” refers to the value function, because that’s what tells the actor how good its actions are. Since we are using <span class="math-inline">$R - V_\pi(S)$</span> rather than just <span class="math-inline">$V(S)$</span>, this is called <strong>advantage actor-critic</strong>.</p>
+<p><img src="/assets/images/2023-11-12-tackling-more-complex-problems-with-actor-critic-methods/ac-method.png" alt="" loading="lazy"></p>
+<p>Q-learning falls under the category of value methods, since we attempt to learn action values, whereas policy gradient methods like REINFORCE directly attempt to learn the best actions to take. We can combine these two techniques into what’s called an actor-critic architecture.</p>
+<aside class="editorial-aside"><p>💡 When we say an algorithm bootstraps, we mean it can make a prediction from a prediction.</p>
+</aside>
+<p>Bootstrapping introduces a source of <strong>bias</strong>. Bias is a systematic deviation from the true value of something. On the other hand, making predictions from predictions introduces a kind of self-consistency that results in lower <strong>variance</strong>.</p>
+<p><img src="/assets/images/2023-11-12-tackling-more-complex-problems-with-actor-critic-methods/bias-and-variance.png" alt="" loading="lazy"></p>
+<p>The bias-variance tradeoff is a fundamental machine learning concept that says any machine learning model will have some degree of systematic deviation from the true data distribution and some degree of variance. You can try to reduce the variance of your model, but it will always come at the cost of increased bias.</p>
+<p>We want to combine the potentially high-bias, low-variance value prediction with the potentially low-bias, high-variance policy prediction to get something with moderate bias and variance —— something that will work well in the online setting.</p>
+<p><img src="/assets/images/2023-11-12-tackling-more-complex-problems-with-actor-critic-methods/ac-method-overview.png" alt="" loading="lazy"></p>
+<p>The general overview of actor-critic models. First, the actor predicts the best action and chooses the action to take, which generates a new state. The critic network computes the value of the old state and the new state. The relative value of <span class="math-inline">$S_{t+1}$</span> is called its advantage, and this is the signal used to reinforce the action that was taken by the actor.</p>
+<h1 id="distributed-training">Distributed training</h1>
+<p>Batch training is necessary because the gradients, if we trained with single pieces of data at a time, would have too much variance, and the parameters would never converge on their optimal values. We need to average out the noise in a batch of data to get the real signal before updating the model parameters.</p>
+<p>This is why we had to use an experience replay buffer with DQN. Having a sufficiently large replay buffer requires a lot of memory, and in some cases a replay buffer is impractical.</p>
+<p>In many complex games it is common to use recurrent neural networks like LSTM or GRU. These RNNs can keep an internal state that can store traces of the past. But experiences replay doesn’t work with an RNN unless the replay buffer stores entire trajectories or full episodes, because the RNN is designed to process sequential data.</p>
+<p>One way to use RNNs without an experience replay is to run multiple copies of the agent in parallel, each with separate instantiations of the environment. By distributing multiple independent agents across different CPU processes, we can collect a varied set of experiences and therefore get a sample of gradients that we can average together to get a lower variance mean gradient.</p>
+<p><img src="/assets/images/2023-11-12-tackling-more-complex-problems-with-actor-critic-methods/batch-learning-and-distributed-learning.png" alt="" loading="lazy"></p>
+<p>The most common form of training a deep learning model is to feed a batch of data together into the model to return a batch of predictions. Then we compute the loss for each prediction and average or sum all the losses before back-propagating and updating the model parameters. This averages out the variability present across all the experiences. Alternatively, we can run multiple models with each taking a single experience and making a single prediction, backpropagate through each model to get the gradients, and then sum or average the gradients before making any parameter updates.</p>
+<h1 id="advantage-actor-critic">Advantage actor-critic</h1>
+<p>Though the actor and critic as two separate functions, but we can combine them into a single neural network with two output “heads”. The neural network will return two different vectors: one for the policy and one for the value. This allows for some parameter sharing between the policy and value that can make things more efficient, since some of the information needed to compute values is also useful for predicting the best action for the policy.</p>
+<div class="code-block" data-lang="python"><div class="code-block-header"><span class="code-lang">python</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-python"><span class="hljs-comment"># pseudocode for online advantage actor-critic</span>
+gamma = <span class="hljs-number">0.9</span>
+<span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> epochs:
+    state = environment.<span class="hljs-title function_ invoke__">get_state</span>()
+    <span class="hljs-comment"># predicts the value of the state</span>
+    value = critic(state)
+    <span class="hljs-comment"># predicts the probability distribution over actions given the state</span>
+    policy = actor(state)
+    <span class="hljs-comment"># sample an action</span>
+    action = policy.<span class="hljs-title function_ invoke__">sample</span>()
+    next_state, reward = environment.<span class="hljs-title function_ invoke__">take_action</span>(action)
+    <span class="hljs-comment"># predicts the value of next state</span>
+    value_next = critic(next_state)
+    advantage = reward + (gamma * value_next - value)
+    loss = -<span class="hljs-number">1</span> * policy.<span class="hljs-title function_ invoke__">logprob</span>(action) * advantage
+    minimize(loss)
+</code></pre></div>
+<p>The advantage function <strong>bootstraps</strong> because it computes a value for the current state and action based on predictions for a future state. The full advantage expression, <span class="math-inline">$A = r_{t+1} + \gamma \cdot v(s_{t + 1}) - v(s_t)$</span>, is used when we do online or N-step learning.</p>
+<p><img src="/assets/images/2023-11-12-tackling-more-complex-problems-with-actor-critic-methods/bootstraps.png" alt="" loading="lazy"></p>
+<p>N-step learning accumulate rewards over N steps and then compute our loss and back-propagate.</p>
+<p><img src="/assets/images/2023-11-12-tackling-more-complex-problems-with-actor-critic-methods/ac-model.png" alt="" loading="lazy"></p>
+<p>An actor-critic model produces a state value and action probabilities, which are used to compute an advantage value and this is the quantity that is used to train the model rather than raw rewards as with just Q-learning.</p>
+<h2 id="coding-an-actor-critic-model">Coding an actor-critic model</h2>
+<ol>
+<li>Set up our actor-critic model, a two-headed model. The model accepts a state as input. The actor head is just like the policy network which produces a probability distribution over the actions. The critic outputs a single number representing the state value. The actor is denoted <span class="math-inline">$\pi(s)$</span> and the critic is denoted <span class="math-inline">$v(s)$</span>.</li>
+<li>While we’re in current episode
+<ol>
+<li>Define the discount factor: <span class="math-inline">$\gamma$</span>.</li>
+<li>Start a new episode, in initial state <span class="math-inline">$s_t$</span>.</li>
+<li>Compute the value <span class="math-inline">$v(s_t)$</span> and store it in the list.</li>
+<li>Compute <span class="math-inline">$\pi(s_t)$</span>, store it in the list, sample, and take action <span class="math-inline">$a_t$</span>. Receive the new state <span class="math-inline">$s_{t+1}$</span>and the reward <span class="math-inline">$r_{t+1}$</span>. Store the reward in the list.</li>
+</ol>
+</li>
+<li>Train
+<ol>
+<li>Initialize <span class="math-inline">$R=0$</span>. Loop through the rewards in reverse order to generate returns: <span class="math-inline">$R = r_i + \gamma \cdot R$</span>.</li>
+<li>Minimize the actor loss: <span class="math-inline">$-1 \cdot \gamma_t \cdot (R - v(s_t)) \cdot \pi(a|s)$</span>.</li>
+<li>Minimize the critic loss: <span class="math-inline">$(R - v)^2$</span>.</li>
+</ol>
+</li>
+<li>Repeat for a new episode.</li>
+</ol>
+<h2 id="example-for-cartpole">Example for CartPole</h2>
+<p>This is an overview of the architecture for our two-headed actor-critic model. It has two
+shared linear layers and a branching point where the output of the first two layers is sent to a log-softmax layer of the actor head and also to a ReLU layer of the critic head before finally passing through a tanh layer, which is an activation function that restricts output between –1 and 1. This model returns a 2-tuple of tensors rather than a single tensor. <strong>Notice that the critic head is detached (indicated by the dotted line), which means we do not backpropagate from the critic head into the actor head or the beginning of the model.</strong> Only the actor back-propagates through the beginning of the model.</p>
+<p><img src="/assets/images/2023-11-12-tackling-more-complex-problems-with-actor-critic-methods/two-heads-model.png" alt="" loading="lazy"></p>
+<p>Within each process, an episode of the game is run using the shared model. The loss is computed within each process, but the optimizer acts to update the shared actor-critic model that is used by each process.</p>
+<p><img src="/assets/images/2023-11-12-tackling-more-complex-problems-with-actor-critic-methods/ac-in-process.png" alt="" loading="lazy"></p>
+<p>Each worker will update the shared model parameters asynchronously, whenever it is done running an episode.</p>
+<p><img src="/assets/images/2023-11-12-tackling-more-complex-problems-with-actor-critic-methods/run-ac-method.png" alt="" loading="lazy"></p>
+<p>The actor and critic have a bit of an adversarial relationship since the actions that the agent take affect the loss of the critic, and the critic makes predictions of state values that get incorporated into the return that affects the training loss of the actor. Hence, the overall loss plot may look chaotic despite the fact that the agent is indeed increasing in performance.</p>
+<aside class="editorial-aside"><p>💡 While using an adversarial training like this, the loss will be largely uninformative.</p>
+</aside>
+<h1 id="n-step-actor-critic">N-step actor-critic</h1>
+<p>In Monte Carlo method, we ran a full episode before updating the model parameters. While that makes sense for a simple game, usually we want to be able to make more frequent updates.</p>
+<p>With Monte Carlo full-episode learning, we don’t take advantage of bootstrapping, since there’s nothing to bootstrap. But with 1-step online learning, a lot of bias may be introduced.</p>
+<p>With bootstrapping, we’re making a prediction from a prediction, so the predictions will be better if you’re able to collect more data before making them. And we like bootstrapping because it improves sample efficiency.</p>
+<h1 id="summary">Summary</h1>
+<ul>
+<li>Q-learning learns to predict the discounted rewards given a state and action.</li>
+<li>Policy methods learn a probability distribution over actions given a state.</li>
+<li>Actor-critic models combine a Q-learner with a policy learner.</li>
+<li>Advantage actor-critic learns to compute advantages by comparing the expected value of an action to the reward that was actually observed, so if an action is expected to result in a –1 reward but actually results in a +10 reward, its advantage will be higher than an action that is expected to result in +9 and actually results in +10.</li>
+<li>Multiprocessing is running code on multiple different processors that can operate simultaneously and independently.</li>
+<li>Multithreading is like multitasking; it allows you to run multiple tasks faster by letting the operating system quickly switch between them. When one task is idle (perhaps waiting for a file to download), the operating system can continue working on another task.</li>
+<li>Distributed training works by simultaneously running multiple instances of the environment and a single shared instance of the DRL model; after each time step we compute losses for each individual model, collect the gradients for each copy of the model, and then sum or average them together to update the shared parameters. This lets us do mini-batch training without an experience replay buffer.</li>
+<li>N-step learning is in between fully online learning, which trains 1 step at a time, and fully Monte Carlo learning, which only trains at the end of an episode. N-step learning thus has the advantages of both: the efficiency of 1-step learning and the accuracy of Monte Carlo.</li>
+</ul>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">#深度学习</a><a class="tag-inline" href="/tags/%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0/">#强化学习</a><a class="tag-inline" href="/tags/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/">#人工智能</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2023/11/09/reading/deep-reinforcement-learning-in-action/2023-11-09-learning-to-pick-the-best-policy/"><span class="pager-dir">← 上一篇</span><span class="pager-title">Learning to pick the best policy: Policy gradient methods</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2023/11/25/reading/deep-reinforcement-learning-in-action/2023-11-25-distributional-dqn/"><span class="pager-dir">下一篇 →</span><span class="pager-title">Distributional DQN - Getting the full story</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2023/10/28/reading/deep-reinforcement-learning-in-action/2023-10-28-introduction/">
+          <span class="related-date">2023.10.28</span>
+          <span class="related-title">Introduction</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/10/28/reading/deep-reinforcement-learning-in-action/2023-10-28-modeling-reinforcement-learning-problems/">
+          <span class="related-date">2023.10.28</span>
+          <span class="related-title">Modeling reinforcement learning problems: Markov decision processes</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/11/27/reading/deep-reinforcement-learning-in-action/2023-11-27-curiosity-driven-exploration/">
+          <span class="related-date">2023.11.27</span>
+          <span class="related-title">Curiosity-driven exploration</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/11/09/reading/deep-reinforcement-learning-in-action/2023-11-09-learning-to-pick-the-best-policy/">
+          <span class="related-date">2023.11.09</span>
+          <span class="related-title">Learning to pick the best policy: Policy gradient methods</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/10/29/reading/deep-reinforcement-learning-in-action/2023-10-29-predicting-the-best-states-and-actions/">
+          <span class="related-date">2023.10.29</span>
+          <span class="related-title">Predicting the best states and actions: Deep Q-networks</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/11/25/reading/deep-reinforcement-learning-in-action/2023-11-25-distributional-dqn/">
+          <span class="related-date">2023.11.25</span>
+          <span class="related-title">Distributional DQN - Getting the full story</span>
+          <span class="related-cat">Reading</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2023/11/12/reading/deep-reinforcement-learning-in-action/2023-11-12-tackling-more-complex-problems-with-actor-critic-methods/" data-page-id="2023/11/12/reading/deep-reinforcement-learning-in-action/2023-11-12-tackling-more-complex-problems-with-actor-critic-methods/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 7</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#combining-the-value-and-policy-function">Combining the value and policy function</a></li>
+<li class="toc-item toc-depth-0"><a href="#distributed-training">Distributed training</a></li>
+<li class="toc-item toc-depth-0"><a href="#advantage-actor-critic">Advantage actor-critic</a></li>
+<li class="toc-item toc-depth-1"><a href="#coding-an-actor-critic-model">Coding an actor-critic model</a></li>
+<li class="toc-item toc-depth-1"><a href="#example-for-cartpole">Example for CartPole</a></li>
+<li class="toc-item toc-depth-0"><a href="#n-step-actor-critic">N-step actor-critic</a></li>
+<li class="toc-item toc-depth-0"><a href="#summary">Summary</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

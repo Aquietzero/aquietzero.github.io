@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Search in Complex Environments — NullSpace</title>
+  <meta name="description" content="Local Search and Optimization Problems Local search algorithms operate by searching from a start state to neighboring states, without keeping track of the paths, nor the set of states that have been r…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2023/03/25/reading/ai-a-modern-approach/2023-03-25-search-in-complex-environments/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="Search in Complex Environments — NullSpace" />
+  <meta property="og:description" content="Local Search and Optimization Problems Local search algorithms operate by searching from a start state to neighboring states, without keeping track of the paths, nor the set of states that have been r…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2023/03/25/reading/ai-a-modern-approach/2023-03-25-search-in-complex-environments/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Reading/">Reading</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2023-03-25T00:00:00.000Z">2023.03.25</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>2.6k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 11 分钟</span>
+      </div>
+      <h1 class="article-title">Search in Complex Environments</h1>
+    </header>
+
+    <div class="prose post-body">
+      <h1 id="local-search-and-optimization-problems">Local Search and Optimization Problems</h1>
+<p><strong>Local search</strong> algorithms operate by searching from a start state to neighboring states, without keeping track of the paths, nor the set of states that have been reached. They have two key advantages:</p>
+<ol>
+<li>They use very little memory.</li>
+<li>They can often find reasonable solutions in large or infinite state spaces for which systematic algorithms are unsuitable.</li>
+</ol>
+<p>Local search algorithms can also solve <strong>optimization problems</strong>, in which the aim is to find the best state according to an <strong>objective function</strong>.</p>
+<p>Consider the state of a problem laid out in a <strong>state-space landscape</strong>.</p>
+<p><img src="/assets/images/2023-03-25-search-in-complex-environments/one-dimensional-state-space.png" alt="A one-dimensional state-space landscape in which elevation corresponds to the objective function. The aim is to find the global maximum." loading="lazy"></p>
+<p>A one-dimensional state-space landscape in which elevation corresponds to the objective function. The aim is to find the global maximum.</p>
+<p>then the aim is to find the highest peak—a <strong>global maximum</strong>—and we call the process <strong>hill climbing</strong>. If elevation corresponds to cost, then the aim is to find the lowest valley—a <strong>global minimum</strong>—and we call it <strong>gradient descent</strong>.</p>
+<h2 id="hill-climbing-search">Hill-Climbing Search</h2>
+<p>The <strong>hill-climbing search algorithm</strong> keeps track of one current state and on each iteration moves to the neighboring state with highest value —— that is, it heads in the direction that provides the <strong>steepest ascent</strong>.</p>
+<div class="code-block" data-lang="typescript"><div class="code-block-header"><span class="code-lang">typescript</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-typescript"><span class="hljs-comment">// Hill-Climbing Search Algorithm</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">HillClimbing</span>(<span class="hljs-params"><span class="hljs-attr">problem</span>: <span class="hljs-title class_">Problem</span></span>): <span class="hljs-title class_">State</span> {
+    <span class="hljs-keyword">let</span> current = problem.<span class="hljs-property">initial</span>
+    <span class="hljs-keyword">while</span> (<span class="hljs-literal">true</span>) {
+        <span class="hljs-keyword">const</span> neighbor = <span class="hljs-title class_">HighestValuedSuccessorState</span>(current)
+        <span class="hljs-keyword">if</span> (<span class="hljs-title class_">Value</span>(neighbor) &lt;= <span class="hljs-title class_">Value</span>(current)) <span class="hljs-keyword">return</span> current
+        current = neighbor
+    }
+}
+</code></pre></div>
+<p>Hill climbing is sometimes called <strong>greedy local search</strong>. It can get stuck for any of the following reasons:</p>
+<ul>
+<li><strong>Local maxima</strong>: A local maximum is a peak that is higher than each of its neighboring states but lower than the global maximum. Hill-climbing algorithms that reach the vincity of a local maximum will be drawn upward toward the peak but will then be stuck with nowhere else to go.</li>
+<li><strong>Ridges</strong>: Ridges result in a sequence of local maxima that is very difficult for greedy algorithms to navigate.</li>
+<li><strong>Plateaus</strong>: A plateau is a flat area of the state-space landscape. It can be a flat local maximum, from which no uphill exit exists, or a shoulder, from which progress is possible. A hill-climbing search can get lost wandering on the plateau.</li>
+</ul>
+<p><img src="/assets/images/2023-03-25-search-in-complex-environments/ridge.png" alt="Illustration of why ridges cause difficulties for hill climbing. The grid of states (dark circles) is superimposed on a ridge rising from left to right, creating a sequence of local maxima that are not directly connected to each other. From each local maximum, all the available actions point downhill. Topologies like this are common in low-dimensional state spaces, such as points in a two-dimensional plane. But in state spaces with hundreds or thousands of dimensions, this intuitive picture does not hold, and there are usually at least a few dimensions that make it possible to escape from ridges and plateaus." loading="lazy"></p>
+<p>Many variants of hill climbing have been invented.</p>
+<ul>
+<li><strong>Stochastic hill climbing</strong>: chooses at random from among the uphill moves; the probability of selection can vary with the steepness of the uphill move.</li>
+<li><strong>First-choice hill climbing</strong>: implements stochastic hill climbing by generating successors randomly until one is generated that is better than the current state.</li>
+<li><strong>Random-restart hill climbing</strong>: which conducts a series of hill-climbing searches from randomly generated initial states, until a goal is found.</li>
+</ul>
+<h2 id="simulated-annealing">Simulated Annealing</h2>
+<p>It seems reasonable to try to combine hill climbing with a random walk in a way that yields both efficiency and completeness. The overall structure of the simulated-annealing algorithm is similar to hill climbing. Instead of picking the best move, however, it picks a random move. If the move improves the situation, it is always accepted. Otherwise, the algorithm accepts the move with some probability less than 1. The probability decreases exponentially with the “badness” of the move —— the amount <span class="math-inline">$\Delta E$</span> by which the evaluation is worsened. The probability also decreases as the “temperature” <span class="math-inline">$T$</span> goes down: “bad” moves are more likely to be allowed at the start when <span class="math-inline">$T$</span> is high, and they become more unlikely as <span class="math-inline">$T$</span> decreases. If the schedule lowers <span class="math-inline">$T$</span> to <span class="math-inline">$0$</span> slowly enough, then a property of the Boltzmann distribution, <span class="math-inline">$e^{\Delta E / T}$</span>, is that all the probability is concentrated on the global maxima, which the algorithm will find with probability approaching 1.</p>
+<div class="code-block" data-lang="typescript"><div class="code-block-header"><span class="code-lang">typescript</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-typescript"><span class="hljs-comment">// Simulated-Annealing Algorithm</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">SimulatedAnnealing</span>(<span class="hljs-params"><span class="hljs-attr">problem</span>: <span class="hljs-title class_">Problem</span>, schedule</span>): <span class="hljs-title class_">State</span> {
+    <span class="hljs-keyword">let</span> current = problem.<span class="hljs-property">initial</span>
+    <span class="hljs-keyword">let</span> t = <span class="hljs-number">0</span>
+    <span class="hljs-keyword">while</span> (<span class="hljs-literal">true</span>) {
+        t += <span class="hljs-number">1</span>
+        <span class="hljs-keyword">const</span> T = <span class="hljs-title function_">schedule</span>(t)
+        <span class="hljs-keyword">if</span> (T === <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> current
+        <span class="hljs-keyword">const</span> next = <span class="hljs-title class_">RandomlySelectedSuccessor</span>(current)
+        <span class="hljs-keyword">const</span> deltaE = <span class="hljs-title class_">Value</span>(current) - <span class="hljs-title class_">Value</span>(next)
+        <span class="hljs-keyword">if</span> (deltaE &gt; <span class="hljs-number">0</span>) {
+            current = next
+        } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (<span class="hljs-title class_">Math</span>.<span class="hljs-title function_">random</span>() &lt; <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">pow</span>(<span class="hljs-title class_">Math</span>.<span class="hljs-property">E</span>, deltaE / T)) {
+            current = next
+        }
+    }
+}
+</code></pre></div>
+<p>The <code>schedule</code> input determines the value of the “temperature” <span class="math-inline">$T$</span> as a function of time.</p>
+<h2 id="local-beam-search">Local Beam Search</h2>
+<p>The <strong>local beam search</strong> algorithm keeps track of <span class="math-inline">$k$</span> states rather than just one. It begins with <span class="math-inline">$k$</span> randomly generated states. At each step, all the successors of all <span class="math-inline">$k$</span> states are generated. If any one is a goal, the algorithm halts. Otherwise, it selects the <span class="math-inline">$k$</span> best successors from the complete list and repeats.</p>
+<h2 id="evolutionary-algorithms">Evolutionary Algorithms</h2>
+<p><strong>Evolutionary algorithms</strong> can be seen as variants of stochastic beam search that are explicitly motivated by the metaphor of natural selection in biology: there is a population of individuals (states), in which the fittest (highest value) individuals produce offspring (successor states) that populate the next generation, a process called <strong>recombination</strong>.</p>
+<p><img src="/assets/images/2023-03-25-search-in-complex-environments/generic-algo.png" alt="A genetic algorithm, illustrated for digit strings representing 8-queens states. The initial population in (a) is ranked by a fitness function in (b) resulting in pairs for mating in (c). They produce offspring in (d), which are subject to mutation in (e)." loading="lazy"></p>
+<p>A genetic algorithm, illustrated for digit strings representing 8-queens states. The initial population in (a) is ranked by a fitness function in (b) resulting in pairs for mating in (c). They produce offspring in (d), which are subject to mutation in (e).</p>
+<p>There are endless forms of evolutionary algorithms, varying in the following ways:</p>
+<ul>
+<li>The size of population.</li>
+<li>The representation of each individual. In <strong>genetic algorithms</strong>, each individual is a string over a finite alphabet (often a Boolean string). In <strong>genetic programming</strong> an individual is a computer program.</li>
+<li>The mixing number, <span class="math-inline">$\rho$</span>, which is the number of parents that come together to form offspring. The most common case is <span class="math-inline">$\rho = 2$</span>: two parents combine their “genes” to form offspring.</li>
+<li>The <strong>selection</strong> process for selecting the individuals who will become the parents of the next generation.</li>
+<li>The <strong>recombination</strong> procedure. One common approach is to randomly select a crossover point to split each of the parent strings, and recombine the parts to form two children.</li>
+<li>The <strong>mutation rate</strong>, which determines how often offspring have random mutations to their representation.</li>
+<li>The makeup of the next generation. It can include a few top-scoring parents from the previous generation (<strong>elitism</strong>). The practice of <strong>culling</strong>, in which all individuals below a given threshold are discarded, can lead to a speedup.</li>
+</ul>
+<div class="code-block" data-lang="typescript"><div class="code-block-header"><span class="code-lang">typescript</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-typescript"><span class="hljs-comment">// Genetic Algorithm</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">GeneticAlgorithm</span>(<span class="hljs-params">population, fitness</span>): <span class="hljs-title class_">Individual</span> {
+    <span class="hljs-keyword">do</span> {
+        <span class="hljs-keyword">const</span> weights = <span class="hljs-title class_">WeightedBy</span>(population, fitness)
+        <span class="hljs-keyword">const</span> population2 = []
+        <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">0</span>; i &lt; population.<span class="hljs-title function_">size</span>(); ++i) {
+            <span class="hljs-keyword">const</span> [parent1, parent2] = <span class="hljs-title class_">RandomChoices</span>(population, weights, <span class="hljs-number">2</span>)
+            <span class="hljs-keyword">let</span> child = <span class="hljs-title class_">Reproduce</span>(parent1, parent2)
+            <span class="hljs-keyword">if</span> (<span class="hljs-title class_">SmallRandomProbability</span>) {
+                child = <span class="hljs-title class_">Mutate</span>(child)
+            }
+            population2.<span class="hljs-title function_">push</span>(child)
+        }
+        population = population2
+    } <span class="hljs-keyword">while</span> (<span class="hljs-title class_">SomeIndividualIsFitEnough</span> || <span class="hljs-title class_">EnoughTimeHasElapsed</span>)
+
+    <span class="hljs-keyword">return</span> population.<span class="hljs-title function_">best</span>({ <span class="hljs-attr">orderBy</span>: fitness })
+}
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">Reproduce</span>(<span class="hljs-params">parent1, parent2</span>): <span class="hljs-title class_">Individual</span> {
+    <span class="hljs-keyword">const</span> n = parent1.<span class="hljs-property">length</span>
+    <span class="hljs-keyword">const</span> c = <span class="hljs-title class_">Random</span>(<span class="hljs-number">1</span>, n)
+    <span class="hljs-keyword">return</span> [
+        parent1.<span class="hljs-title function_">substring</span>(<span class="hljs-number">1</span>, c),
+        parent2.<span class="hljs-title function_">substring</span>(c + <span class="hljs-number">1</span>, n)
+    ].<span class="hljs-title function_">join</span>(<span class="hljs-string">&#x27;&#x27;</span>)
+}
+</code></pre></div>
+<p>Genetic algorithms work best when schemas correspond to meaningful components of a solution.</p>
+<h1 id="local-search-in-continuous-spaces">Local Search in Continuous Spaces</h1>
+<p>A continuous action space has an infinite branching factor. In general, states are defined by an <span class="math-inline">$n$</span>-dimensional vector of variables, <span class="math-inline">$\textbf{x}$</span>. One way to deal with a continuous state space is to <strong>discretize</strong> it.</p>
+<p>Methods that measure progress by the change in the value of the objective function between two nearby points are called <strong>empirical gradient methods</strong>. Empirical gradient search is the same as steepest-ascent hill climbing in a discretized version of the state space.</p>
+<p>Often we have an objective function expressed in a mathematical form such that we can use calculus to solve the problem by analytically rather than empirically. Many methods attempt to use the <strong>gradient</strong> of the landscape to find a maximum. The gradient of the objective function is a vector <span class="math-inline">$\nabla f$</span> that gives the magnitude and direction of the steepest slope.</p>
+<p>In some cases, we can find a maximum by solving the equation <span class="math-inline">$\nabla f = 0$</span>.</p>
+<p>For many problems, the most effective algorithm is the <strong>Newton-Raphson method</strong>. This is a general technique for finding roots of functions —— that is, solving equations of the form <span class="math-inline">$g(x) = 0$</span>. It works by computing a new estimate for the root <span class="math-inline">$x$</span> according to <strong>Newton’s formula</strong></p>
+<div class="math-display">$$
+x \gets x - g(x)/g&#39;(x)
+$$</div>
+<p>To find a maximum or minimum of <span class="math-inline">$f$</span>, we need to find <span class="math-inline">$\textbf{x}$</span> such that the gradient is a zero vector. Thus the update equation becomes</p>
+<div class="math-display">$$
+\textbf{x} \gets \textbf{x} - \textbf{H}_f^{-1}(\textbf{x})\nabla f(\textbf{x})
+$$</div>
+<p>where <span class="math-inline">$\textbf{H}_f(\textbf{x})$</span> is the <strong>Hessian</strong> matrix of second derivatives, whose elements <span class="math-inline">$H_{ij}$</span> are given by <span class="math-inline">$\partial^2 f / \partial x_i \partial x_j$</span>.</p>
+<p>An optimization problem is constrained if solutions must satisfy some hard constraints on the values of the variables. The best-known category is that of linear programming problems, in which constriants must be linear inequalities forming a <strong>convex set</strong> and the objective function is also linear.</p>
+<h1 id="search-with-nondeterministic-actions">Search with Nondeterministic Actions</h1>
+<p>When the environment is nondeterministic, the agent doesn’t know what state it transitions to after taking an action. That means that rather then thinking “I’m in state <span class="math-inline">$s_1$</span> and if I do action <span class="math-inline">$a$</span> I’ll end up in state <span class="math-inline">$s_2$</span>” an agent will now be thinking “I’m either in state <span class="math-inline">$s_1$</span>  or <span class="math-inline">$s_3$</span>, and if I do action <span class="math-inline">$a$</span> I’ll end up in state <span class="math-inline">$s_2, s_4$</span> or <span class="math-inline">$s_5$</span>”.</p>
+<p>A set of physical states that the agent believes are possible a <strong>belief state</strong>. In partially observable and nondeterministic environments, the solution to a problem is no longer a sequence, but rather a <strong>conditional plan</strong> that specifies what to do depending on what percepts agent receives while executing the plan.</p>
+<p>A conditional plan can contain <strong>if-then-else steps</strong>; this means that solutions are trees rather than sequences.</p>
+<h2 id="and-or-search-trees">AND-OR Search Trees</h2>
+<p>In a deterministic environment, the only branching is introduced by the agent’s own choices in each state: I can do this action or that action. These nodes are called <strong>OR nodes</strong>. In a nondeterministic environment, branching is also introduced by the environment’s choice of outcome for each action. These are called <strong>AND nodes</strong>.</p>
+<p><img src="/assets/images/2023-03-25-search-in-complex-environments/and-or-search-trees.png" alt="The first two levels of the search tree for the erratic vacuum world. State nodes are OR nodes where some action must be chosen. At the AND nodes, shown as circles, every outcome must be handled, as indicated by the arc linking the outgoing branches. The solution found is shown in bold lines." loading="lazy"></p>
+<p>The first two levels of the search tree for the erratic vacuum world. State nodes are OR nodes where some action must be chosen. At the AND nodes, shown as circles, every outcome must be handled, as indicated by the arc linking the outgoing branches. The solution found is shown in bold lines.</p>
+<p>A solution for an AND-OR search problem is a subtree of a complete search tree that</p>
+<ol>
+<li>has a goal node at every leaf.</li>
+<li>specifies one action at each of its OR nodes.</li>
+<li>includes every outcome branch at each of its AND nodes.</li>
+</ol>
+<hr>
+<div class="code-block" data-lang="typescript"><div class="code-block-header"><span class="code-lang">typescript</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-typescript"><span class="hljs-comment">// Depth-First Algorithm for AND-OR Graph Search</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">AND_OR_Search</span>(<span class="hljs-params">
+    <span class="hljs-attr">problem</span>: <span class="hljs-title class_">Problem</span>
+</span>): <span class="hljs-title class_">ConditionalPlan</span> | <span class="hljs-title class_">Failure</span> {
+    <span class="hljs-keyword">return</span> <span class="hljs-title function_">OR_Search</span>(problem, problem.<span class="hljs-property">initial</span>, [])
+}
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">OR_Search</span>(<span class="hljs-params">
+    <span class="hljs-attr">problem</span>: <span class="hljs-title class_">Problem</span>, <span class="hljs-attr">state</span>: <span class="hljs-title class_">State</span>, <span class="hljs-attr">path</span>: <span class="hljs-title class_">State</span>[]
+</span>): <span class="hljs-title class_">ConditionalPlan</span> | <span class="hljs-title class_">Failure</span> {
+    <span class="hljs-keyword">if</span> (problem.<span class="hljs-title function_">isGoal</span>(state)) <span class="hljs-keyword">return</span> <span class="hljs-title class_">EmptyPlan</span>
+    <span class="hljs-keyword">if</span> (<span class="hljs-title class_">IsCycle</span>(state, path)) <span class="hljs-keyword">return</span> <span class="hljs-title class_">Failure</span>
+
+    problem.<span class="hljs-title function_">actions</span>(state).<span class="hljs-title function_">forEach</span>(<span class="hljs-function"><span class="hljs-params">action</span> =&gt;</span> {
+        <span class="hljs-keyword">const</span> plan = <span class="hljs-title function_">AND_Search</span>(
+            problem,
+            <span class="hljs-title class_">Results</span>(state, action),
+            [state, ...path]
+        )
+        <span class="hljs-keyword">if</span> (plan !== <span class="hljs-title class_">Failure</span>) <span class="hljs-keyword">return</span> [action, ...plan]
+    })
+
+    <span class="hljs-keyword">return</span> <span class="hljs-title class_">Failure</span>
+}
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">AND_Search</span>(<span class="hljs-params">
+    <span class="hljs-attr">problem</span>: <span class="hljs-title class_">Problem</span>, <span class="hljs-attr">states</span>: <span class="hljs-title class_">State</span>[], <span class="hljs-attr">path</span>: <span class="hljs-title class_">State</span>[]
+</span>): <span class="hljs-title class_">ConditionalPlan</span> | <span class="hljs-title class_">Failure</span> {
+    <span class="hljs-keyword">const</span> plan = {}
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">let</span> i = <span class="hljs-number">0</span>; i &lt; states.<span class="hljs-property">length</span>; ++i) {
+        <span class="hljs-keyword">const</span> state = states[i]
+        <span class="hljs-keyword">const</span> planI = <span class="hljs-title function_">OR_Search</span>(problem, state, path)
+        <span class="hljs-keyword">if</span> (planI === <span class="hljs-title class_">Failure</span>) <span class="hljs-keyword">return</span> <span class="hljs-title class_">Failure</span>
+
+        plan[state] = planI
+    }
+    <span class="hljs-keyword">return</span> plan
+}
+</code></pre></div>
+<h1 id="search-in-partially-observable-environments">Search in Partially Observable Environments</h1>
+<p>In a partially observable environment, the agent’s percepts are not enough to pin down the exact state. That means that some of the agent’s actions will be aimed at reducing uncertainty about the current state.</p>
+<h2 id="searching-with-no-observation">Searching with no Observation</h2>
+<p>When the agent’s percepts provide no information at all, we have what is called a <strong>sensorless</strong> problem (or a <strong>conformant</strong> problem). Sometimes a sensorless plan is better even when a conditional plan with sensing is available.</p>
+<p>The solution to a sensorless problem is a sequence of actions, not a conditional plan. But we search in the space of belief states rather than physical states. In belief-state space, the problem is <strong>fully observable</strong> because the agent always knows its own belief state.</p>
+<p>The belief-state problem has the following components:</p>
+<ul>
+<li><strong>States</strong>: The belief-state space contains every possible subset of the physical states. If <span class="math-inline">$P$</span> has <span class="math-inline">$N$</span> states, then the belief-state problem has <span class="math-inline">$2^N$</span> belief state.</li>
+<li><strong>Initial state</strong>: Typically the belief state consisting of all states in <span class="math-inline">$P$</span>.</li>
+<li><strong>Actions</strong>: Suppose the agent is in belief state <span class="math-inline">$b = \{ s_1, s_2\}$</span>, but <span class="math-inline">$\text{ACTIONS}_P(s_1) \neq \text{ACTIONS}_P(s_2)$</span>; then the agent is unsure of which actions are legal. If we assume that illegal actions have no effect on the environment, then it is safe to take the union of all the actions in any of the physical states in the current belief state <span class="math-inline">$b$</span>:</li>
+</ul>
+<div class="math-display">$$
+    \text{ACTIONS}(b) = \bigcup_{s \in b} \text{ACTIONS}_P(s)
+    $$</div>
+<pre><code>On the other hand, if an illegal action might lead to catastrophe, it is safer to allow only the intersection, that is, the set of actions legal in all the states.
+</code></pre>
+<ul>
+<li><strong>Transition model</strong>: For deterministic actions, the new belief state has one result state for each of the current possible states:</li>
+</ul>
+<div class="math-display">$$
+    b&#39; = \text{RESULT}(b, a) = \{s&#39;: s&#39; = \text{RESULT}_P(s, a) \text{and}  s\in b\}
+    $$</div>
+<pre><code>With nondeterminism, the new belief state consists of all the possible results of appliying the action to any of the states in the current belief state:
+</code></pre>
+<div class="math-display">$$
+    \begin{align}
+    b&#39; = \text{RESULT}(b, a) &amp;= \{s&#39;: s&#39; = \text{RESULT}_P(s, a) \text{and}  s\in b\} \\
+    &amp;= \bigcup_{s in b} \text{RESULT}_P(s, a)
+    \end{align}
+    $$</div>
+<pre><code>The size of <span class="math-inline">$b&#39;$</span> will be the same or smaller than <span class="math-inline">$b$</span> for deterministic actions, but may be larger than <span class="math-inline">$b$</span> with nondeterministic actions.
+</code></pre>
+<ul>
+<li><strong>Goal test</strong>: The agent necessarily achieves the goal if every state satisfies <span class="math-inline">$\text{IS-GOAL}_P(s)$</span>. We aim to necessarily achieven the goal.</li>
+<li><strong>Action cost</strong>: If the same action can have different costs in different states, then the cost of taking an action in a given belief state could be one of serveral values.</li>
+</ul>
+<h2 id="searching-in-partially-observable-environments">Searching in Partially Observable Environments</h2>
+<p>Many problems cannot be solved without sensing. For a partially observable problem, the problem specification will specify a <span class="math-inline">$\text{PERCEPT}(s)$</span> function that resturns the percept received by the agent in a given state. If sensing is non-deterministic, then we can use a <span class="math-inline">$\text{PERCEPTS}$</span> function that returns a set of possible percepts.</p>
+<p>The transition model between belief states for partially observable problems can be thought as occuring in three states.</p>
+<ul>
+<li>The <strong>prediction stage</strong> computes the belief state resulting from the action, <span class="math-inline">$\hat{b} = \text{RESULT}(b, a)$</span>.</li>
+<li>The <strong>possible percepts stage</strong> computes the set of percepts that could be observed in the predicted belief state:</li>
+</ul>
+<div class="math-display">$$
+    \text{POSSIBLE-PERCEPTS}(\hat{b}) = \{o: o = \text{PERCEPT}(s) \text{ and } s \in \hat{b}\}
+    $$</div>
+<ul>
+<li>The <strong>update stage</strong> computes, for each possible percept, the belief state that would result from the percept. The updated belief state <span class="math-inline">$b_o$</span> is the set of states in <span class="math-inline">$\hat{b}$</span> that could have produced the percept:</li>
+</ul>
+<div class="math-display">$$
+    b_o = \text{UPDATE}(\hat{b}, o) = \{s: o = \text{PERCEPT}(s)\text{ and } s \in \hat{b}\}
+    $$</div>
+<p>Putting these three stages together, we obtain the possible belief state resulting from a given action and the subsequent possible percepts:</p>
+<div class="math-display">$$
+\text{RESULTS}(b, a) = \{b_o: b_o = \text{UPDATE}(\text{PREDICT(b, a)}, o) \text{ and } o \in \text{POSSIBLE-PERCEPTS}(\text{PREDICT}(b, a))\}
+$$</div>
+<h2 id="solving-partially-observable-problems">Solving Partially Observable Problems</h2>
+<p>The AND-OR search algorithm can be applied directly to derive a solution.</p>
+<h1 id="online-search-agents-and-unknown-environments">Online Search Agents and Unknown Environments</h1>
+<p>So far we have concentrated on agents that use <strong>offline search</strong> algorithms. They compute a complete solution before taking their first action. In contract, an <strong>online search</strong> agent interleaves computation and action: first it takes an action, then it observes the environment and computes the next action.</p>
+<h2 id="online-search-problems">Online Search Problems</h2>
+<p>An online search problem is solved by interleaving computation, sensing and acting. Assuming the environment is fully observable and stipulate that the agent knows only the following:</p>
+<ul>
+<li><span class="math-inline">$\text{ACTIONS}(s)$</span>, the legal actions in state <span class="math-inline">$s$</span>.</li>
+<li><span class="math-inline">$c(s, a, s&#39;)$</span>, the cost of applying action <span class="math-inline">$a$</span> in state <span class="math-inline">$s$</span> to arrive at state <span class="math-inline">$s&#39;$</span>. Note that this cannot be used until the agent knows that <span class="math-inline">$s&#39;$</span> is the outocme.</li>
+<li><span class="math-inline">$\text{IS-GOAL}(s)$</span>, the goal test.</li>
+</ul>
+<p>It is common to compare the cost that the agent incurs as it travels with the path cost the agent would incur if it knew the search space in advance —— that is, the optimal path in the known environment. In the language of online algorithms, this comparison is called the <strong>competitive ratio</strong>.</p>
+<p>Online explorers are vulnerable to <strong>dead ends</strong>: states from which no goal state is reachable. <strong>In general, no algorithm can avoid dead ends in all state spaces</strong>.</p>
+<p><img src="/assets/images/2023-03-25-search-in-complex-environments/two-state-space.png" alt="(a) Two state spaces that might lead an online search agent into a dead end. Any given agent will fail in at least one of these spaces. (b) A two-dimensional environment that can cause an online search agent to follow an arbitrarily inefficient route to the goal. Whichever choice the agent makes, the adversary blocks that route with another long, thin wall, so that the path followed is much longer than the best possible path." loading="lazy"></p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/AI/">#AI</a><a class="tag-inline" href="/tags/%E6%90%9C%E7%B4%A2/">#搜索</a><a class="tag-inline" href="/tags/%E6%96%B9%E6%B3%95%E8%AE%BA/">#方法论</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2023/03/23/reading/ai-a-modern-approach/2023-03-23-solving-problems-by-searching/"><span class="pager-dir">← 上一篇</span><span class="pager-title">Solving Problems by Searching</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2023/04/23/reading/ai-a-modern-approach/2023-04-23-first-order-logic/"><span class="pager-dir">下一篇 →</span><span class="pager-title">First-Order Logic</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2023/03/23/reading/ai-a-modern-approach/2023-03-23-solving-problems-by-searching/">
+          <span class="related-date">2023.03.23</span>
+          <span class="related-title">Solving Problems by Searching</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/03/08/reading/ai-a-modern-approach/index/">
+          <span class="related-date">2023.03.08</span>
+          <span class="related-title">AI: A Modern Approach</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/03/08/reading/ai-a-modern-approach/2023-03-08-intelligent-agents/">
+          <span class="related-date">2023.03.08</span>
+          <span class="related-title">Intelligent Agents</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/05/10/reading/ai-a-modern-approach/2023-05-10-logical-agent/">
+          <span class="related-date">2023.05.10</span>
+          <span class="related-title">Logical Agents</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/06/13/reading/ai-a-modern-approach/2023-06-13-quantifying-uncertainty/">
+          <span class="related-date">2023.06.13</span>
+          <span class="related-title">Quantifying Uncertainty</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/05/18/reading/ai-a-modern-approach/2023-05-18-inference-in-first-order-logic/">
+          <span class="related-date">2023.05.18</span>
+          <span class="related-title">Inference in First-Order Logic</span>
+          <span class="related-cat">Reading</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2023/03/25/reading/ai-a-modern-approach/2023-03-25-search-in-complex-environments/" data-page-id="2023/03/25/reading/ai-a-modern-approach/2023-03-25-search-in-complex-environments/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 14</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#local-search-and-optimization-problems">Local Search and Optimization Problems</a></li>
+<li class="toc-item toc-depth-1"><a href="#hill-climbing-search">Hill-Climbing Search</a></li>
+<li class="toc-item toc-depth-1"><a href="#simulated-annealing">Simulated Annealing</a></li>
+<li class="toc-item toc-depth-1"><a href="#local-beam-search">Local Beam Search</a></li>
+<li class="toc-item toc-depth-1"><a href="#evolutionary-algorithms">Evolutionary Algorithms</a></li>
+<li class="toc-item toc-depth-0"><a href="#local-search-in-continuous-spaces">Local Search in Continuous Spaces</a></li>
+<li class="toc-item toc-depth-0"><a href="#search-with-nondeterministic-actions">Search with Nondeterministic Actions</a></li>
+<li class="toc-item toc-depth-1"><a href="#and-or-search-trees">AND-OR Search Trees</a></li>
+<li class="toc-item toc-depth-0"><a href="#search-in-partially-observable-environments">Search in Partially Observable Environments</a></li>
+<li class="toc-item toc-depth-1"><a href="#searching-with-no-observation">Searching with no Observation</a></li>
+<li class="toc-item toc-depth-1"><a href="#searching-in-partially-observable-environments">Searching in Partially Observable Environments</a></li>
+<li class="toc-item toc-depth-1"><a href="#solving-partially-observable-problems">Solving Partially Observable Problems</a></li>
+<li class="toc-item toc-depth-0"><a href="#online-search-agents-and-unknown-environments">Online Search Agents and Unknown Environments</a></li>
+<li class="toc-item toc-depth-1"><a href="#online-search-problems">Online Search Problems</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

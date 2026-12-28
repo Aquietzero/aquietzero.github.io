@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>球，物体，法向量，抗锯齿 — NullSpace</title>
+  <meta name="description" content="球 位于坐标原点的球的方程为 x^2 + y^2 + z^2 = R^2，如果给定一个点在球内，则有 x^2 + y^2 + z^2 &lt; R^2，反之则在球外。如果将球的方程写成向量形式，令 \textbf{P} 为球上一点，\textbf{C} 为圆心，则有 满足方程的点 \textbf{P} 在球上。所以对于光线的点 \textbf{P}(t)，如果满足方程，则在球上。代入球方程并展开，有 上…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2024/10/13/reading/ray-tracing-in-one-weekend/2024-10-13-%E7%90%83-%E7%89%A9%E4%BD%93-%E6%B3%95%E5%90%91%E9%87%8F-%E6%8A%97%E9%94%AF%E9%BD%BF/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="球，物体，法向量，抗锯齿 — NullSpace" />
+  <meta property="og:description" content="球 位于坐标原点的球的方程为 x^2 + y^2 + z^2 = R^2，如果给定一个点在球内，则有 x^2 + y^2 + z^2 &lt; R^2，反之则在球外。如果将球的方程写成向量形式，令 \textbf{P} 为球上一点，\textbf{C} 为圆心，则有 满足方程的点 \textbf{P} 在球上。所以对于光线的点 \textbf{P}(t)，如果满足方程，则在球上。代入球方程并展开，有 上…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2024/10/13/reading/ray-tracing-in-one-weekend/2024-10-13-%E7%90%83-%E7%89%A9%E4%BD%93-%E6%B3%95%E5%90%91%E9%87%8F-%E6%8A%97%E9%94%AF%E9%BD%BF/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Reading/">Reading</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2024-10-13T00:00:00.000Z">2024.10.13</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.2k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 3 分钟</span>
+      </div>
+      <h1 class="article-title">球，物体，法向量，抗锯齿</h1>
+    </header>
+
+    <div class="prose post-body">
+      <h1 id="球">球</h1>
+<p>位于坐标原点的球的方程为 <span class="math-inline">$x^2 + y^2 + z^2 = R^2$</span>，如果给定一个点在球内，则有 <span class="math-inline">$x^2 + y^2 + z^2 &lt; R^2$</span>，反之则在球外。如果将球的方程写成向量形式，令 <span class="math-inline">$\textbf{P}$</span> 为球上一点，<span class="math-inline">$\textbf{C}$</span> 为圆心，则有</p>
+<div class="math-display">$$
+(\textbf{P} - \textbf{C}) \cdot (\textbf{P} - \textbf{C}) = r^2
+$$</div>
+<p>满足方程的点 <span class="math-inline">$\textbf{P}$</span> 在球上。所以对于光线的点 <span class="math-inline">$\textbf{P}(t)$</span>，如果满足方程，则在球上。代入球方程并展开，有</p>
+<div class="math-display">$$
+\begin{align}
+&amp; (\textbf{P}(t) - \textbf{C}) \cdot (\textbf{P}(t) - \textbf{C}) = r^2 \\
+&amp; (\textbf{A} + t\textbf{b} - \textbf{C}) \cdot (\textbf{A} + t\textbf{b} - \textbf{C}) = r^2 \\
+&amp; t^2 \textbf{b} \cdot \textbf{b} + 2t \textbf{b} \cdot (\textbf{A} - \textbf{C}) + (\textbf{A} - \textbf{C})\cdot (\textbf{A} - \textbf{C}) - r^2 = 0
+\end{align}
+$$</div>
+<p>上面是一个简单的一元二次方程，如果无解，则光线与球没有相交，如果有一个解，则光线与球相切，如果有两个解，则光线穿过球。</p>
+<p>根据这个判别式是否大于 0 可以简单实现光线与球相交的函数。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">hitSphere</span><span class="hljs-params">(<span class="hljs-type">const</span> Point3&amp; center, <span class="hljs-type">double</span> radius, <span class="hljs-type">const</span> Ray&amp; r)</span> </span>{
+    Vec3 oc = r.<span class="hljs-built_in">origin</span>() - center;
+    <span class="hljs-keyword">auto</span> a = <span class="hljs-built_in">dot</span>(r.<span class="hljs-built_in">direction</span>(), r.<span class="hljs-built_in">direction</span>());
+    <span class="hljs-keyword">auto</span> b = <span class="hljs-number">2.0</span> * <span class="hljs-built_in">dot</span>(oc, r.<span class="hljs-built_in">direction</span>());
+    <span class="hljs-keyword">auto</span> c = <span class="hljs-built_in">dot</span>(oc, oc) - radius * radius;
+    <span class="hljs-keyword">auto</span> discriminant = b*b - <span class="hljs-number">4</span>*a*c;
+    <span class="hljs-keyword">return</span> (discriminant &gt; <span class="hljs-number">0</span>);
+}
+</code></pre></div>
+<p>如果相交则返回红色，可以得到下面的渲染结果。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-function">Color <span class="hljs-title">rayColor</span><span class="hljs-params">(<span class="hljs-type">const</span> Ray&amp; r)</span> </span>{
+    <span class="hljs-keyword">if</span> (<span class="hljs-built_in">hitSphere</span>(<span class="hljs-built_in">Point3</span>(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">-1</span>), <span class="hljs-number">0.5</span>, r)) {
+        <span class="hljs-keyword">return</span> <span class="hljs-built_in">Color</span>(<span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>);
+    }
+    Vec3 unitDirection = <span class="hljs-built_in">unitVector</span>(r.<span class="hljs-built_in">direction</span>());
+    <span class="hljs-keyword">auto</span> t = <span class="hljs-number">0.5</span> * (unitDirection.<span class="hljs-built_in">y</span>() + <span class="hljs-number">1.0</span>);
+    <span class="hljs-keyword">return</span> (<span class="hljs-number">1.0</span>-t) * <span class="hljs-built_in">Color</span>(<span class="hljs-number">1.0</span>, <span class="hljs-number">1.0</span>, <span class="hljs-number">1.0</span>) + t*<span class="hljs-built_in">Color</span>(<span class="hljs-number">0.5</span>, <span class="hljs-number">0.7</span>, <span class="hljs-number">1.0</span>);
+}
+</code></pre></div>
+<p><img src="/assets/images/2024-10-13-%E7%90%83-%E7%89%A9%E4%BD%93-%E6%B3%95%E5%90%91%E9%87%8F-%E6%8A%97%E9%94%AF%E9%BD%BF/3-basic-sphere.png" alt="" loading="lazy"></p>
+<h1 id="法向量">法向量</h1>
+<p>每个物体有光影的变化，是因为光照射到物体的时候会有不同方向的反射，而法向量是一个垂直于物体表面的向量，可以通过这个法向量与光线的夹角来表现出这种光影。</p>
+<p>一般习惯是会让这些面法向量为单位向量。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-function"><span class="hljs-type">double</span> <span class="hljs-title">hitSphere</span><span class="hljs-params">(<span class="hljs-type">const</span> Point3&amp; center, <span class="hljs-type">double</span> radius, <span class="hljs-type">const</span> Ray&amp; r)</span> </span>{
+    Vec3 oc = r.<span class="hljs-built_in">origin</span>() - center;
+    <span class="hljs-keyword">auto</span> a = <span class="hljs-built_in">dot</span>(r.<span class="hljs-built_in">direction</span>(), r.<span class="hljs-built_in">direction</span>());
+    <span class="hljs-keyword">auto</span> b = <span class="hljs-number">2.0</span> * <span class="hljs-built_in">dot</span>(oc, r.<span class="hljs-built_in">direction</span>());
+    <span class="hljs-keyword">auto</span> c = <span class="hljs-built_in">dot</span>(oc, oc) - radius * radius;
+    <span class="hljs-keyword">auto</span> discriminant = b*b - <span class="hljs-number">4</span>*a*c;
+
+    <span class="hljs-keyword">if</span> (discriminant &lt; <span class="hljs-number">0</span>) {
+        <span class="hljs-keyword">return</span> <span class="hljs-number">-1.0</span>;
+    } <span class="hljs-keyword">else</span> {
+        <span class="hljs-keyword">return</span> (-b - <span class="hljs-built_in">sqrt</span>(discriminant)) / (<span class="hljs-number">2.0</span>*a);
+    }
+}
+
+<span class="hljs-function">Color <span class="hljs-title">rayColor</span><span class="hljs-params">(<span class="hljs-type">const</span> Ray&amp; r)</span> </span>{
+    <span class="hljs-keyword">auto</span> t = <span class="hljs-built_in">hitSphere</span>(<span class="hljs-built_in">Point3</span>(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">-1</span>), <span class="hljs-number">0.5</span>, r);
+    <span class="hljs-keyword">if</span> (t &gt; <span class="hljs-number">0.0</span>) {
+        Vec3 N = <span class="hljs-built_in">unitVector</span>(r.<span class="hljs-built_in">at</span>(t) - <span class="hljs-built_in">Vec3</span>(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">-1</span>));
+        <span class="hljs-keyword">return</span> <span class="hljs-number">0.5</span>*<span class="hljs-built_in">Color</span>(N.<span class="hljs-built_in">x</span>() + <span class="hljs-number">1</span>, N.<span class="hljs-built_in">y</span>() + <span class="hljs-number">1</span>, N.<span class="hljs-built_in">z</span>() + <span class="hljs-number">1</span>);
+    }
+    Vec3 unitDirection = <span class="hljs-built_in">unitVector</span>(r.<span class="hljs-built_in">direction</span>());
+    t = <span class="hljs-number">0.5</span> * (unitDirection.<span class="hljs-built_in">y</span>() + <span class="hljs-number">1.0</span>);
+    <span class="hljs-keyword">return</span> (<span class="hljs-number">1.0</span>-t) * <span class="hljs-built_in">Color</span>(<span class="hljs-number">1.0</span>, <span class="hljs-number">1.0</span>, <span class="hljs-number">1.0</span>) + t*<span class="hljs-built_in">Color</span>(<span class="hljs-number">0.5</span>, <span class="hljs-number">0.7</span>, <span class="hljs-number">1.0</span>);
+}
+</code></pre></div>
+<p>上面的代码将光线与球的交点直接计算出来，如果判别式大于 0，则用求根公式直接计算出 <code>t</code>，然后用 <code>t</code> 计算交点，用交点与圆心的向量作为法向量，然后先简单用法向量作为颜色（因为目前没有光源）。由此得到下面的结果。</p>
+<p><img src="/assets/images/2024-10-13-%E7%90%83-%E7%89%A9%E4%BD%93-%E6%B3%95%E5%90%91%E9%87%8F-%E6%8A%97%E9%94%AF%E9%BD%BF/4-surface-normals-on-sphere.png" alt="" loading="lazy"></p>
+<h1 id="物体">物体</h1>
+<h2 id="对可击中物体的抽象">对可击中物体的抽象</h2>
+<p>世界中的物体其实都可以被光线“击中”，可以对这些可击中物体进行抽象，这样后面光线追踪的目标就是这些可击中物体，对这个抽象类进行派生，得到各种各样不同的物体，比如球体，立方体，甚至复杂模型等。</p>
+<p>下面是对简单可击中物体的定义。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// hittable.h</span>
+<span class="hljs-meta">#<span class="hljs-keyword">ifndef</span> HITTABLE_H</span>
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> HITTABLE_H</span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;ray.h&quot;</span></span>
+
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">HitRecord</span> {
+    point3 p;
+    vec3 normal;
+    <span class="hljs-type">double</span> t;
+};
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Hittable</span> {
+
+<span class="hljs-keyword">public</span>:
+    <span class="hljs-function"><span class="hljs-keyword">virtual</span> <span class="hljs-type">bool</span> <span class="hljs-title">hit</span><span class="hljs-params">(<span class="hljs-type">const</span> Ray&amp; r, <span class="hljs-type">double</span> tMin, <span class="hljs-type">double</span> tMax, HitRecord&amp; rec)</span> <span class="hljs-type">const</span> </span>= <span class="hljs-number">0</span>;
+};
+
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span>
+</code></pre></div>
+<p>有了可击中物体这个基类，就可以继承从而得到其他形状。下面是对球体的定义。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// sphere.h</span>
+<span class="hljs-meta">#<span class="hljs-keyword">ifndef</span> SPHERE_H</span>
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> SPHERE_H</span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;hittable.h&quot;</span></span>
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Sphere</span>: <span class="hljs-keyword">public</span> Hittable {
+
+<span class="hljs-keyword">public</span>:
+    Point3 center;
+    <span class="hljs-type">double</span> radius;
+<span class="hljs-keyword">public</span>:
+    <span class="hljs-built_in">Sphere</span>() {}
+    <span class="hljs-built_in">Sphere</span>(Point3 c, <span class="hljs-type">double</span> r): <span class="hljs-built_in">center</span>(c), <span class="hljs-built_in">radius</span>(r) {};
+
+    <span class="hljs-function"><span class="hljs-keyword">virtual</span> <span class="hljs-type">bool</span> <span class="hljs-title">hit</span><span class="hljs-params">(<span class="hljs-type">const</span> Ray&amp; r, <span class="hljs-type">double</span> tMin, <span class="hljs-type">double</span> tMax, HitRecord&amp; rec)</span> <span class="hljs-type">const</span> <span class="hljs-keyword">override</span></span>;
+};
+
+<span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">Sphere::hit</span><span class="hljs-params">(<span class="hljs-type">const</span> Ray&amp; r, <span class="hljs-type">double</span> tMin, <span class="hljs-type">double</span> tMax, HitRecord&amp; rec)</span> <span class="hljs-type">const</span> </span>{
+    Vec3 oc = r.<span class="hljs-built_in">origin</span>() - center;
+    <span class="hljs-keyword">auto</span> a = r.direction.<span class="hljs-built_in">lengthSquared</span>();
+    <span class="hljs-keyword">auto</span> halfB = <span class="hljs-built_in">dot</span>(oc, r.<span class="hljs-built_in">direction</span>());
+    <span class="hljs-keyword">auto</span> c = oc.<span class="hljs-built_in">lengthSquared</span>() - radius * radius;
+    <span class="hljs-keyword">auto</span> discriminant = halfB*halfB - a*c;
+
+    <span class="hljs-keyword">if</span> (discriminant &lt; <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+
+    <span class="hljs-keyword">auto</span> sqrtd = <span class="hljs-built_in">sqrt</span>(discriminant);
+
+    <span class="hljs-comment">// find the nearest root that lies in the acceptable rage.</span>
+    <span class="hljs-keyword">auto</span> root = (-halfB - sqrtd) / a;
+    <span class="hljs-keyword">if</span> (root &lt; tMin || tMax &lt; root) {
+        root = (-halfB + sqrtd) / a;
+        <span class="hljs-keyword">if</span> (root &lt; tMin || tMax &lt; root) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+    }
+
+    rec.t = root;
+    rec.p = r.<span class="hljs-built_in">at</span>(rec.t);
+    rec.normal = (rec.p - center) / radius;
+
+    <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+}
+
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span>
+</code></pre></div>
+<h2 id="面的方向">面的方向</h2>
+<p>使用面法向量与光线的点积，可以方便地判断方向。如果点积大于 0，那两个向量的夹角就是锐角，也就是两个向量“同向”。</p>
+<p><img src="/assets/images/2024-10-13-%E7%90%83-%E7%89%A9%E4%BD%93-%E6%B3%95%E5%90%91%E9%87%8F-%E6%8A%97%E9%94%AF%E9%BD%BF/%E9%9D%A2%E7%9A%84%E6%96%B9%E5%90%91.png" alt="" loading="lazy"></p>
+<p>在这个教程里，永远希望法向量朝向光线的入射方向，也就是，如果光源在物体外部，那么物体的面法向量向着外部，如果光源在物体内部，那么物体的法向量向着内部。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-type">bool</span> frontFace;
+<span class="hljs-keyword">if</span> (<span class="hljs-built_in">dot</span>(rayDirection, outwardNormal) &gt; <span class="hljs-number">0.0</span>) {
+	<span class="hljs-comment">// ray is inside the sphere</span>
+	normal = -outwardNormal;
+	frontFace = <span class="hljs-literal">false</span>;
+} <span class="hljs-keyword">else</span> {
+	<span class="hljs-comment">// ray is outside the sphere</span>
+	normal = outwardNormal;
+	frontFace = <span class="hljs-literal">true</span>;
+}
+</code></pre></div>
+<p>我们把这些记录在 <code>HitRecord</code> 里。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-keyword">struct</span> <span class="hljs-title class_">HitRecord</span> {
+    point3 p;
+    vec3 normal;
+    <span class="hljs-type">double</span> t;
+    <span class="hljs-type">bool</span> frontFace;
+
+    <span class="hljs-function"><span class="hljs-keyword">inline</span> <span class="hljs-type">void</span> <span class="hljs-title">setFaceNormal</span><span class="hljs-params">(<span class="hljs-type">const</span> Ray&amp; r, <span class="hljs-type">const</span> Vec3&amp; outwardNormal)</span> </span>{
+        frontFace = <span class="hljs-built_in">dot</span>(r.<span class="hljs-built_in">direction</span>(), outwardNormal) &lt; <span class="hljs-number">0</span>;
+        normal = frontFace ? outwardNormal : -outwardNormal;
+    }
+};
+</code></pre></div>
+<h2 id="可击中物体集合">可击中物体集合</h2>
+<p>在可击中物体之上再进行一层抽象，将可击中物体的集合看成一整个可击中物体，光线发出之后，对集合里的每个物体进行检查，找出最近的可击中物体。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">ifndef</span> HITTABLE_LIST_H</span>
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> HITTABLE_LIST_H</span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;hittable.h&quot;</span></span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;memory&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
+
+<span class="hljs-keyword">using</span> std::shared_ptr;
+<span class="hljs-keyword">using</span> std::make_shared;
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">HittableList</span>: <span class="hljs-keyword">public</span> Hittable {
+
+<span class="hljs-keyword">public</span>:
+    std::vector&lt;shared_ptr&lt;Hittable&gt;&gt; objects;
+<span class="hljs-keyword">public</span>:
+    <span class="hljs-built_in">HittableList</span>() {}
+    <span class="hljs-built_in">HittableList</span>(shared_ptr&lt;Hittable&gt; object) { <span class="hljs-built_in">add</span>(object); }
+
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">clear</span><span class="hljs-params">()</span> </span>{ objects.<span class="hljs-built_in">clear</span>(); }
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">add</span><span class="hljs-params">(shared_ptr&lt;Hittable&gt; object)</span> </span>{ objects.<span class="hljs-built_in">push_back</span>(object); }
+
+    <span class="hljs-function"><span class="hljs-keyword">virtual</span> <span class="hljs-type">bool</span> <span class="hljs-title">hit</span><span class="hljs-params">(<span class="hljs-type">const</span> Ray&amp; r, <span class="hljs-type">double</span> tMin, <span class="hljs-type">double</span> tMax, HitRecord&amp; rec)</span> <span class="hljs-type">const</span> <span class="hljs-keyword">override</span></span>;
+}
+
+<span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">HittableList::hit</span><span class="hljs-params">(<span class="hljs-type">const</span> Ray&amp; r, <span class="hljs-type">double</span> tMin, <span class="hljs-type">double</span> tMax, HitRecord&amp; rec)</span> <span class="hljs-type">const</span> </span>{
+    HitRecord tempRec;
+    <span class="hljs-type">bool</span> hitAnything = <span class="hljs-literal">false</span>;
+    <span class="hljs-keyword">auto</span> closestSoFar = tMax;
+
+    <span class="hljs-comment">// search for the closest hittable object.</span>
+    <span class="hljs-comment">// gradually shrinks the tMax.</span>
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">const</span> <span class="hljs-keyword">auto</span>&amp; object: objects) {
+        <span class="hljs-keyword">if</span> (object-&gt;<span class="hljs-built_in">hit</span>(r, tMin, closestSoFar, tempRec)) {
+            hitAnything = <span class="hljs-literal">true</span>;
+            closestSoFar = tempRec.t;
+            rec = tempRec;
+        }
+    }
+
+    <span class="hljs-keyword">return</span> hitAnything;
+}
+
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span>
+</code></pre></div>
+<p>在主函数中使用 <code>HittableList</code> 定义一个 <code>world</code>，里面包含两个球体。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;constants.h&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;color.h&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;hittable_list.h&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;sphere.h&quot;</span></span>
+
+<span class="hljs-function">Color <span class="hljs-title">rayColor</span><span class="hljs-params">(<span class="hljs-type">const</span> Ray&amp; r, <span class="hljs-type">const</span> Hittable&amp; world)</span> </span>{
+    HitRecord rec;
+    <span class="hljs-keyword">if</span> (world.<span class="hljs-built_in">hit</span>(r, <span class="hljs-number">0</span>, INFTY, rec)) {
+        <span class="hljs-keyword">return</span> <span class="hljs-number">0.5</span> * (rec.normal + <span class="hljs-built_in">Color</span>(<span class="hljs-number">1</span>, <span class="hljs-number">1</span>, <span class="hljs-number">1</span>));
+    }
+    Vec3 unitDirection = <span class="hljs-built_in">unitVector</span>(r.<span class="hljs-built_in">direction</span>());
+    <span class="hljs-keyword">auto</span> t = <span class="hljs-number">0.5</span> * (unitDirection.<span class="hljs-built_in">y</span>() + <span class="hljs-number">1.0</span>);
+    <span class="hljs-keyword">return</span> (<span class="hljs-number">1.0</span>-t) * <span class="hljs-built_in">Color</span>(<span class="hljs-number">1.0</span>, <span class="hljs-number">1.0</span>, <span class="hljs-number">1.0</span>) + t*<span class="hljs-built_in">Color</span>(<span class="hljs-number">0.5</span>, <span class="hljs-number">0.7</span>, <span class="hljs-number">1.0</span>);
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-comment">// Image</span>
+    <span class="hljs-type">const</span> <span class="hljs-keyword">auto</span> aspectRatio = <span class="hljs-number">16.0</span> /<span class="hljs-number">9.0</span>;
+    <span class="hljs-type">const</span> <span class="hljs-type">int</span> imageWidth = <span class="hljs-number">400</span>;
+    <span class="hljs-type">const</span> <span class="hljs-type">int</span> imageHeight = <span class="hljs-keyword">static_cast</span>&lt;<span class="hljs-type">int</span>&gt;(imageWidth / aspectRatio);
+
+    <span class="hljs-comment">// World</span>
+    HittableList world;
+    world.<span class="hljs-built_in">add</span>(<span class="hljs-built_in">make_shared</span>&lt;Sphere&gt;(<span class="hljs-built_in">Point3</span>(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">-1</span>), <span class="hljs-number">0.5</span>));
+    world.<span class="hljs-built_in">add</span>(<span class="hljs-built_in">make_shared</span>&lt;Sphere&gt;(<span class="hljs-built_in">Point3</span>(<span class="hljs-number">0</span>, <span class="hljs-number">-100.5</span>, <span class="hljs-number">-1</span>), <span class="hljs-number">100</span>));
+
+    <span class="hljs-comment">// Camera</span>
+    <span class="hljs-keyword">auto</span> viewportHeight = <span class="hljs-number">2.0</span>;
+    <span class="hljs-keyword">auto</span> viewportWidth = aspectRatio * viewportHeight;
+    <span class="hljs-keyword">auto</span> focalLength = <span class="hljs-number">1.0</span>;
+
+    <span class="hljs-keyword">auto</span> origin = <span class="hljs-built_in">Point3</span>(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>);
+    <span class="hljs-keyword">auto</span> horizontal = <span class="hljs-built_in">Vec3</span>(viewportWidth, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>);
+    <span class="hljs-keyword">auto</span> vertical = <span class="hljs-built_in">Vec3</span>(<span class="hljs-number">0</span>, viewportHeight, <span class="hljs-number">0</span>);
+    <span class="hljs-keyword">auto</span> lowerLeftCorner = origin - horizontal/<span class="hljs-number">2</span> - vertical/<span class="hljs-number">2</span> - <span class="hljs-built_in">Vec3</span>(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, focalLength);
+
+    <span class="hljs-comment">// Render</span>
+    std::cout &lt;&lt; <span class="hljs-string">&quot;P3\n&quot;</span> &lt;&lt; imageWidth &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span> &lt;&lt; imageHeight &lt;&lt; <span class="hljs-string">&quot;\n255\n&quot;</span>;
+
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> j = imageHeight - <span class="hljs-number">1</span>; j &gt;= <span class="hljs-number">0</span>; --j) {
+        std::cerr &lt;&lt; <span class="hljs-string">&quot;\rScanlines remaining: &quot;</span> &lt;&lt; j &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span> &lt;&lt; std::flush;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; imageWidth; ++i) {
+            <span class="hljs-keyword">auto</span> u = <span class="hljs-built_in">double</span>(i) / (imageWidth - <span class="hljs-number">1</span>);
+            <span class="hljs-keyword">auto</span> v = <span class="hljs-built_in">double</span>(j) / (imageHeight - <span class="hljs-number">1</span>);
+            <span class="hljs-function">Ray <span class="hljs-title">r</span><span class="hljs-params">(origin, lowerLeftCorner + u*horizontal + v*vertical - origin)</span></span>;
+            Color pixelColor = <span class="hljs-built_in">rayColor</span>(r, world);
+            <span class="hljs-built_in">writeColor</span>(std::cout, pixelColor);
+        }
+    }
+
+    std::cerr &lt;&lt; <span class="hljs-string">&quot;\nDone.\n&quot;</span>;
+}
+</code></pre></div>
+<p>由此得到下面的渲染结果。</p>
+<p><img src="/assets/images/2024-10-13-%E7%90%83-%E7%89%A9%E4%BD%93-%E6%B3%95%E5%90%91%E9%87%8F-%E6%8A%97%E9%94%AF%E9%BD%BF/5-sphere-on-ground.png" alt="" loading="lazy"></p>
+<h1 id="抗锯齿">抗锯齿</h1>
+<p>通常用照相机拍照的时候，不会有非常明显的锯齿现象，因为边缘附近的像素会混合一些前景色和背景色，这个问题可以通过对一些像素取均值来解决。</p>
+<h2 id="随机函数">随机函数</h2>
+<p>下面定义两个基础随机函数，用于返回不同区间的实数。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-function"><span class="hljs-keyword">inline</span> <span class="hljs-type">double</span> <span class="hljs-title">randomDouble</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-comment">// returns a random real in [0, 1)</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">rand</span>() / (RAND_MAX + <span class="hljs-number">1.0</span>);
+}
+
+<span class="hljs-function"><span class="hljs-keyword">inline</span> <span class="hljs-type">double</span> <span class="hljs-title">randomDouble</span><span class="hljs-params">(<span class="hljs-type">double</span> min, <span class="hljs-type">double</span> max)</span> </span>{
+    <span class="hljs-comment">// returns a random real in [min, max)</span>
+    <span class="hljs-keyword">return</span> min + (max - min) * <span class="hljs-built_in">randomDouble</span>();
+}
+</code></pre></div>
+<h2 id="采样">采样</h2>
+<p>对于某个像素点来说，如果有多个光线击中这个像素点，那么这个像素的颜色就是多个光线颜色的均值。</p>
+<p><img src="/assets/images/2024-10-13-%E7%90%83-%E7%89%A9%E4%BD%93-%E6%B3%95%E5%90%91%E9%87%8F-%E6%8A%97%E9%94%AF%E9%BD%BF/%E9%87%87%E6%A0%B7.png" alt="" loading="lazy"></p>
+<p>通过将相机进行抽象，我们可以把这个采样的逻辑放在相机里。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// camera.h</span>
+<span class="hljs-meta">#<span class="hljs-keyword">ifndef</span> CAMERA_H</span>
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> CAMERA_H</span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;constants.h&quot;</span></span>
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Camera</span> {
+
+<span class="hljs-keyword">public</span>:
+    Point3 origin;
+    Point3 lowerLeftCorner;
+    Vec3 horizontal;
+    Vec3 vertical;
+
+<span class="hljs-keyword">public</span>:
+    <span class="hljs-built_in">Camera</span>() {
+        <span class="hljs-comment">// Image</span>
+        <span class="hljs-type">const</span> <span class="hljs-keyword">auto</span> aspectRatio = <span class="hljs-number">16.0</span> /<span class="hljs-number">9.0</span>;
+        <span class="hljs-keyword">auto</span> viewportHeight = <span class="hljs-number">2.0</span>;
+        <span class="hljs-keyword">auto</span> viewportWidth = aspectRatio * viewportHeight;
+        <span class="hljs-keyword">auto</span> focalLength = <span class="hljs-number">1.0</span>;
+
+        origin = <span class="hljs-built_in">Point3</span>(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>);
+        horizontal = <span class="hljs-built_in">Vec3</span>(viewportWidth, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>);
+        vertical = <span class="hljs-built_in">Vec3</span>(<span class="hljs-number">0</span>, viewportHeight, <span class="hljs-number">0</span>);
+        lowerLeftCorner = origin - horizontal/<span class="hljs-number">2</span> - vertical/<span class="hljs-number">2</span> - <span class="hljs-built_in">Vec3</span>(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, focalLength);
+    }
+
+    <span class="hljs-function">Ray <span class="hljs-title">getRay</span><span class="hljs-params">(<span class="hljs-type">double</span> u, <span class="hljs-type">double</span> v)</span> <span class="hljs-type">const</span> </span>{
+        <span class="hljs-keyword">return</span> <span class="hljs-built_in">Ray</span>(origin, lowerLeftCorner + u*horizontal + v*vertical - origin);
+    }
+};
+
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span>
+</code></pre></div>
+<p>之后增加一个截取函数，用于将一个输入数字截取到指定范围内。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// constants.h</span>
+<span class="hljs-function"><span class="hljs-keyword">inline</span> <span class="hljs-type">double</span> <span class="hljs-title">clamp</span><span class="hljs-params">(<span class="hljs-type">double</span> x, <span class="hljs-type">double</span> min, <span class="hljs-type">double</span> max)</span> </span>{
+    <span class="hljs-keyword">if</span> (x &lt; min) <span class="hljs-keyword">return</span> min;
+    <span class="hljs-keyword">if</span> (x &gt; max) <span class="hljs-keyword">return</span> max;
+    <span class="hljs-keyword">return</span> x;
+}
+</code></pre></div>
+<p>然后我们写一个求采样均值的颜色函数，接受采样数量，然后将颜色求均值。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// color.h</span>
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">writeColor</span><span class="hljs-params">(std::ostream &amp;out, Color pixelColor, <span class="hljs-type">int</span> samplesPerPixel)</span> </span>{
+    <span class="hljs-keyword">auto</span> r = pixelColor.<span class="hljs-built_in">x</span>();
+    <span class="hljs-keyword">auto</span> g = pixelColor.<span class="hljs-built_in">y</span>();
+    <span class="hljs-keyword">auto</span> b = pixelColor.<span class="hljs-built_in">z</span>();
+
+    <span class="hljs-keyword">auto</span> scale = <span class="hljs-number">1.0</span> / samplesPerPixel;
+    r *= scale;
+    g *= scale;
+    b *= scale;
+
+    out &lt;&lt; <span class="hljs-keyword">static_cast</span>&lt;<span class="hljs-type">int</span>&gt;(<span class="hljs-number">256</span> * <span class="hljs-built_in">clamp</span>(r, <span class="hljs-number">0.0</span>, <span class="hljs-number">0.999</span>)) &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span>
+        &lt;&lt; <span class="hljs-keyword">static_cast</span>&lt;<span class="hljs-type">int</span>&gt;(<span class="hljs-number">256</span> * <span class="hljs-built_in">clamp</span>(g, <span class="hljs-number">0.0</span>, <span class="hljs-number">0.999</span>)) &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span>
+        &lt;&lt; <span class="hljs-keyword">static_cast</span>&lt;<span class="hljs-type">int</span>&gt;(<span class="hljs-number">256</span> * <span class="hljs-built_in">clamp</span>(b, <span class="hljs-number">0.0</span>, <span class="hljs-number">0.999</span>)) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+}
+</code></pre></div>
+<p>最后我们在主函数里，之前是一个像素对应一条光线，目前我们改成每个像素对应多条光线，而光线的起点则通过随机值生成，最后再使用改进后的颜色函数来求均值。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-comment">// Image</span>
+    <span class="hljs-type">const</span> <span class="hljs-keyword">auto</span> aspectRatio = <span class="hljs-number">16.0</span> /<span class="hljs-number">9.0</span>;
+    <span class="hljs-type">const</span> <span class="hljs-type">int</span> imageWidth = <span class="hljs-number">400</span>;
+    <span class="hljs-type">const</span> <span class="hljs-type">int</span> imageHeight = <span class="hljs-keyword">static_cast</span>&lt;<span class="hljs-type">int</span>&gt;(imageWidth / aspectRatio);
+    <span class="hljs-type">const</span> <span class="hljs-type">int</span> samplesPerPixel = <span class="hljs-number">100</span>;
+
+    <span class="hljs-comment">// World</span>
+    HittableList world;
+    world.<span class="hljs-built_in">add</span>(<span class="hljs-built_in">make_shared</span>&lt;Sphere&gt;(<span class="hljs-built_in">Point3</span>(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">-1</span>), <span class="hljs-number">0.5</span>));
+    world.<span class="hljs-built_in">add</span>(<span class="hljs-built_in">make_shared</span>&lt;Sphere&gt;(<span class="hljs-built_in">Point3</span>(<span class="hljs-number">0</span>, <span class="hljs-number">-100.5</span>, <span class="hljs-number">-1</span>), <span class="hljs-number">100</span>));
+
+    <span class="hljs-comment">// Camera</span>
+    Camera camera;
+
+    <span class="hljs-comment">// Render</span>
+    std::cout &lt;&lt; <span class="hljs-string">&quot;P3\n&quot;</span> &lt;&lt; imageWidth &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span> &lt;&lt; imageHeight &lt;&lt; <span class="hljs-string">&quot;\n255\n&quot;</span>;
+
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> j = imageHeight - <span class="hljs-number">1</span>; j &gt;= <span class="hljs-number">0</span>; --j) {
+        std::cerr &lt;&lt; <span class="hljs-string">&quot;\r6 - Scanlines remaining: &quot;</span> &lt;&lt; j &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span> &lt;&lt; std::flush;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; imageWidth; ++i) {
+            <span class="hljs-function">Color <span class="hljs-title">pixelColor</span><span class="hljs-params">(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>)</span></span>;
+            <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> s = <span class="hljs-number">0</span>; s &lt; samplesPerPixel; ++s) {
+                <span class="hljs-keyword">auto</span> u = (i + <span class="hljs-built_in">randomDouble</span>()) / (imageWidth - <span class="hljs-number">1</span>);
+                <span class="hljs-keyword">auto</span> v = (j + <span class="hljs-built_in">randomDouble</span>()) / (imageHeight - <span class="hljs-number">1</span>);
+                Ray r = camera.<span class="hljs-built_in">getRay</span>(u, v);
+                pixelColor += <span class="hljs-built_in">rayColor</span>(r, world);
+            }
+            <span class="hljs-built_in">writeColor</span>(std::cout, pixelColor, samplesPerPixel);
+        }
+    }
+
+    std::cerr &lt;&lt; <span class="hljs-string">&quot;\nDone.\n&quot;</span>;
+}
+</code></pre></div>
+<p>下面是抗锯齿前后的对比。</p>
+<p><img src="/assets/images/2024-10-13-%E7%90%83-%E7%89%A9%E4%BD%93-%E6%B3%95%E5%90%91%E9%87%8F-%E6%8A%97%E9%94%AF%E9%BD%BF/%E6%8A%97%E9%94%AF%E9%BD%BF%E5%89%8D.png" alt="抗锯齿前" loading="lazy"></p>
+<p><img src="/assets/images/2024-10-13-%E7%90%83-%E7%89%A9%E4%BD%93-%E6%B3%95%E5%90%91%E9%87%8F-%E6%8A%97%E9%94%AF%E9%BD%BF/%E6%8A%97%E9%94%AF%E9%BD%BF%E5%90%8E.png" alt="抗锯齿后" loading="lazy"></p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA/">#光线追踪</a><a class="tag-inline" href="/tags/%E6%B8%B8%E6%88%8F/">#游戏</a><a class="tag-inline" href="/tags/%E6%B8%B2%E6%9F%93/">#渲染</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2024/10/13/reading/ray-tracing-in-one-weekend/2024-10-13-%E5%9B%BE%E7%89%87-%E5%90%91%E9%87%8F-%E7%9B%B8%E6%9C%BA-%E8%83%8C%E6%99%AF/"><span class="pager-dir">← 上一篇</span><span class="pager-title">图片，向量，相机，背景</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2024/10/21/reading/ray-tracing-in-one-weekend/2024-10-21-%E6%9D%90%E8%B4%A8/"><span class="pager-dir">下一篇 →</span><span class="pager-title">材质</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2024/10/13/reading/ray-tracing-in-one-weekend/2024-10-13-%E5%9B%BE%E7%89%87-%E5%90%91%E9%87%8F-%E7%9B%B8%E6%9C%BA-%E8%83%8C%E6%99%AF/">
+          <span class="related-date">2024.10.13</span>
+          <span class="related-title">图片，向量，相机，背景</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2024/10/22/reading/ray-tracing-in-one-weekend/index/">
+          <span class="related-date">2024.10.22</span>
+          <span class="related-title">Ray Tracing in One Weekend 系列</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2024/10/21/reading/ray-tracing-in-one-weekend/2024-10-21-%E6%9D%90%E8%B4%A8/">
+          <span class="related-date">2024.10.21</span>
+          <span class="related-title">材质</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2024/11/09/computer/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/">
+          <span class="related-date">2024.11.09</span>
+          <span class="related-title">光线追踪初步</span>
+          <span class="related-cat">Computer</span>
+        </a>
+        <a class="related-row" href="/2024/10/22/reading/ray-tracing-in-one-weekend/2024-10-22-%E5%8F%AF%E7%A7%BB%E5%8A%A8%E7%9B%B8%E6%9C%BA-%E5%A4%B1%E7%84%A6-%E5%B0%81%E9%9D%A2%E5%9C%BA%E6%99%AF/">
+          <span class="related-date">2024.10.22</span>
+          <span class="related-title">可移动相机，失焦，封面场景</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2026/04/02/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-10-%E4%BC%BD%E7%BD%97%E7%93%A6%E7%90%86%E8%AE%BA%EF%BC%9A%E7%BE%A4%E4%B8%8E%E6%96%B9%E7%A8%8B%E7%9A%84%E5%8D%83%E5%B9%B4%E8%B0%9C%E9%A2%98/">
+          <span class="related-date">2026.04.02</span>
+          <span class="related-title">伽罗瓦理论：群与方程的千年谜题</span>
+          <span class="related-cat">Math</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2024/10/13/reading/ray-tracing-in-one-weekend/2024-10-13-%E7%90%83-%E7%89%A9%E4%BD%93-%E6%B3%95%E5%90%91%E9%87%8F-%E6%8A%97%E9%94%AF%E9%BD%BF/" data-page-id="2024/10/13/reading/ray-tracing-in-one-weekend/2024-10-13-球-物体-法向量-抗锯齿/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 9</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#球">球</a></li>
+<li class="toc-item toc-depth-0"><a href="#法向量">法向量</a></li>
+<li class="toc-item toc-depth-0"><a href="#物体">物体</a></li>
+<li class="toc-item toc-depth-1"><a href="#对可击中物体的抽象">对可击中物体的抽象</a></li>
+<li class="toc-item toc-depth-1"><a href="#面的方向">面的方向</a></li>
+<li class="toc-item toc-depth-1"><a href="#可击中物体集合">可击中物体集合</a></li>
+<li class="toc-item toc-depth-0"><a href="#抗锯齿">抗锯齿</a></li>
+<li class="toc-item toc-depth-1"><a href="#随机函数">随机函数</a></li>
+<li class="toc-item toc-depth-1"><a href="#采样">采样</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

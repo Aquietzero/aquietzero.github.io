@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>已有项目引入 Harness Engineering — NullSpace</title>
+  <meta name="description" content="虽然有一段时间没有写业务代码，但是使用 AI 写代码已经有一大段时间了，可以明显感受到 AI Coding 能力的提升，从最开始艰难且不专业的代码补全，到现在完全可以一行代码不写全靠 AI 实现一个庞大项目，不得不说还是挺让我惊叹。尤其是 Claude Code 完全通过工程化方式，是的模型能力不变的前提下使得任务质量产生质的飞跃，这还是让我十分佩服。 过去使用 AI Coding 其实还是比较粗…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2026/04/02/computer/AI-Coding/2026-04-02-%E5%B7%B2%E6%9C%89%E9%A1%B9%E7%9B%AE%E5%BC%95%E5%85%A5HarnessEngineering/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="已有项目引入 Harness Engineering — NullSpace" />
+  <meta property="og:description" content="虽然有一段时间没有写业务代码，但是使用 AI 写代码已经有一大段时间了，可以明显感受到 AI Coding 能力的提升，从最开始艰难且不专业的代码补全，到现在完全可以一行代码不写全靠 AI 实现一个庞大项目，不得不说还是挺让我惊叹。尤其是 Claude Code 完全通过工程化方式，是的模型能力不变的前提下使得任务质量产生质的飞跃，这还是让我十分佩服。 过去使用 AI Coding 其实还是比较粗…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2026/04/02/computer/AI-Coding/2026-04-02-%E5%B7%B2%E6%9C%89%E9%A1%B9%E7%9B%AE%E5%BC%95%E5%85%A5HarnessEngineering/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Computer/">Computer</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2026-04-02T00:00:00.000Z">2026.04.02</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.0k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 3 分钟</span>
+      </div>
+      <h1 class="article-title">已有项目引入 Harness Engineering</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>虽然有一段时间没有写业务代码，但是使用 AI 写代码已经有一大段时间了，可以明显感受到 AI Coding 能力的提升，从最开始艰难且不专业的代码补全，到现在完全可以一行代码不写全靠 AI 实现一个庞大项目，不得不说还是挺让我惊叹。尤其是 Claude Code 完全通过工程化方式，是的模型能力不变的前提下使得任务质量产生质的飞跃，这还是让我十分佩服。</p>
+<p>过去使用 AI Coding 其实还是比较粗放，虽然从最开始的密集 prompt 到有意识的 spec driven，但依旧没有形成太好的方法论，Harness Engineering 一经提出，我立刻意识到这个方法论的强大，以及在现有项目中引入 Harness Engineering 的必要性。</p>
+<h1 id="概述">概述</h1>
+<p>核心思维模型：把 Claude Code 当成一个有纪律的工程团队</p>
+<p>Harness engineering 的本质是把你的工程规范编码进系统，让它自动执行，而不是靠对话时每次重新叮嘱。四个支柱：</p>
+<ul>
+<li><a href="http://CLAUDE.md" target="_blank" rel="noopener noreferrer">CLAUDE.md</a>          → 项目宪法（长期记忆 + 规范）</li>
+<li>Hooks              → 自动化卫兵（强制执行规范）</li>
+<li>Commands/Skills    → 可复用工程原语（标准化操作）</li>
+<li>Worktrees          → 隔离实验场（安全探索）</li>
+</ul>
+<h1 id="引入步骤">引入步骤</h1>
+<h2 id="1-初始化目录与结构">1. 初始化目录与结构</h2>
+<p>初始化 claude 标准的相关目录。</p>
+<div class="code-block" data-lang="bash"><div class="code-block-header"><span class="code-lang">bash</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-bash"><span class="hljs-built_in">mkdir</span> <span class="hljs-attr">-p</span> .claude/{docs/decisions,commands,hooks,rules}
+</code></pre></div>
+<p>进入 claude，目前使用的是司内的版本，所以命令行需注意。</p>
+<div class="code-block" data-lang="bash"><div class="code-block-header"><span class="code-lang">bash</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-bash"><span class="hljs-built_in">cd</span> {项目目录}
+claude-internal
+</code></pre></div>
+<p>让 claude 生成一个 <a href="http://CLAUDE.md" target="_blank" rel="noopener noreferrer">CLAUDE.md</a> 的基础版本（目前已经在 claude 会话内了）。</p>
+<div class="code-block" data-lang="bash"><div class="code-block-header"><span class="code-lang">bash</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-bash">claude &gt; /init
+</code></pre></div>
+<p>让 claude 基于现有项目的架构与代码，生成对应的 <code>architecture.md</code> 以及 <code>code-standard.md</code>。</p>
+<div class="code-block" data-lang="text"><div class="code-block-header"><span class="code-lang">text</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-text">claude &gt; 帮我基于现有项目以及代码生成对应的 architecture.md 以及 code-standard.md
+</code></pre></div>
+<h2 id="2-生成-commands">2. 生成 Commands</h2>
+<p>为了让后续需求开发更为流程化与标准化，最好通过一系列的命令进行需求开发，而不是持续通过对话的方式进行。最佳以及最简单的建议，可以让 claude 基于模板生成这些命令，然后再自己进行微调。下面是一个 prompt 的例子</p>
+<div class="code-block" data-lang="text"><div class="code-block-header"><span class="code-lang">text</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-text">claude &gt; 我希望后续的需求开发标准化，帮我生成以下命令
+
+    /design： 需求分析与设计
+    /feature: 基于 /design 的需求进行细化，技术考虑，实现设计，测试驱动，代码实现，归档
+    /fix: 问题修复，归档
+    /debt: 代码债务分析，处理，归档
+</code></pre></div>
+<p>执行之后在 <code>.claude/commands</code> 目录下会生成这些命令的 md 文件，根据自己需要进行调整。</p>
+<h2 id="3-生成-hooks">3. 生成 Hooks</h2>
+<p>Hooks 是自动化的卫兵，用于执行一些自动化的操作，比如自动提交代码，自动创建分支，自动创建标签等。上面的那些 md 文件的约束只是软约束，agent 不一定会强制遵守，但是生产中有部分任务是需要强制遵守的，比如</p>
+<ul>
+<li>做出改动之后需要通过已有测试</li>
+<li>做出的改动需要符合代码规范</li>
+<li>重要的文件不能进行改动</li>
+<li>重要或者敏感信息不能再文件中明文展示</li>
+<li>...</li>
+</ul>
+<p>有几个添加 hooks 的方式：</p>
+<ul>
+<li>让 claude 自己生成</li>
+<li>在网上查找自己需要的 hooks，然后自行导入</li>
+<li>随着项目的发展，慢慢发展起项目相关的 hooks</li>
+</ul>
+<h2 id="4-整理与归档现有-spec">4. 整理与归档现有 spec</h2>
+<p>有些项目已经是使用 spec 的方式进行开发。据我观察，初步使用（或者是已经放弃 speckit 或者 openspec 的项目）都会有一个 spec 目录，可以先让 claude 阅读并整理这些 spec，然后根据项目的实现状态来将其转移到 <code>docs/specs</code> 目录下。</p>
+<div class="code-block" data-lang="text"><div class="code-block-header"><span class="code-lang">text</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-text">claude &gt; 请阅读并整理 spec 下的需求描述，并结合项目确定其实现状态，并归档到对应位置
+</code></pre></div>
+<h2 id="5-补充单测">5. 补充单测</h2>
+<p>上面已经生成了开发流程的命令，所以补充单测可以直接通过“一个需求”进行。下面是一个需求描述的参考。</p>
+<div class="code-block" data-lang="text"><div class="code-block-header"><span class="code-lang">text</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-text">claude &gt; /design 希望为本项目补充单测
+
+- 结合现有文档与实现，找出关键的系统流程
+- 划分好这些关键流程涉及到的模块，分步补充单测
+- 先规划好整个单测补充的流程
+- 对于功能性的部分以单测为主，对于前端界面来说，补充重要部分界面的单测即可
+- e2e 测试可以先不管，优先补充单测以及集成测试
+</code></pre></div>
+<p>在生成单测的需求描述之后可以稍作审视与补充，然后就可以使用 <code>/feature</code> 命令进行单测的补充了。整个过程可能比较长，对于完全没有单测的项目来说，还是比较必要的。</p>
+<p>补充单测之后，就可以进一步对 <code>/feature</code> 以及 <code>/fix</code> 命令进行修改，加上单测准入的机制。但是如前所述，这些都是软约束，agent 不一定会强制遵守，所以还需要加上 hook，比如 <code>pre-commit-test</code> 这种，这样可以确保在提交之前保证单测全部通过。</p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/AI/">#AI</a><a class="tag-inline" href="/tags/AI%20Coding/">#AI Coding</a><a class="tag-inline" href="/tags/Harness%20Engineering/">#Harness Engineering</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2026/04/01/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-10-%E5%9F%9F%E6%89%A9%E5%BC%A0%EF%BC%9A%E8%B5%B0%E5%90%91%E4%BC%BD%E7%BD%97%E7%93%A6%E7%90%86%E8%AE%BA%E7%9A%84%E6%A1%A5%E6%A2%81/"><span class="pager-dir">← 上一篇</span><span class="pager-title">域扩张：走向伽罗瓦理论的桥梁</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2026/04/02/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-10-%E4%BC%BD%E7%BD%97%E7%93%A6%E7%90%86%E8%AE%BA%EF%BC%9A%E7%BE%A4%E4%B8%8E%E6%96%B9%E7%A8%8B%E7%9A%84%E5%8D%83%E5%B9%B4%E8%B0%9C%E9%A2%98/"><span class="pager-dir">下一篇 →</span><span class="pager-title">伽罗瓦理论：群与方程的千年谜题</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2026/05/08/computer/AI-Coding/AI%E7%BC%96%E7%A8%8B%E6%80%9D%E8%80%83/">
+          <span class="related-date">2026.05.08</span>
+          <span class="related-title">AI编程思考</span>
+          <span class="related-cat">Computer</span>
+        </a>
+        <a class="related-row" href="/2026/04/09/computer/AI-Coding/2026-04-09-%E6%96%B0%E9%A1%B9%E7%9B%AE%E5%BB%BA%E7%AB%8BHarnessEngineering/">
+          <span class="related-date">2026.04.09</span>
+          <span class="related-title">新项目建立 Harness Engineering</span>
+          <span class="related-cat">Computer</span>
+        </a>
+        <a class="related-row" href="/2026/05/08/computer/AI-Coding/2026-05-08-%E6%9C%80%E8%BF%91%E7%9A%84AI%E7%BC%96%E7%A0%81%E6%84%9F%E5%8F%97/">
+          <span class="related-date">2026.05.08</span>
+          <span class="related-title">最近的AI编码感受</span>
+          <span class="related-cat">Computer</span>
+        </a>
+        <a class="related-row" href="/2025/03/18/computer/AI%E5%AD%A6%E4%B9%A0/AI%E5%AD%A6%E4%B9%A0%E6%97%B6%E9%97%B4/">
+          <span class="related-date">2025.03.18</span>
+          <span class="related-title">AI学习时间</span>
+          <span class="related-cat">Computer</span>
+        </a>
+        <a class="related-row" href="/2023/03/08/reading/ai-a-modern-approach/index/">
+          <span class="related-date">2023.03.08</span>
+          <span class="related-title">AI: A Modern Approach</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2026/08/19/computer/Game/2026-08-19-Godot4%E5%88%9D%E6%8E%A2/">
+          <span class="related-date">2026.08.19</span>
+          <span class="related-title">Godot4初探</span>
+          <span class="related-cat">Computer</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2026/04/02/computer/AI-Coding/2026-04-02-%E5%B7%B2%E6%9C%89%E9%A1%B9%E7%9B%AE%E5%BC%95%E5%85%A5HarnessEngineering/" data-page-id="2026/04/02/computer/AI-Coding/2026-04-02-已有项目引入HarnessEngineering/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 7</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#概述">概述</a></li>
+<li class="toc-item toc-depth-0"><a href="#引入步骤">引入步骤</a></li>
+<li class="toc-item toc-depth-1"><a href="#1-初始化目录与结构">1. 初始化目录与结构</a></li>
+<li class="toc-item toc-depth-1"><a href="#2-生成-commands">2. 生成 Commands</a></li>
+<li class="toc-item toc-depth-1"><a href="#3-生成-hooks">3. 生成 Hooks</a></li>
+<li class="toc-item toc-depth-1"><a href="#4-整理与归档现有-spec">4. 整理与归档现有 spec</a></li>
+<li class="toc-item toc-depth-1"><a href="#5-补充单测">5. 补充单测</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

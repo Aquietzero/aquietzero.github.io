@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI学习时间 06 - Transformer 与自注意力机制 1 — NullSpace</title>
+  <meta name="description" content="#大语言模型 #时序数据 #Transformer #自注意力机制 书籍推荐 - 《Grokking Deep Learning》 - Andrew W. Trask ⭐⭐⭐⭐⭐ - Grokking 系列的书都非常易懂 - 例子，图解，严格定义表述，代码实现四合一 - 《大语言模型》 - 赵鑫等 ⭐⭐⭐⭐ - 非常详尽的大语言模型介绍 - 内容非常精炼，信息量巨大，不过比较严肃严谨，公式原理较多…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2025/04/30/computer/AI%E5%AD%A6%E4%B9%A0/Transformer%E4%B8%8E%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B61/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="AI学习时间 06 - Transformer 与自注意力机制 1 — NullSpace" />
+  <meta property="og:description" content="#大语言模型 #时序数据 #Transformer #自注意力机制 书籍推荐 - 《Grokking Deep Learning》 - Andrew W. Trask ⭐⭐⭐⭐⭐ - Grokking 系列的书都非常易懂 - 例子，图解，严格定义表述，代码实现四合一 - 《大语言模型》 - 赵鑫等 ⭐⭐⭐⭐ - 非常详尽的大语言模型介绍 - 内容非常精炼，信息量巨大，不过比较严肃严谨，公式原理较多…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2025/04/30/computer/AI%E5%AD%A6%E4%B9%A0/Transformer%E4%B8%8E%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B61/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/AI/">AI</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2025-04-30T00:00:00.000Z">2025.04.30</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>2.6k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 8 分钟</span>
+      </div>
+      <h1 class="article-title">AI学习时间 06 - Transformer 与自注意力机制 1</h1>
+    </header>
+
+    <div class="prose post-body">
+      <div class="theme-color-blue"><p><code>#大语言模型</code> <code>#时序数据</code> <code>#Transformer</code> <code>#自注意力机制</code></p>
+</div>
+<h1 id="书籍推荐">书籍推荐</h1>
+<ul>
+<li><strong>《Grokking Deep Learning》</strong> - Andrew W. Trask ⭐⭐⭐⭐⭐
+<ul>
+<li>Grokking 系列的书都非常易懂</li>
+<li>例子，图解，严格定义表述，代码实现四合一</li>
+</ul>
+</li>
+<li><strong>《大语言模型》</strong> - 赵鑫等 ⭐⭐⭐⭐
+<ul>
+<li>非常详尽的大语言模型介绍</li>
+<li>内容非常精炼，信息量巨大，不过比较严肃严谨，公式原理较多</li>
+</ul>
+</li>
+<li><strong>《Build a Large Language Model》</strong> - Sebastian Raschka ⭐⭐⭐⭐⭐
+<ul>
+<li>从零开始实现一个 LLM</li>
+<li>原理讲述非常清晰，由浅入深</li>
+</ul>
+</li>
+</ul>
+<h1 id="transformer-架构">Transformer 架构</h1>
+<p>之前提到大语言模型本质是一个函数，输入一个文本，输出一个文本，而文本本身是序列信息，输出的时候是一个个字输出的，所以这个函数的本质是输入一个序列，输出一个字。大语言模型在预训练的时候已经学习了语言模型，也就是给定上文，预测下文的概率，再根据一定的解码策略生成这个具体的下文。</p>
+<p>那这个函数的结构是怎样的呢？如何对这个根据序列生成下文概率分布的问题建模？</p>
+<h2 id="时序数据">时序数据</h2>
+<p>之前提到的例子里，基本上都不是时序数据。比如根据当前棋局生成下一步棋，或者根据图片分析类别，对于“当前棋局”，或者“图片”来说，都是一个静态的输入，和时序没有关系。</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-comment">// 选择下一步棋</span>
+<span class="hljs-keyword">const</span> <span class="hljs-attr">nextMove</span>: <span class="hljs-title class_">Number</span>[] = <span class="hljs-title class_">ChessModel</span>(<span class="hljs-attr">currentState</span>: <span class="hljs-title class_">Number</span>[][])
+
+<span class="hljs-comment">// 图片分类</span>
+<span class="hljs-keyword">const</span> <span class="hljs-attr">category</span>: <span class="hljs-title class_">Number</span>[] = <span class="hljs-title class_">ClassifierModel</span>(<span class="hljs-attr">image</span>: <span class="hljs-title class_">Number</span>[][][])
+</code></pre></div>
+<p>但是考虑大语言模型的基本问题，输入上文，生成下文，下文是一个句子，但是大模型一次只能生成一个字，所以内部必然存在一个循环，需要输出到结束符或者长度限制为止。</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> answer = (<span class="hljs-attr">input</span>: <span class="hljs-title class_">Number</span>[]): <span class="hljs-title class_">Number</span>[] =&gt; {
+    <span class="hljs-keyword">let</span> output = <span class="hljs-string">&#x27;&#x27;</span>
+    <span class="hljs-keyword">while</span> (_.<span class="hljs-title function_">last</span>(output !== <span class="hljs-string">&#x27;END&#x27;</span>)) {
+        <span class="hljs-comment">// 模型一次生成一个字</span>
+        <span class="hljs-keyword">const</span> nextToken = <span class="hljs-title class_">Model</span>(input)
+        <span class="hljs-comment">// 将下一个单词添加到输入中作为新的上下文</span>
+        input += next_token
+        <span class="hljs-comment">// 将下一个单词添加到输出中</span>
+        output += next_token
+    }
+    <span class="hljs-keyword">return</span> output
+}
+</code></pre></div>
+<p>所以在模型内部，只要生成的下文还没有结束，它就必须保持一个内部状态（为什么？）。之前提到，语言模型是一个上下文概率模型，每一个字，都和他的上文有关系。在图片分类任务里，对一个图片分类了，就结束了。在给下一个图片分类的时候，上一个图片是什么类别已经毫无关系了。在下棋的例子中，由于每次生成最佳位置之后，是需要“执行”这一步下棋的，一旦棋子下了，也就确定了。但是在大语言模型例子里，只要回答的句子还没生成完，句子的每一个字，都和其上文有关，所以这个中间状态必须持续累积下去，直到句子生成完毕。</p>
+<p>考虑以下例子：</p>
+<blockquote>
+<p>上文：今天天气很好，</p>
+</blockquote>
+<blockquote>
+<p>下文：我们去散步吧</p>
+</blockquote>
+<p>假设我们给定上面的上文，大语言模型生成了下文，那么我们可以得到以下的生成序列，每一行是一个时刻的快照。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>时刻</th>
+<th>上文</th>
+<th>下文</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">$t_0$</span></td>
+<td>今天天气很好，</td>
+<td>我</td>
+</tr>
+<tr>
+<td><span class="math-inline">$t_1$</span></td>
+<td>今天天气很好，我</td>
+<td>们</td>
+</tr>
+<tr>
+<td><span class="math-inline">$t_2$</span></td>
+<td>今天天气很好，我们</td>
+<td>去</td>
+</tr>
+<tr>
+<td><span class="math-inline">$t_3$</span></td>
+<td>今天天气很好，我们去</td>
+<td>散</td>
+</tr>
+<tr>
+<td><span class="math-inline">$t_4$</span></td>
+<td>今天天气很好，我们去散</td>
+<td>步</td>
+</tr>
+<tr>
+<td><span class="math-inline">$t_5$</span></td>
+<td>今天天气很好，我们去散步</td>
+<td>吧</td>
+</tr>
+<tr>
+<td><span class="math-inline">$t_6$</span></td>
+<td>今天天气很好，我们去散步吧</td>
+<td>END</td>
+</tr>
+</tbody>
+</table></div>
+<p>此时我们可以非常抽象地直接引入一个变量“当前状态”，用于描述模型处于该时刻的状态，那么可以得到下面的序列数据。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>时刻(<span class="math-inline">$t$</span>)</th>
+<th>上文(<span class="math-inline">$x$</span>)</th>
+<th>状态(<span class="math-inline">$h$</span>)</th>
+<th>下文(<span class="math-inline">$y$</span>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">$t_0$</span></td>
+<td>今天天气很好，</td>
+<td><span class="math-inline">$h_0$</span></td>
+<td>我</td>
+</tr>
+<tr>
+<td><span class="math-inline">$t_1$</span></td>
+<td>今天天气很好，我</td>
+<td><span class="math-inline">$h_1$</span></td>
+<td>们</td>
+</tr>
+<tr>
+<td><span class="math-inline">$t_2$</span></td>
+<td>今天天气很好，我们</td>
+<td><span class="math-inline">$h_2$</span></td>
+<td>去</td>
+</tr>
+<tr>
+<td><span class="math-inline">$t_3$</span></td>
+<td>今天天气很好，我们去</td>
+<td><span class="math-inline">$h_3$</span></td>
+<td>散</td>
+</tr>
+<tr>
+<td><span class="math-inline">$t_4$</span></td>
+<td>今天天气很好，我们去散</td>
+<td><span class="math-inline">$h_4$</span></td>
+<td>步</td>
+</tr>
+<tr>
+<td><span class="math-inline">$t_5$</span></td>
+<td>今天天气很好，我们去散步</td>
+<td><span class="math-inline">$h_5$</span></td>
+<td>吧</td>
+</tr>
+<tr>
+<td><span class="math-inline">$t_6$</span></td>
+<td>今天天气很好，我们去散步吧</td>
+<td><span class="math-inline">$h_6$</span></td>
+<td>END</td>
+</tr>
+</tbody>
+</table></div>
+<p>这个“状态”，虽然是一个抽象的概念，但是它却是一个实质的东西，具体表示在 <span class="math-inline">$t_i$</span> 时刻模型的状态，其具体内容我们会在下面看到。（为了术语统一，这里使用 <span class="math-inline">$h$</span> 表示这个状态，在其他语料中，这个状态被称为<strong>隐藏状态（hidden state）</strong>）</p>
+<p>从上面的例子可以看出，整个时序的模型，被抽象为以下的流程。</p>
+<div class="math-display">$$
+\text{Model}(x_t) \to (y_t, h_t)
+$$</div>
+<p>而实际上，状态之间也存在依赖关系，所以每个时刻的输入，不仅仅只有该时刻的 <span class="math-inline">$x_t$</span>，还需要以上一个时刻的状态作为参考。</p>
+<div class="math-display">$$
+\text{Model}(x_t, h_{t-1}) \to (y_t, h_t)
+$$</div>
+<p>这个将作为模型建模的重要基础之一。</p>
+<p>(其实更精确的表达应该是<span class="math-inline">$\text{Model}_{h_t}(x_t, h_{t-1}) \to y_t$</span>)</p>
+<h2 id="编码器-解码器架构">编码器-解码器架构</h2>
+<p>有了上面的基本关系，目标是如何得到 <span class="math-inline">$h_t$</span>，以及 <span class="math-inline">$y_t$</span>？在基本模型看来，<span class="math-inline">$h_t$</span> 和 <span class="math-inline">$y_t$</span> 是同时产生的，他们是不是并列关系呢？其实还可以从另一个角度来看这个问题。我们把上面的时序数据表，看成以下的形式。</p>
+<div class="mermaid-block"><pre class="mermaid">graph LR
+    t0[$t_0$] --&gt; x0[&quot;今天天气很好，&quot;]
+    x0 --&gt; h0[$h_0$]
+    h0 --&gt; y0[&quot;我&quot;]
+
+    t1[$t_1$] --&gt; x1[&quot;今天天气很好，我&quot;]
+    x1 --&gt; h1[$h_1$]
+    h1 --&gt; y1[&quot;们&quot;]
+
+    t2[$t_2$] --&gt; x2[&quot;今天天气很好，我们&quot;]
+    x2 --&gt; h2[$h_2$]
+    h2 --&gt; y2[&quot;去&quot;]
+</pre></div>
+<p>如此类推。实际上图上的箭头表示一个“变换”，而一个变换无非就是一个函数，既然如此，我们也可以往里面插入一个抽象的函数来实现这个变换。</p>
+<div class="mermaid-block"><pre class="mermaid">graph LR
+    t0[$t_0$] --&gt; x0[&quot;encoder(&#39;今天天气很好，&#39;)&quot;]
+    x0 --&gt; h0[$h_0$]
+    h0 --&gt; d0[&quot;decoder($h_0$)&quot;]
+    d0 --&gt; y0[&quot;我&quot;]
+
+    t1[$t_1$] --&gt; x1[&quot;encoder(&#39;今天天气很好，我&#39;, $h_0$)&quot;]
+    x1 --&gt; h1[$h_1$]
+    h1 --&gt; d1[&quot;decoder($h_1$)&quot;]
+    d1 --&gt; y1[&quot;们&quot;]
+
+    t2[$t_2$] --&gt; x2[&quot;encoder(&#39;今天天气很好，我们&#39;, $h_1$)&quot;]
+    x2 --&gt; h2[$h_2$]
+    h2 --&gt; d2[&quot;decoder($h_2$)&quot;]
+    d2 --&gt; y2[&quot;们&quot;]
+</pre></div>
+<p>也就是说，我们通过对当前输入编码的方式，得到当前的一个隐藏状态，然后再通过解码的方式，把这个隐藏状态转化为输出。</p>
+<div class="math-display">$$
+\begin{align*}
+&amp;\text{encoder}(x_t, h_{t-1}) \to h_t \\
+&amp;\text{decoder}(h_t) \to y_t
+\end{align*}
+$$</div>
+<p>上面的公式也可以直接整合为一个公式。</p>
+<div class="math-display">$$
+\text{decoder}(\text{encoder}(x_t, h_{t-1})) \to y_t
+$$</div>
+<p>而这个编码器解码器架构，一般就被称为 <strong>Transformer 架构</strong>。</p>
+<div class="math-display">$$
+\begin{align*}
+&amp;\text{transformer} = \text{decoder}.\text{encoder} \\
+&amp;\text{transformer}(x_t, h_{t-1}) \to y_t
+\end{align*}
+$$</div>
+<p>其实从形式上说，上面的所有函数名，都是“抽象的”，而复合函数，本身也是一个函数，所以在这个架构里，我们可以只使用 <code>encoder</code>，也可以只使用 <code>decoder</code>，也可以同时使用。</p>
+<div class="math-display">$$
+\begin{align*}
+&amp;\text{encoder}(x_t, h_{t-1}) \to y_t \\
+&amp;\text{decoder}(x_t, h_{t-1}) \to y_t \\
+&amp;\text{transformer}(x_t, h_{t-1}) \to y_t
+\end{align*}
+$$</div>
+<p>这里举一个例子方便理解编码器与解码器。</p>
+<blockquote>
+<p>比如我们看到一个苹果，然后说出来“这是一个苹果”，这个过程实际上也是“编码-解码”的过程。</p>
+</blockquote>
+<p>我们眼睛看到一个苹果，其实是看到很多维度的东西，比如这是一个类似于球体的东西，它的大小比我们手掌稍小，它是红色的，表面较为光滑。这些离散的信息进入大脑之后，会被整合（编码）为一个“隐含表示（隐藏状态）”，至于这个状态具体是什么，估计无人能说清楚，但必然会有这一个状态。然后我们通过知识对这个状态进行解码，我们就知道这个红红的表面光滑，比我们手掌稍微小一点的球体，是一个苹果。</p>
+<p>另外还有一点可以注意到的是，这些隐藏状态是连续的。一个很好的例子是我们会认错人，我们通过人的特征进行编码，内化为一个隐藏状态，比如看到现在网红脸，她们特点都很类似，在我们心智里无法精确定位到某一个状态，所以我们看到的时候，无法立刻叫出那具体是谁，通常需要更多的额外信息帮助定位。</p>
+<h1 id="自注意力机制">自注意力机制</h1>
+<p>从上面的讨论来看，在大语言模型的语境下，我们有了两个基本工具，一个是处理时序数据，一个是 Transformer 架构。但人们很早就发现上面的架构是有问题的，关键点在于隐藏状态，变相淹没了部分时序特征。</p>
+<h2 id="一个简单的数字例子">一个简单的数字例子</h2>
+<p>从一个简单的例子开始，假设我们有一个时序数据序列</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts">[<span class="hljs-number">0</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>, <span class="hljs-number">2</span>, <span class="hljs-number">1</span>]
+</code></pre></div>
+<p>假设我们的隐藏空间大小是 <span class="math-inline">$1$</span>，编码器是求和函数，那么我们有以下的时序数据表。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>时刻(<span class="math-inline">$t$</span>)</th>
+<th>上文(<span class="math-inline">$x$</span>)</th>
+<th>状态(<span class="math-inline">$h$</span>)</th>
+<th>下文(<span class="math-inline">$y$</span>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">$t_0$</span></td>
+<td>[0]</td>
+<td>0</td>
+<td>3</td>
+</tr>
+<tr>
+<td><span class="math-inline">$t_1$</span></td>
+<td>[0, 3]</td>
+<td>3</td>
+<td>4</td>
+</tr>
+<tr>
+<td><span class="math-inline">$t_2$</span></td>
+<td>[0, 3, 4]</td>
+<td>7</td>
+<td>2</td>
+</tr>
+<tr>
+<td><span class="math-inline">$t_3$</span></td>
+<td>[0, 3, 4, 2]</td>
+<td>9</td>
+<td>1</td>
+</tr>
+<tr>
+<td><span class="math-inline">$t_4$</span></td>
+<td>[0, 3, 4, 2, 1]</td>
+<td>10</td>
+<td>END</td>
+</tr>
+</tbody>
+</table></div>
+<p>从这个表来看，这个状态是一个数字，在任意时刻，这个数字表示前面出现过的数字之和，如果数字的出现顺序非常重要，那么这个”求和“动作实际上隐藏了数字顺序信息。</p>
+<h2 id="一个翻译例子">一个翻译例子</h2>
+<p>下面再来看一个稍微复杂一点点的例子。假设我们目前希望模型执行翻译任务（输入输出都是字符串）。</p>
+<blockquote>
+<p>输入：Kannst du mir helfen diesen Satz zu übersetzen</p>
+</blockquote>
+<blockquote>
+<p>输出：Can you help me to translate this sentence</p>
+</blockquote>
+<p>由于英语是标准的 SVO 语言，而德语使用习惯中大部分时候用 SOV 语序，所以两种语言的语序是不同的。</p>
+<p><img src="/assets/images/2025-04-30-AI%E5%AD%A6%E4%B9%A0-Transformer%E4%B8%8E%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B61/%E7%BF%BB%E8%AF%91%E5%AF%B9%E5%BA%94%E5%85%B3%E7%B3%BB.png" alt="" loading="lazy"></p>
+<p>如果按照上面提到的方式直接对输入句子进行编码解码，那将丢失语序信息。</p>
+<p><img src="/assets/images/2025-04-30-AI%E5%AD%A6%E4%B9%A0-Transformer%E4%B8%8E%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B61/%E7%BF%BB%E8%AF%91%E4%BE%8B%E5%AD%90.png" alt="" loading="lazy"></p>
+<p>其实从对应关系中我们也可以看到，每个输入词，对于每个输出词来说，“重要程度”是不同的。如果我们不希望隐藏状态丢失信息，那么最暴力的解决办法就是“保留所有信息”。而保留所有信息的意思是，在每一个下文生成的时候，每一个上文都要参与到计算中。</p>
+<p><img src="/assets/images/2025-04-30-AI%E5%AD%A6%E4%B9%A0-Transformer%E4%B8%8E%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B61/%E7%BF%BB%E8%AF%91%E4%B8%AD%E7%9A%84%E6%B3%A8%E6%84%8F%E5%8A%9B.png" alt="" loading="lazy"></p>
+<p>从上图可以看到，当生成“you”的时候，对于整个输入句子的单词都会参与计算，只是输入句子的不同单词影响程度会有所不同，而影响力最大的，肯定是“du”这个单词。</p>
+<p>通过这个例子，我们可以感受到输入的时序信息对输出是有非常大的影响的。而<strong>自注意力机制</strong>，就是指这种每一个输出都需要每一个输入参与计算的机制。</p>
+<h1 id="小结">小结</h1>
+<ul>
+<li><strong>时序数据</strong>：对于大语言模型来说，输入的句子，是一个时序输入。</li>
+<li><strong>隐藏状态</strong>：隐藏状态是大语言模型在处理完一次输入之前，任意时刻的内部状态。</li>
+<li><strong>Transformer架构</strong>：编码-解码架构，将输入编码成隐藏状态，然后再从隐藏状态解码为输出。</li>
+<li><strong>自注意力机制</strong>：由于隐藏状态会丢失时序信息，所以自注意力机制让输出的每一个单词都注意输入的每一个单词。</li>
+</ul>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/AI/">#AI</a><a class="tag-inline" href="/tags/%E5%AD%A6%E4%B9%A0/">#学习</a><a class="tag-inline" href="/tags/Transformer/">#Transformer</a><a class="tag-inline" href="/tags/%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B6/">#自注意力机制</a><a class="tag-inline" href="/tags/%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E6%9E%B6%E6%9E%84/">#大语言模型架构</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2025/04/27/computer/2025-04-27-conda%E5%AE%89%E8%A3%85%E9%85%8D%E7%BD%AE%E4%B8%8E%E4%BD%BF%E7%94%A8/"><span class="pager-dir">← 上一篇</span><span class="pager-title">conda 安装配置与使用</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2025/05/07/computer/AI%E5%AD%A6%E4%B9%A0/Transformer%E4%B8%8E%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B62/"><span class="pager-dir">下一篇 →</span><span class="pager-title">AI学习时间 07 - Transformer 与自注意力机制 2</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2025/05/07/computer/AI%E5%AD%A6%E4%B9%A0/Transformer%E4%B8%8E%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B62/">
+          <span class="related-date">2025.05.07</span>
+          <span class="related-title">AI学习时间 07 - Transformer 与自注意力机制 2</span>
+          <span class="related-cat">AI</span>
+        </a>
+        <a class="related-row" href="/2025/05/13/computer/AI%E5%AD%A6%E4%B9%A0/Transformer%E4%B8%8E%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B63/">
+          <span class="related-date">2025.05.13</span>
+          <span class="related-title">AI学习时间 08 - Transformer 与自注意力机制 3</span>
+          <span class="related-cat">AI</span>
+        </a>
+        <a class="related-row" href="/2025/03/18/computer/AI%E5%AD%A6%E4%B9%A0/AI%E5%AD%A6%E4%B9%A0%E6%97%B6%E9%97%B4/">
+          <span class="related-date">2025.03.18</span>
+          <span class="related-title">AI学习时间</span>
+          <span class="related-cat">Computer</span>
+        </a>
+        <a class="related-row" href="/2025/03/25/computer/AI%E5%AD%A6%E4%B9%A0/%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B/">
+          <span class="related-date">2025.03.25</span>
+          <span class="related-title">AI学习时间 02 - 大语言模型</span>
+          <span class="related-cat">AI</span>
+        </a>
+        <a class="related-row" href="/2025/05/21/computer/AI%E5%AD%A6%E4%B9%A0/%E6%8C%87%E4%BB%A4%E5%BE%AE%E8%B0%83%E4%B8%8E%E4%BA%BA%E7%B1%BB%E5%AF%B9%E9%BD%90/">
+          <span class="related-date">2025.05.21</span>
+          <span class="related-title">AI学习时间 09 - 指令微调与人类对齐</span>
+          <span class="related-cat">AI</span>
+        </a>
+        <a class="related-row" href="/2025/04/22/computer/AI%E5%AD%A6%E4%B9%A0/%E8%A7%A3%E7%A0%81%E4%B8%8E%E6%8E%A8%E7%90%86/">
+          <span class="related-date">2025.04.22</span>
+          <span class="related-title">AI学习时间 05 - 解码与推理</span>
+          <span class="related-cat">AI</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2025/04/30/computer/AI%E5%AD%A6%E4%B9%A0/Transformer%E4%B8%8E%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B61/" data-page-id="2025/04/30/computer/AI学习/Transformer与自注意力机制1/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 8</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#书籍推荐">书籍推荐</a></li>
+<li class="toc-item toc-depth-0"><a href="#transformer-架构">Transformer 架构</a></li>
+<li class="toc-item toc-depth-1"><a href="#时序数据">时序数据</a></li>
+<li class="toc-item toc-depth-1"><a href="#编码器-解码器架构">编码器-解码器架构</a></li>
+<li class="toc-item toc-depth-0"><a href="#自注意力机制">自注意力机制</a></li>
+<li class="toc-item toc-depth-1"><a href="#一个简单的数字例子">一个简单的数字例子</a></li>
+<li class="toc-item toc-depth-1"><a href="#一个翻译例子">一个翻译例子</a></li>
+<li class="toc-item toc-depth-0"><a href="#小结">小结</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script src="https://unpkg.com/mermaid@11.5.0/dist/mermaid.min.js"></script>
+  <script>
+    (function () {
+      if (!window.mermaid) return;
+      var theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'neutral';
+      mermaid.initialize({ startOnLoad: true, theme: theme, flowchart: { curve: 'basis' } });
+    })();
+  </script>
+</body>
+</html>

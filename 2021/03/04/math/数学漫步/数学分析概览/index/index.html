@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数学分析概览 — NullSpace</title>
+  <meta name="description" content="前言 一直不想放弃数学，一直想继续深入学习数学，最近重拾数学以来看了不少数学的子学科，感到有不少地方与之前的感觉不一样了。在高中时代，可能很喜欢挑战难题，快感源于能独自思考出解决的办法。而那些难题需要的知识点可能并不多，但是需要很巧妙的解决办法。到了大学，我依然没有改变学习数学的习惯，其实也并没有太系统与科学的方法，就只是看书以及刷题。现在回过头看，这种方式可能是一直以来阻碍我前进的原因。近代数学…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2021/03/04/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/index/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="数学分析概览 — NullSpace" />
+  <meta property="og:description" content="前言 一直不想放弃数学，一直想继续深入学习数学，最近重拾数学以来看了不少数学的子学科，感到有不少地方与之前的感觉不一样了。在高中时代，可能很喜欢挑战难题，快感源于能独自思考出解决的办法。而那些难题需要的知识点可能并不多，但是需要很巧妙的解决办法。到了大学，我依然没有改变学习数学的习惯，其实也并没有太系统与科学的方法，就只是看书以及刷题。现在回过头看，这种方式可能是一直以来阻碍我前进的原因。近代数学…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2021/03/04/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/index/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Math/">Math</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2021-03-04T00:00:00.000Z">2021.03.04</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.7k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 5 分钟</span>
+      </div>
+      <h1 class="article-title">数学分析概览</h1>
+    </header>
+
+    <div class="prose post-body">
+      <h1 id="前言">前言</h1>
+<p>一直不想放弃数学，一直想继续深入学习数学，最近重拾数学以来看了不少数学的子学科，感到有不少地方与之前的感觉不一样了。在高中时代，可能很喜欢挑战难题，快感源于能独自思考出解决的办法。而那些难题需要的知识点可能并不多，但是需要很巧妙的解决办法。到了大学，我依然没有改变学习数学的习惯，其实也并没有太系统与科学的方法，就只是看书以及刷题。现在回过头看，这种方式可能是一直以来阻碍我前进的原因。近代数学发展出了不少新的概念，这些概念相互交织，相互引用，而围绕这些概念的定理，更是层层相套，如果不从一个更宏观的视觉来看待问题，最后只会淹没在茫茫的定理当中。比如小时候，我们都是零散地记忆结论，比如三角形内角和为 180 度，比如导数大于零函数单调递增，又比如对于一般立体，满足顶点数 - 边数 + 面数恒等于 2。在碰到问题的时候，我们可能会非常零散地检索这些定理，看看那个定理比较适用，同时还会零散地搜索方法，比如数学归纳法，反证法等，靠经验将这些工具进行组合，然后解题。当然，这样的过程毫无问题，但这必须是另一个过程的结果，也就是站在高处，对各种定理以及结论的关系了如指掌之后的结果。</p>
+<p>如果想持续深入地学习数学，就必须对所有的数学分支有一个非常清晰的认识，并且对这些分支里面独有的概念有深入的理解，纵观各数学分支，其实也不难发现有很多概念与方法都是融汇贯通的，比如拓扑学也好，函数论也好，都可以以朴素的集合论作为基础，又比如概率论里的连续概率计算，也需要到多元函数的知识等。而极限的概念，可谓贯穿各个学科，<span class="math-inline">$\varepsilon-\delta$</span> 语言基本上成为了各处需要连续性时候的严格定义。搞清楚这些概念，方便我们融汇贯通各分支的基本概念。而数学分支本身也是有层次的，不能否认像抽象代数这样的分支会处在比较高的层次上，因为抽象代数本身就是对众多数学分支进行抽象的科学。</p>
+<p>本文的目的主要是理清数学分析中各种基本概念以及重要定理的逻辑关系，主要参考书目为菲赫金哥尔茨的《微积分学教程》以及柯朗的《微积分与数学分析引论》。由于不同的数学分析相关书籍范围可能不太一样，所以这里只是以上述的两本书为大概的范围。</p>
+<h1 id="研究对象及其关系">研究对象及其关系</h1>
+<p>数学分析的研究对象，在我看来只有两个，“数”以及“函数”。而其中的“数”，主要是指“实数的连续统”，而不是抽象代数里面有关数的运算以及不变性相关的内容，也不会涉及到复数域，所以有时候，数学分析也会被称作实分析（当然这个说法也不太准确，只是一个惯例）。而“函数”，实际上是描述“数”与“数”之间的关系，在数学分析里会以初等函数开始，研究函数有关的一系列课题，比如函数本身的性质（单调性，连续性，凹凸性，极值，解等），又比如通过建立函数的函数（导数，微分）而反过来研究函数。而函数也可以自变量个数来分成一元函数以及多元函数等。</p>
+<p><img src="/assets/images/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/%E4%B8%BB%E8%A6%81%E7%A0%94%E7%A9%B6%E5%AF%B9%E8%B1%A1.png" alt="主要研究对象及其关系" loading="lazy"></p>
+<p>上图表明各主要研究对象之间的关系，箭头表明依赖方向。函数依赖于数，因为函数描述数之间的关系，定义域是数的集合，值域也是数的集合，定义域的连续性直接影响到了值域的连续性，也就影响了函数的连续性了。导数与微分，其实都是有关函数变化的研究，导数是变化率，微分是变化量，两者其实可以抽象为统一的“函数的函数”，不过由于两者都涉及到较多的概念，以及实际应用也针对不同的场景，所以在此将其分开。</p>
+<p><img src="/assets/images/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/%E8%BF%9E%E7%BB%AD%E4%B8%8E%E6%9E%81%E9%99%90.png" alt="连续 - 数 - 极限" loading="lazy"></p>
+<p>上图表明两大重要概念“连续”与“极限”在各研究对象之间的关系。其实“数”本身并无极限一说，极限肯定是针对某个过程才有意义的，所以这里指的实际上是整序变量，或者说数列的极限。另外，导函数也是函数，所以对于函数的一切研究方法在导函数里也是适用的，函数的性质与导函数的性质紧密联系。</p>
+<p><img src="/assets/images/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/%E5%AD%90%E8%AF%BE%E9%A2%98.png" alt="" loading="lazy"></p>
+<p>函数里面的子课题，比如函数的单调性，凹凸性，极值，以及求解等问题，都能够通过研究其导函数得出，虽然单调性能够使用比较初等的方法直接通过函数得出（高中数学），但是通过导函数来得到这些结果可以更好地将这两者联系起来，并且这也是更方便更高级的工具。</p>
+<p>进一步，上面的函数概念其实并不仅限于“一元函数”，而是广义上的函数，对于一般的教程来说，都会从一元函数开始，然后推广至多元函数，在多元函数的章节，会对一元函数的各种定理进行重新表述。再者，针对导数与微分相关的概念，也会在多元函数进行重述。整理这些知识的最好顺序，我觉得正是课本安排的顺序，但是课本是单向的，而我觉得更重要的一步是在学习多元函数之后对知识进行回顾，然后将多元函数看成是基本情况，而一元函数，只是其简单特例。</p>
+<h1 id="目录">目录</h1>
+<ul>
+<li><a href="/2021/02/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2021-02-26-%E5%AE%9E%E6%95%B0/" class="post-ref">实数</a></li>
+<li><a href="/2021/03/01/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2021-03-01-%E6%9E%81%E9%99%90/" class="post-ref">极限</a></li>
+<li><a href="/2021/03/01/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2021-03-01-%E5%87%BD%E6%95%B0/" class="post-ref">函数</a></li>
+<li><a href="/2021/06/06/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2021-06-06-%E5%AF%BC%E6%95%B0%E4%B8%8E%E5%BE%AE%E5%88%86/" class="post-ref">导数与微分</a></li>
+<li><a href="/2022/01/23/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2022-01-23-%E5%A4%9A%E5%85%83%E5%87%BD%E6%95%B0/" class="post-ref">多元函数</a></li>
+</ul>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%95%B0%E5%AD%A6/">#数学</a><a class="tag-inline" href="/tags/%E9%AB%98%E7%AD%89%E6%95%B0%E5%AD%A6/">#高等数学</a><a class="tag-inline" href="/tags/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90/">#数学分析</a><a class="tag-inline" href="/tags/%E6%80%BB%E7%BB%93/">#总结</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2021/03/01/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2021-03-01-%E6%9E%81%E9%99%90/"><span class="pager-dir">← 上一篇</span><span class="pager-title">极限</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2021/03/24/reading/2021-03-14-clean-architecture/"><span class="pager-dir">下一篇 →</span><span class="pager-title">Clean Architecture</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2021/03/01/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2021-03-01-%E5%87%BD%E6%95%B0/">
+          <span class="related-date">2021.03.01</span>
+          <span class="related-title">函数</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2021/06/06/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2021-06-06-%E5%AF%BC%E6%95%B0%E4%B8%8E%E5%BE%AE%E5%88%86/">
+          <span class="related-date">2021.06.06</span>
+          <span class="related-title">导数与微分</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2021/02/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2021-02-26-%E5%AE%9E%E6%95%B0/">
+          <span class="related-date">2021.02.26</span>
+          <span class="related-title">实数</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2022/01/23/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2022-01-23-%E5%A4%9A%E5%85%83%E5%87%BD%E6%95%B0/">
+          <span class="related-date">2022.01.23</span>
+          <span class="related-title">多元函数</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2021/03/01/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2021-03-01-%E6%9E%81%E9%99%90/">
+          <span class="related-date">2021.03.01</span>
+          <span class="related-title">极限</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2020/10/17/math/abstract-algebra/2020-10-17-field/">
+          <span class="related-date">2020.10.17</span>
+          <span class="related-title">Abstract Algebra - Field</span>
+          <span class="related-cat">Math</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2021/03/04/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/index/" data-page-id="2021/03/04/math/数学漫步/数学分析概览/index/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 3</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#前言">前言</a></li>
+<li class="toc-item toc-depth-0"><a href="#研究对象及其关系">研究对象及其关系</a></li>
+<li class="toc-item toc-depth-0"><a href="#目录">目录</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

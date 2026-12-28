@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>First-Order Logic — NullSpace</title>
+  <meta name="description" content="First-order logic is also called first-order predicate calculus , it may be abbreviated as FOL or FOPC . Representation Languages What programming languages lack is a general mechanism for deriving fa…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2023/04/23/reading/ai-a-modern-approach/2023-04-23-first-order-logic/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="First-Order Logic — NullSpace" />
+  <meta property="og:description" content="First-order logic is also called first-order predicate calculus , it may be abbreviated as FOL or FOPC . Representation Languages What programming languages lack is a general mechanism for deriving fa…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2023/04/23/reading/ai-a-modern-approach/2023-04-23-first-order-logic/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Reading/">Reading</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2023-04-23T00:00:00.000Z">2023.04.23</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>2.1k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 9 分钟</span>
+      </div>
+      <h1 class="article-title">First-Order Logic</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>First-order logic is also called <strong>first-order predicate calculus</strong>, it may be abbreviated as <strong>FOL</strong> or <strong>FOPC</strong>.</p>
+<h1 id="representation-languages">Representation Languages</h1>
+<p>What programming languages lack is a general mechanism for deriving facts from other facts; each update to a data structure is done by a domain-specific procedure whose details are derived by the programmer from his or her own knowledge of the domain. This procedural approach can be contrasted with the <strong>declarative</strong> nature of propositional logic, in which knowledge and inference are separate, and inference is entirely domain independent.</p>
+<p>Propositional logic</p>
+<ol>
+<li>It is a declarative language because its semantics is based on a truth relation between sentences and possible worlds.</li>
+<li>It also has sufficient expressive power to deal with partial information, using disjunction and negation.</li>
+<li>It has a third property that is desirable in representation languages, namely, <strong>compositionality</strong>. In a compositional language, the meaning of a sentence is a function of the meaning of its parts.</li>
+</ol>
+<p>However, propositional logic, as a factored representation, lacks the expressive power to concisely describe an environment with many objects.</p>
+<h2 id="combining-the-best-of-formal-and-natural-languages">Combining the Best of Formal and Natural Languages</h2>
+<p>When we look at the syntax of natural language, the most obvious elements are nouns and noun phrases that refer to <strong>objects</strong> and verbs and verb phrases along with adjectives and adverbs that refer to <strong>relations</strong> among objects. Some of these relations are <strong>functions</strong> —— relations in which there is only one “value” for a given “input”.</p>
+<p>The primary difference between propositional and first-order logic lies in the <strong>ontological commitment</strong> made by each language —— that is, what it assumes about the nature of reality.</p>
+<p><img src="/assets/images/2023-04-23-first-order-logic/formal-languages.png" alt="Formal languages and their ontological and epistemological commitments." loading="lazy"></p>
+<p>Formal languages and their ontological and epistemological commitments.</p>
+<p>Various special-purpose logics make still further ontological commitments; for example, <strong>temporal logic</strong> assumes that facts hold at particular times and that those times are ordered. <strong>Higher-order logic</strong> views the relations and functions referred to by first-order logic as objects in themselves.</p>
+<p>A logic can also be characterized by its <strong>epistemological commitments</strong> —— the possible states of knowledge that it allows with respect to each fact. In both propositional and first-order logic, a sentence represents a fact and the agent either believes the sentence to be true, believes it to be false, or has no opinion. These logics therefore have three possible states of knowledge regarding any sentence.</p>
+<p>Systems using <strong>probability theory</strong>, can have any degree of belief, or subjective likelihood, ranging from 0 (total disbelief) to 1 (total belief).</p>
+<h1 id="syntax-and-semantics-of-first-order-logic">Syntax and Semantics of First-Order Logic</h1>
+<h2 id="models-for-first-order-logic">Models for First-Order Logic</h2>
+<p>In propositional logic, models link proposition symbols to predefined truth values. In first-order logic, the <strong>domain</strong> of a model is the set of objects or <strong>domain elements</strong> it contains. The domain is required to be nonempty —— every possible world must contain at least one object.</p>
+<p>The objects in the model may be related in various ways. A <strong>relation</strong> is just the set of tuples of objects that are related.</p>
+<p>Strictly speaking, models in first-order logic require <strong>total functions</strong>, that is, there must be a value for every input tuple.</p>
+<h2 id="symbols-and-interpretations">Symbols and Interpretations</h2>
+<p>The basic syntactic elements of first-order logic are the symbols that stand for objects, relations, and functions. The symbols, therefore, come in three kinds: <strong>constant symbols</strong>, which stand for objects; <strong>predicate symbols</strong>, which stand for relations; and <strong>function symbols</strong>, which stand for functions.</p>
+<div class="math-display">$$
+\begin{align}
+\text{Sentence} &amp;\to \text{AtomicSentence} \ |\  \text{ComplexSentence} \\
+\text{AtomicSentence} &amp;\to \text{Predicate} \ |\ \text{Predicate(Term, ...)} \ |\ \text{Term} = \text{Term} \\
+\text{ComplexSentence} &amp;\to (\text{Sentence}) \\
+&amp;\ \ \ | \ \neg \text{Sentence} \\
+&amp;\ \ \ | \ \text{Sentence} \land \text{Sentence} \\
+&amp;\ \ \ | \ \text{Sentence} \lor \text{Sentence} \\
+&amp;\ \ \ | \ \text{Sentence} \implies \text{Sentence} \\
+&amp;\ \ \ | \ \text{Sentence} \iff \text{Sentence} \\
+&amp;\ \ \ | \ \text{Quantifier} \ \text{Variable}, \dots \text{Sentence} \\
+\text{Term} &amp;\to \text{Function}(\text{Term}, \dots) \\
+&amp;\ \ \ | \ \text{Constant} \\
+&amp;\ \ \ | \ \text{Variable} \\
+\text{Quantifier} &amp;\to \forall \ |\  \exists \\
+\text{Constant} &amp;\to A \ |\  X_1 \ |\  John \ |\  \cdots \\
+\text{Variable} &amp;\to a \ |\  x \ |\  s \ |\  \cdots \\
+\text{Predicate} &amp;\to True \ |\  False \ |\  After \ |\ Loves \ | \cdots \\
+\text{Function} &amp;\to Mother \ |\  LeftLeg \ |  \cdots \\
+\text{Operator Precedence} &amp;\to \neg, =, \land, \lor, \implies, \iff
+\end{align}
+$$</div>
+<p>The syntax of first-order logic with equality, specified in Backus–Naur form. Operator precedences are specified, from highest to lowest. The precedence of quantifiers is such that a quantifier holds over everything to the right of it.</p>
+<p>Every model must provide the information required to determine if any given sentence is true or false. Thus, in addition to its objects, relations, and functions, each model includes an <strong>interpretation</strong> that specifies exactly  which objects, relations and functions are referred to by the constant, predicate, and function symbols.</p>
+<h2 id="terms">Terms</h2>
+<p>A <strong>term</strong> is a logical expression that refers to an object. In the general case, a <strong>complex term</strong> is formed by a function symbol followed by a parenthesized list of terms as arguments to the function symbol.</p>
+<p>In a term <span class="math-inline">$f(t_1, \cdots, t_n)$</span>, the function symbol <span class="math-inline">$f$</span> refers to some function in the model (call it <span class="math-inline">$F$</span>); the argument terms refer to objects in the domain (call them <span class="math-inline">$d_1, \cdots, d_n$</span>); and the term as a whole refers to the object that is the value of the function <span class="math-inline">$F$</span> applied to <span class="math-inline">$d_1, \cdots, d_n$</span>.</p>
+<h2 id="atomic-sentences">Atomic Sentences</h2>
+<p>An <strong>atomic sentence</strong> is formed from a predicate symbol optionally followed by a parenthesized list of terms, such as</p>
+<div class="math-display">$$
+Brother(Richard, John)
+$$</div>
+<p>Atomic sentences can have complex terms as arguments</p>
+<div class="math-display">$$
+Married(Father(Richard), Mother(John))
+$$</div>
+<p>An atomic sentence is true in a given model if the relation referred to by the predicate symbol holds among the objects referred to by the arguments.</p>
+<h2 id="complex-sentences">Complex Sentences</h2>
+<p>Logical connectives are used to construct more complex sentences.</p>
+<div class="math-display">$$
+\begin{align*}
+&amp;\neg Brother(LeftLeg(Richard), John) \\
+&amp; Brother(Richard, John) \land Brother(John, Richard)
+\end{align*}
+$$</div>
+<h2 id="quantifiers">Quantifiers</h2>
+<p><strong>Universal quantifier</strong> <span class="math-inline">$\forall$</span> and <strong>existential quantifier</strong> <span class="math-inline">$\exists$</span>.</p>
+<h3 id="universal-quantifier">Universal Quantifier</h3>
+<p>The sentence <span class="math-inline">$\forall x P$</span>, where <span class="math-inline">$P$</span> is any logical sentence, say that <span class="math-inline">$P$</span> is true for every object <span class="math-inline">$x$</span>. More precisely, <span class="math-inline">$\forall x P$</span> is true in a given model if <span class="math-inline">$P$</span> is true in all possible <strong>extended interpretations</strong> constructed from the interpretation given in the model, where each extended interpretation specifies a domain element to which <span class="math-inline">$x$</span> refers.</p>
+<p>By asserting the universally quantified sentence, which is equivalent to asserting a whole list of individual implications, we end up asserting the conclusion of the rule just for those objects for which the premise is true and saying nothing at all about those objects for which the premise is false. <strong>Thus, the truth-table definition of <span class="math-inline">$\implies$</span> turns out to be perfect for writing general rules with universal quantifiers</strong>.</p>
+<h3 id="existential-quantification">Existential Quantification</h3>
+<p>The sentence <span class="math-inline">$\exists x P$</span> says that <span class="math-inline">$P$</span> is true for at least one object <span class="math-inline">$x$</span>. More precisely, <span class="math-inline">$\exists x P$</span> is true in a given model if <span class="math-inline">$P$</span> <strong>is true in at least one </strong>extended interpretation that assigns <span class="math-inline">$x$</span> **to a domain element.</p>
+<p><strong>Just as <span class="math-inline">$\implies$</span> appears to be the natural connective to use with <span class="math-inline">$\forall$</span>, <span class="math-inline">$\land$</span> is the natural connective to use with <span class="math-inline">$\exists$</span>.</strong></p>
+<h3 id="nested-quantifiers">Nested Quantifiers</h3>
+<p>Some examples</p>
+<div class="math-display">$$
+\begin{align*}
+&amp; \forall x, \forall y \ Brother(x, y) \implies Sibling(x, y) \\
+&amp; \forall x \exists y \ Loves(x, y) \\
+&amp; \exists y \forall x \ Loves(x, y) \\
+&amp; \forall x \ (Crown(x) \lor (\exists x \ Brother(Richard, x)))
+\end{align*}
+$$</div>
+<h3 id="connections-between-universal-and-existential-quantifier">Connections between Universal and Existential Quantifier</h3>
+<p>The two quantifiers are actually intimately connected with each other, through negation. The De Morgan rules for quantified and unquantified sentences are as follows:</p>
+<div class="math-display">$$
+\begin{align*}
+&amp; \neg \exists x \ P \equiv \forall x \ \neg P &amp;\ \ \ \ \ \ \  \neg(P \lor Q) \equiv \neg P \land \neg Q \\
+&amp; \neg \forall x \ P \equiv \exists x \ \neg P &amp; \neg(P \land Q) \equiv \neg P \lor \neg Q \\
+&amp; \forall x \ P \equiv \neg \exists x \ \neg P &amp; P \land Q \equiv \neg(\neg P \lor \neg Q) \\
+&amp; \exists x \ P \equiv \neg \forall x \ \neg P &amp; P \lor Q \equiv \neg(\neg P \land \neg Q) \\
+\end{align*}
+$$</div>
+<h2 id="equality">Equality</h2>
+<p><strong>Equality symbol</strong> is used to signify that two terms refer to the same object. For example</p>
+<div class="math-display">$$
+Father(John) = Henry
+$$</div>
+<h2 id="database-semantics">Database Semantics</h2>
+<p>In a database system, we insist that every constant symbol refer to a distinct object —— the <strong>unique-names assumption</strong>. Second, we assume that atomic sentences not known to be true are in fact false —— the <strong>closed world assumption</strong>. Finally, we invoke <strong>domain closure</strong>, meaning that each model contains no more domain elements than those named by the constant symbols.</p>
+<h1 id="using-first-order-logic">Using First-Order Logic</h1>
+<p>In knowledge representation, a <strong>domain</strong> is just some part of the world about which we wish to express some knowledge.</p>
+<h2 id="assertions-and-queries-in-fisrt-order-logic">Assertions and Queries in Fisrt-Order Logic</h2>
+<p>Sentences are added to a knowledge base using <code>TELL</code>. Such sentences are called <strong>assertions</strong>. Questions asked with <code>ASK</code> are called <strong>queries</strong> or <strong>goals</strong>. Geerally speaking, any query that is logically entailed by the knowledge base should be answered affirmatively.</p>
+<p>For example</p>
+<div class="math-display">$$
+\begin{align*}
+&amp; \text{TELL}(KB, \text{King}(John)) \\
+&amp; \text{TELL}(KB, \text{Person}(Richard)) \\
+&amp; \text{TELL}(KB, \forall x \ \text{King}(x) \implies \text{Person}(x)) \\
+\\
+&amp; \text{ASK}(KB, \text{Person}(John)) \to true
+\end{align*}
+$$</div>
+<p>If we want to know what value of <span class="math-inline">$x$</span> makes the sentence true, we will need a different function, which we call <code>ASKVARS</code>.</p>
+<div class="math-display">$$
+\text{ASKVARS}(KB, \text{Person}(x)) \to \{x/John\}, \{x/Richard\}
+$$</div>
+<p>Such an answer is called a <strong>substitution</strong> or <strong>binding list</strong>.</p>
+<h2 id="the-kinship-domain">The Kinship Domain</h2>
+<p>Kinship relations are represented by binary predicates: <em>Parent, Sibling, Brother, Sister, Child, Daughter, Son, Spouse, Wife, Husband, Grandparent, Grandchild, Cousin, Aunt</em>, and <em>Uncle</em>. We can go through each function and predicate, writing down what we know in terms of the other symbols.</p>
+<div class="math-display">$$
+\begin{align*}
+&amp; \forall m,c \ \text{Mother}(c) = m \iff \text{Female}(m) \land \text{Parent}(m, c) \\
+&amp; \forall w, h \ \text{Husband}(h, w) \iff \text{Male}(h) \land \text{Spouse}(h, w) \\
+&amp; \forall p, c \ \text{Parent}(p, c) \iff \text{Child}(c, p)
+\end{align*}
+$$</div>
+<p>Each of these sentences can be viewed as an <strong>axiom</strong> of the kinship domain. The kinship axioms are also <strong>definitions</strong>; they have the form  <span class="math-inline">$\forall x, y \ P(x, y) \iff \cdots$</span>. Not all logical sentences about a domain are axioms. Some are <strong>theorems</strong> —— that is, they are entailed by the axioms.</p>
+<h2 id="numbers">Numbers</h2>
+<p>Peano axioms define natural numbers and addition. Natural numbers are defined recursively.</p>
+<div class="math-display">$$
+\begin{align}
+&amp; \text{NaturalNumber}(0) \\
+&amp; \forall n \ \text{NaturalNumber}(n) \implies \text{NaturalNumber}(S(n))
+\end{align}
+$$</div>
+<p>The successor function is constrained by</p>
+<div class="math-display">$$
+\begin{align*}
+&amp; \forall n \ 0 \neq S(n) \\
+&amp; \forall m, n \ m \neq n \implies S(m) \neq S(n)
+\end{align*}
+$$</div>
+<p>Addition can be defined in terms of the successor function</p>
+<div class="math-display">$$
+\begin{align*}
+&amp; \forall m \ \text{NaturalNumber}(m) \implies +(0, m) = m \\
+&amp; \forall m, n \ \text{NaturalNumber}(m) \land \text{NaturalNumber}(n) \implies +(S(m), n) = S(+(m, n))
+\end{align*}
+$$</div>
+<p>Once we have addition, it is straightforward to define multiplication as repeated addition, exponentiation as repeated multiplication, integer division and remainders, prime numbers and so on. Thus the whole number theory can be built up from one constant, one function, one predicate and four axioms.</p>
+<h2 id="sets">Sets</h2>
+<p>Define an operation <span class="math-inline">$\text{Add}(x, s)$</span>, which gives the set resulting from adding element <span class="math-inline">$x$</span> to set <span class="math-inline">$s$</span>. One possible set of axioms is as follows:</p>
+<ol>
+<li>The only sets are the empty set and those made by adding something to a set:</li>
+</ol>
+<div class="math-display">$$
+    \forall s \ \text{Set}(s) \iff (s = \{\}) \lor (\exists x, s_2 \ \text{Set}(s_2) \land (s = \text{Add}(x, s_2)))
+    $$</div>
+<ol start="2">
+<li>The empty set has no elements added into it. There is no way to decompose <span class="math-inline">$\{\}$</span> into a smaller set and an element:</li>
+</ol>
+<div class="math-display">$$
+    \neg \exists x, s \ \text{Add}(x, s) = \{\}
+    $$</div>
+<ol start="3">
+<li>Adding an element already in the set has no effect:</li>
+</ol>
+<div class="math-display">$$
+    \forall x, s \ x \in s \iff s = \text{Add}(x, s)
+    $$</div>
+<ol start="4">
+<li>The only members of a set are the elements that were added into it.</li>
+</ol>
+<div class="math-display">$$
+    \forall x, s \ x \in s \iff \exists y, s_2 \ (s = \text{Add}(y, s_2)) \land (x = y \lor x \in s_2)
+    $$</div>
+<ol start="5">
+<li>A set is a subset of another set if and only if all of the first set’s members are members of the second set:</li>
+</ol>
+<div class="math-display">$$
+    \forall s_1, s_2 \ s_1 \subseteq s_2 \iff (\forall x \ x \in s_1 \implies x \in s_2)
+    $$</div>
+<ol start="6">
+<li>Two sets are equal if and only if each is a subset of the other:</li>
+</ol>
+<div class="math-display">$$
+    \forall s_1, s_2 \ (s_1 = s_2) \iff (s_1 \subset s_2 \land s_2 \subset s_1)
+    $$</div>
+<ol start="7">
+<li>An object is in the intersection of two sets if and only if it is a member of both sets:</li>
+</ol>
+<div class="math-display">$$
+    \forall x, s_1, s_2 \ x \in (s_1 \cap s_2) \iff (x \in s_1 \land x \in s_2)
+    $$</div>
+<ol start="8">
+<li>An object is in the union of two sets if and only if it is a member of either set:</li>
+</ol>
+<div class="math-display">$$
+    \forall x, s_1, s_2 \ x \in (s_1 \cup s_2) \iff (x \in s_1 \lor x \in s_2)
+    $$</div>
+<h2 id="the-wumpus-world">The Wumpus World</h2>
+<p>A typical percept sentence would be</p>
+<div class="math-display">$$
+\text{Percept}([Stench, Breeze, Clitter, None, None], 5)
+$$</div>
+<p>The integer is time step.</p>
+<p>The actions in the wumpus world can be represented by logical terms:</p>
+<div class="math-display">$$
+\text{Turn}(Right), \text{Turn}(Left), \text{Forward}, \text{Shoot}, \text{Grab}, \text{Climb}
+$$</div>
+<h1 id="knowledge-engineering-in-first-order-logic">Knowledge Engineering in First-Order Logic</h1>
+<p>A <strong>knowledge engineer</strong> is someone who investigates a particular domain, learns what concepts are important in that domain, and creates a formal representation of the objects and relations in the domain.</p>
+<h2 id="the-knowledge-engineering-process">The Knowledge Engineering Process</h2>
+<h3 id="1-identify-the-questions">1. Identify the questions</h3>
+<p>The knowledge engineer must delineate the range of questions that the knowledge base will support and the kinds of facts that will be available for each specific problem instance.</p>
+<h3 id="2-assemble-the-relevant-knowledge">2. Assemble the relevant knowledge</h3>
+<p>A process called <strong>knowledge acquisition</strong>. At this stage, the knowledge is not represented
+formally. The idea is to understand the scope of the knowledge base, as determined by
+the task, and to understand how the domain actually works.</p>
+<h3 id="3-decide-on-a-vocabulary-of-predicates-functions-and-constants">3. Decide on a vocabulary of predicates, functions, and constants</h3>
+<p>Translate the important domain-level concepts into logic-level names. Once the choices have been made, the result is a vocabulary that is known as the <strong>ontology</strong> of the domain. The word <em>ontology</em> means a particular theory of the nature of being or existence. The ontology determines what kinds of things exist, but does not determine their specific properties and interrelationships.</p>
+<h3 id="4-encode-general-knowledge-about-the-domain">4. Encode general knowledge about the domain</h3>
+<p>The knowledge engineer writes down the axioms for all the vocabulary terms.</p>
+<h3 id="5-encode-a-description-of-the-problem-instance">5. Encode a description of the problem instance</h3>
+<p>It involves writing simple atomic sentences about instances of concepts that are already part of the ontology.</p>
+<h3 id="6-pose-queries-to-the-inference-procedure-and-get-answers">6. Pose queries to the inference procedure and get answers</h3>
+<p>We can let the inference procedure operate on the axioms and problem-specific facts to derive the facts we are interested in knowing.</p>
+<h3 id="7-debug-and-evaluate-the-knowledge-base">7. Debug and evaluate the knowledge base</h3>
+<h1 id="summary">Summary</h1>
+<ul>
+<li>Knowledge representation languages should be declarative, compositional, expressive, context independent, and unambiguous.</li>
+<li>Logics differ in their <strong>ontological commitments</strong> and <strong>epistemological commitments</strong>. While propositional logic commits only to the existence of facts, first-order logic commits to the existence of objects and relations and thereby gains expressive power, appropriate for domains such as the wumpus world and electronic circuits.</li>
+<li>Both propositional logic and first-order logic share a difficulty in representing vague propositions. This difficulty limits their applicability in domains that require personal judgments, like politics or cuisine.</li>
+<li>The syntax of first-order logic builds on that of propositional logic. It adds terms to represent objects, and has universal and existential quantifiers to construct assertions about all or some of the possible values of the quantified variables.</li>
+<li>A <strong>possible world</strong>, or <strong>model</strong>, for first-order logic includes a set of objects and an <strong>interpretation</strong> that maps constant symbols to objects, predicate symbols to relations among
+objects, and function symbols to functions on objects.</li>
+<li>An atomic sentence is true only when the relation named by the predicate holds between the objects named by the terms. <strong>Extended interpretations</strong>, which map quantifier variables to objects in the model, define the truth of quantified sentences.</li>
+<li>Developing a knowledge base in first-order logic requires a careful process of analyzing the domain, choosing a vocabulary, and encoding the axioms required to support the desired inferences.</li>
+</ul>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/AI/">#AI</a><a class="tag-inline" href="/tags/%E6%96%B9%E6%B3%95%E8%AE%BA/">#方法论</a><a class="tag-inline" href="/tags/%E9%80%BB%E8%BE%91/">#逻辑</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2023/03/25/reading/ai-a-modern-approach/2023-03-25-search-in-complex-environments/"><span class="pager-dir">← 上一篇</span><span class="pager-title">Search in Complex Environments</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2023/05/10/reading/ai-a-modern-approach/2023-05-10-logical-agent/"><span class="pager-dir">下一篇 →</span><span class="pager-title">Logical Agents</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2023/05/18/reading/ai-a-modern-approach/2023-05-18-inference-in-first-order-logic/">
+          <span class="related-date">2023.05.18</span>
+          <span class="related-title">Inference in First-Order Logic</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/05/10/reading/ai-a-modern-approach/2023-05-10-logical-agent/">
+          <span class="related-date">2023.05.10</span>
+          <span class="related-title">Logical Agents</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/06/13/reading/ai-a-modern-approach/2023-06-13-quantifying-uncertainty/">
+          <span class="related-date">2023.06.13</span>
+          <span class="related-title">Quantifying Uncertainty</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/03/08/reading/ai-a-modern-approach/index/">
+          <span class="related-date">2023.03.08</span>
+          <span class="related-title">AI: A Modern Approach</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/03/23/reading/ai-a-modern-approach/2023-03-23-solving-problems-by-searching/">
+          <span class="related-date">2023.03.23</span>
+          <span class="related-title">Solving Problems by Searching</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/03/08/reading/ai-a-modern-approach/2023-03-08-intelligent-agents/">
+          <span class="related-date">2023.03.08</span>
+          <span class="related-title">Intelligent Agents</span>
+          <span class="related-cat">Reading</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2023/04/23/reading/ai-a-modern-approach/2023-04-23-first-order-logic/" data-page-id="2023/04/23/reading/ai-a-modern-approach/2023-04-23-first-order-logic/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 31</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#representation-languages">Representation Languages</a></li>
+<li class="toc-item toc-depth-1"><a href="#combining-the-best-of-formal-and-natural-languages">Combining the Best of Formal and Natural Languages</a></li>
+<li class="toc-item toc-depth-0"><a href="#syntax-and-semantics-of-first-order-logic">Syntax and Semantics of First-Order Logic</a></li>
+<li class="toc-item toc-depth-1"><a href="#models-for-first-order-logic">Models for First-Order Logic</a></li>
+<li class="toc-item toc-depth-1"><a href="#symbols-and-interpretations">Symbols and Interpretations</a></li>
+<li class="toc-item toc-depth-1"><a href="#terms">Terms</a></li>
+<li class="toc-item toc-depth-1"><a href="#atomic-sentences">Atomic Sentences</a></li>
+<li class="toc-item toc-depth-1"><a href="#complex-sentences">Complex Sentences</a></li>
+<li class="toc-item toc-depth-1"><a href="#quantifiers">Quantifiers</a></li>
+<li class="toc-item toc-depth-2"><a href="#universal-quantifier">Universal Quantifier</a></li>
+<li class="toc-item toc-depth-2"><a href="#existential-quantification">Existential Quantification</a></li>
+<li class="toc-item toc-depth-2"><a href="#nested-quantifiers">Nested Quantifiers</a></li>
+<li class="toc-item toc-depth-2"><a href="#connections-between-universal-and-existential-quantifier">Connections between Universal and Existential Quantifier</a></li>
+<li class="toc-item toc-depth-1"><a href="#equality">Equality</a></li>
+<li class="toc-item toc-depth-1"><a href="#database-semantics">Database Semantics</a></li>
+<li class="toc-item toc-depth-0"><a href="#using-first-order-logic">Using First-Order Logic</a></li>
+<li class="toc-item toc-depth-1"><a href="#assertions-and-queries-in-fisrt-order-logic">Assertions and Queries in Fisrt-Order Logic</a></li>
+<li class="toc-item toc-depth-1"><a href="#the-kinship-domain">The Kinship Domain</a></li>
+<li class="toc-item toc-depth-1"><a href="#numbers">Numbers</a></li>
+<li class="toc-item toc-depth-1"><a href="#sets">Sets</a></li>
+<li class="toc-item toc-depth-1"><a href="#the-wumpus-world">The Wumpus World</a></li>
+<li class="toc-item toc-depth-0"><a href="#knowledge-engineering-in-first-order-logic">Knowledge Engineering in First-Order Logic</a></li>
+<li class="toc-item toc-depth-1"><a href="#the-knowledge-engineering-process">The Knowledge Engineering Process</a></li>
+<li class="toc-item toc-depth-2"><a href="#1-identify-the-questions">1. Identify the questions</a></li>
+<li class="toc-item toc-depth-2"><a href="#2-assemble-the-relevant-knowledge">2. Assemble the relevant knowledge</a></li>
+<li class="toc-item toc-depth-2"><a href="#3-decide-on-a-vocabulary-of-predicates-functions-and-constants">3. Decide on a vocabulary of predicates, functions, and constants</a></li>
+<li class="toc-item toc-depth-2"><a href="#4-encode-general-knowledge-about-the-domain">4. Encode general knowledge about the domain</a></li>
+<li class="toc-item toc-depth-2"><a href="#5-encode-a-description-of-the-problem-instance">5. Encode a description of the problem instance</a></li>
+<li class="toc-item toc-depth-2"><a href="#6-pose-queries-to-the-inference-procedure-and-get-answers">6. Pose queries to the inference procedure and get answers</a></li>
+<li class="toc-item toc-depth-2"><a href="#7-debug-and-evaluate-the-knowledge-base">7. Debug and evaluate the knowledge base</a></li>
+<li class="toc-item toc-depth-0"><a href="#summary">Summary</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

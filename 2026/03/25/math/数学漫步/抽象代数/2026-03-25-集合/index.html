@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>集合论 - 映射与运算 — NullSpace</title>
+  <meta name="description" content="在正式学习抽象代数之前，我们需要先掌握集合论的基础知识。集合论是现代数学的通用语言，而映射和运算是抽象代数的基本工具。有时候很难想象，虽然高中就开始接触集合，但是集合的抽象性与复杂性远超我的想象，不过本篇不会涉及很复杂的集合论甚至测度论，而只是介绍方便于后面讨论的集合论知识。 集合 定义 集合 是数学中最基本的概念，它是一些确定事物的整体。这些&quot;事物&quot;称为集合的 元素 。 我们用大写字母 A, B…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-25-%E9%9B%86%E5%90%88/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="集合论 - 映射与运算 — NullSpace" />
+  <meta property="og:description" content="在正式学习抽象代数之前，我们需要先掌握集合论的基础知识。集合论是现代数学的通用语言，而映射和运算是抽象代数的基本工具。有时候很难想象，虽然高中就开始接触集合，但是集合的抽象性与复杂性远超我的想象，不过本篇不会涉及很复杂的集合论甚至测度论，而只是介绍方便于后面讨论的集合论知识。 集合 定义 集合 是数学中最基本的概念，它是一些确定事物的整体。这些&quot;事物&quot;称为集合的 元素 。 我们用大写字母 A, B…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-25-%E9%9B%86%E5%90%88/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Math/">Math</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2026-03-25T00:00:00.000Z">2026.03.25</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>839 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 2 分钟</span>
+      </div>
+      <h1 class="article-title">集合论 - 映射与运算</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>在正式学习抽象代数之前，我们需要先掌握集合论的基础知识。集合论是现代数学的通用语言，而映射和运算是抽象代数的基本工具。有时候很难想象，虽然高中就开始接触集合，但是集合的抽象性与复杂性远超我的想象，不过本篇不会涉及很复杂的集合论甚至测度论，而只是介绍方便于后面讨论的集合论知识。</p>
+<h1 id="集合">集合</h1>
+<h2 id="定义">定义</h2>
+<p><strong>集合</strong>是数学中最基本的概念，它是一些确定事物的整体。这些&quot;事物&quot;称为集合的<strong>元素</strong>。</p>
+<p>我们用大写字母 <span class="math-inline">$A, B, C, \ldots$</span> 表示集合，用小写字母 <span class="math-inline">$a, b, c, \ldots$</span> 表示元素。</p>
+<ul>
+<li><span class="math-inline">$a \in A$</span> 表示 <span class="math-inline">$a$</span> 是集合 <span class="math-inline">$A$</span> 的元素</li>
+<li><span class="math-inline">$a \notin A$</span> 表示 <span class="math-inline">$a$</span> 不是集合 <span class="math-inline">$A$</span> 的元素</li>
+</ul>
+<h2 id="常用集合">常用集合</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>符号</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">$\mathbb{N}$</span></td>
+<td>自然数集 <span class="math-inline">$\{0, 1, 2, 3, \ldots\}$</span> 或 <span class="math-inline">$\{1, 2, 3, \ldots\}$</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">$\mathbb{Z}$</span></td>
+<td>整数集 <span class="math-inline">$\{\ldots, -2, -1, 0, 1, 2, \ldots\}$</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">$\mathbb{Q}$</span></td>
+<td>有理数集</td>
+</tr>
+<tr>
+<td><span class="math-inline">$\mathbb{R}$</span></td>
+<td>实数集</td>
+</tr>
+<tr>
+<td><span class="math-inline">$\mathbb{C}$</span></td>
+<td>复数集</td>
+</tr>
+<tr>
+<td><span class="math-inline">$\emptyset$</span></td>
+<td>空集（不包含任何元素的集合）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="集合的运算">集合的运算</h2>
+<p>设 <span class="math-inline">$A, B$</span> 为两个集合：</p>
+<ul>
+<li><strong>并集</strong>：<span class="math-inline">$A \cup B = \{x \mid x \in A \text{ 或 } x \in B\}$</span></li>
+<li><strong>交集</strong>：<span class="math-inline">$A \cap B = \{x \mid x \in A \text{ 且 } x \in B\}$</span></li>
+<li><strong>差集</strong>：<span class="math-inline">$A \setminus B = \{x \mid x \in A \text{ 且 } x \notin B\}$</span></li>
+<li><strong>笛卡尔积</strong>：<span class="math-inline">$A \times B = \{(a, b) \mid a \in A, b \in B\}$</span></li>
+</ul>
+<h1 id="映射">映射</h1>
+<h2 id="定义-2">定义</h2>
+<p><strong>映射</strong>是集合之间的一种对应关系。</p>
+<p>设 <span class="math-inline">$f: A \to B$</span> 是一个映射，意味着：</p>
+<ul>
+<li>对每个 <span class="math-inline">$a \in A$</span>，都指定了唯一的 <span class="math-inline">$b \in B$</span> 与之对应</li>
+<li>记这个对应为 <span class="math-inline">$f(a) = b$</span></li>
+</ul>
+<p>我们称：</p>
+<ul>
+<li><span class="math-inline">$A$</span> 为映射的<strong>定义域（domain）</strong></li>
+<li><span class="math-inline">$B$</span> 为映射的<strong>陪域（codomain）</strong>（值域是 <span class="math-inline">$f(A) = \{f(a) \mid a \in A\}$</span>）</li>
+</ul>
+<blockquote>
+<p>注意，陪域是 <span class="math-inline">$B$</span>，也就是我们定义的一个集合，而值域是 <span class="math-inline">$f(A)$</span>，它是陪域的子集。</p>
+</blockquote>
+<p>可以把映射想象成一台&quot;机器&quot;：输入一个 <span class="math-inline">$a$</span>，输出一个 <span class="math-inline">$b$</span>。重要的是，这台机器对每个输入都有唯一确定的输出。考虑函数 <span class="math-inline">$f(x) = x^2$</span>，这是一个从 <span class="math-inline">$\mathbb{R}$</span> 到 <span class="math-inline">$\mathbb{R}$</span> 的映射。</p>
+<h2 id="映射的类型">映射的类型</h2>
+<p>设 <span class="math-inline">$f: A \to B$</span>：</p>
+<ul>
+<li><strong>单射（ injective）</strong>：若 <span class="math-inline">$f(a_1) = f(a_2)$</span> 则 <span class="math-inline">$a_1 = a_2$</span>。即不同的输入有不同的输出。</li>
+<li><strong>满射（surjective）</strong>：对每个 <span class="math-inline">$b \in B$</span>，都存在 <span class="math-inline">$a \in A$</span> 使得 <span class="math-inline">$f(a) = b$</span>。即值域等于陪域。</li>
+<li><strong>双射（bijective）</strong>：既是单射又是满射。即&quot;一一对应&quot;。</li>
+</ul>
+<h2 id="复合映射">复合映射</h2>
+<p>设有映射 <span class="math-inline">$f: A \to B$</span> 和 <span class="math-inline">$g: B \to C$</span>，定义<strong>复合映射</strong> <span class="math-inline">$g \circ f: A \to C$</span> 为：</p>
+<div class="math-display">$$
+(g \circ f)(a) = g(f(a))
+$$</div>
+<h2 id="逆映射">逆映射</h2>
+<p>如果 <span class="math-inline">$f: A \to B$</span> 是双射，则可以定义<strong>逆映射</strong> <span class="math-inline">$f^{-1}: B \to A$</span>，满足：</p>
+<div class="math-display">$$
+f^{-1}(f(a)) = a, \quad f(f^{-1}(b)) = b
+$$</div>
+<h1 id="二元运算">二元运算</h1>
+<h2 id="定义-3">定义</h2>
+<p><strong>二元运算</strong>是集合上的一种&quot;计算规则&quot;。</p>
+<p>设 <span class="math-inline">$\circ: A \times A \to A$</span> 是一个二元运算，对任意 <span class="math-inline">$a, b \in A$</span>，有唯一的 <span class="math-inline">$c \in A$</span> 与之对应，记为 <span class="math-inline">$a \circ b = c$</span>。</p>
+<p>二元运算就是&quot;把两个元素合并成一个元素&quot;的规则。例如：</p>
+<ul>
+<li>数的加法：<span class="math-inline">$2 + 3 = 5$</span></li>
+<li>矩阵的加法：<span class="math-inline">$A + B = C$</span></li>
+<li>函数的复合：<span class="math-inline">$(f \circ g)(x)$</span></li>
+</ul>
+<h2 id="运算的性质">运算的性质</h2>
+<p>设 <span class="math-inline">$\circ$</span> 是集合 <span class="math-inline">$A$</span> 上的二元运算：</p>
+<ol>
+<li><strong>结合律</strong>：<span class="math-inline">$(a \circ b) \circ c = a \circ (b \circ c)$</span></li>
+<li><strong>交换律</strong>：<span class="math-inline">$a \circ b = b \circ a$</span></li>
+<li><strong>单位元</strong>：存在 <span class="math-inline">$e \in A$</span>，使得 <span class="math-inline">$a \circ e = e \circ a = a$</span></li>
+<li><strong>逆元</strong>：对每个 <span class="math-inline">$a$</span>，存在 <span class="math-inline">$a^{-1}$</span>，使得 <span class="math-inline">$a \circ a^{-1} = a^{-1} \circ a = e$</span></li>
+<li><strong>分配律</strong>：<span class="math-inline">$a \circ (b \star c) = (a \circ b) \star (a \circ c)$</span>（涉及两个运算）</li>
+</ol>
+<p>这些性质将在群、环等代数结构中频繁出现！这里表达的是，二元运算“可以有”这些性质，当然也可以没有，不同的数学结构，实际上也是通过二元运算的性质的具备与否来定义的。</p>
+<h1 id="小结">小结</h1>
+<ul>
+<li>集合是数学的基本对象</li>
+<li>映射是集合之间的对应关系，有单射、满射、双射三种类型</li>
+<li>二元运算是集合上的&quot;计算规则&quot;，具有结合律、交换律、单位元、逆元等性质</li>
+</ul>
+<p>这些概念将贯穿整个抽象代数的学习，为理解群、环、域等代数结构打下基础。</p>
+<h1 id="概念关系图">概念关系图</h1>
+<p>下图展示了本篇三大核心概念——集合、映射、二元运算——及其内部结构和相互关系：</p>
+<div class="concept-graph" data-src="/assets/data/graphs/set-mapping-operation.json"></div>
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%95%B0%E5%AD%A6/">#数学</a><a class="tag-inline" href="/tags/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/">#抽象代数</a><a class="tag-inline" href="/tags/%E9%9B%86%E5%90%88%E8%AE%BA/">#集合论</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-25-%E7%AD%89%E4%BB%B7%E5%85%B3%E7%B3%BB%E4%B8%8E%E5%88%92%E5%88%86/"><span class="pager-dir">← 上一篇</span><span class="pager-title">等价关系与划分 - 抽象的分类法</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/index/"><span class="pager-dir">下一篇 →</span><span class="pager-title">抽象代数概览</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/index/">
+          <span class="related-date">2026.03.25</span>
+          <span class="related-title">抽象代数概览</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E7%BE%A4/">
+          <span class="related-date">2026.03.26</span>
+          <span class="related-title">群 - 从具体到抽象</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/04/10/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-10-%E7%8E%AF%E4%B8%8E%E5%9F%9F/">
+          <span class="related-date">2026.04.10</span>
+          <span class="related-title">环与域：两个运算的世界</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-25-%E7%AD%89%E4%BB%B7%E5%85%B3%E7%B3%BB%E4%B8%8E%E5%88%92%E5%88%86/">
+          <span class="related-date">2026.03.25</span>
+          <span class="related-title">等价关系与划分 - 抽象的分类法</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E5%AD%90%E7%BE%A4%E4%B8%8E%E9%99%AA%E9%9B%86/">
+          <span class="related-date">2026.03.26</span>
+          <span class="related-title">子群与陪集：群的内部结构</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/04/09/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-09-%E7%BE%A4%E5%90%8C%E6%80%81%E4%B8%8E%E5%90%8C%E6%9E%84/">
+          <span class="related-date">2026.04.09</span>
+          <span class="related-title">群同态与同构：群之间的映射</span>
+          <span class="related-cat">Math</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-25-%E9%9B%86%E5%90%88/" data-page-id="2026/03/25/math/数学漫步/抽象代数/2026-03-25-集合/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 14</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#集合">集合</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义">定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#常用集合">常用集合</a></li>
+<li class="toc-item toc-depth-1"><a href="#集合的运算">集合的运算</a></li>
+<li class="toc-item toc-depth-0"><a href="#映射">映射</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义-2">定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#映射的类型">映射的类型</a></li>
+<li class="toc-item toc-depth-1"><a href="#复合映射">复合映射</a></li>
+<li class="toc-item toc-depth-1"><a href="#逆映射">逆映射</a></li>
+<li class="toc-item toc-depth-0"><a href="#二元运算">二元运算</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义-3">定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#运算的性质">运算的性质</a></li>
+<li class="toc-item toc-depth-0"><a href="#小结">小结</a></li>
+<li class="toc-item toc-depth-0"><a href="#概念关系图">概念关系图</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script src="/assets/lib/concept-graph/concept-graph-loader.js"></script>
+</body>
+</html>

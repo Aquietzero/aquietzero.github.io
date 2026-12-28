@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>最近的AI编码感受 — NullSpace</title>
+  <meta name="description" content="虽然很早之前就已经是 vibe coding，但当时还是会手写代码，我确实没想到完全不用写代码这天会来的这么快。这个从写代码到完全不写代码的转变切换得如此快速，以至于还没有什么留恋以及体感就已经完全没有写代码了，甚至有点厌倦写代码了。 引入 harness engineering 之后，感觉代码的质量与可控性大大提高，在通过不断把自己想法实现的过程中完善与优化工作流，感觉目前已经跑的较为顺畅。这段…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2026/05/08/computer/AI-Coding/2026-05-08-%E6%9C%80%E8%BF%91%E7%9A%84AI%E7%BC%96%E7%A0%81%E6%84%9F%E5%8F%97/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="最近的AI编码感受 — NullSpace" />
+  <meta property="og:description" content="虽然很早之前就已经是 vibe coding，但当时还是会手写代码，我确实没想到完全不用写代码这天会来的这么快。这个从写代码到完全不写代码的转变切换得如此快速，以至于还没有什么留恋以及体感就已经完全没有写代码了，甚至有点厌倦写代码了。 引入 harness engineering 之后，感觉代码的质量与可控性大大提高，在通过不断把自己想法实现的过程中完善与优化工作流，感觉目前已经跑的较为顺畅。这段…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2026/05/08/computer/AI-Coding/2026-05-08-%E6%9C%80%E8%BF%91%E7%9A%84AI%E7%BC%96%E7%A0%81%E6%84%9F%E5%8F%97/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Computer/">Computer</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2026-05-08T00:00:00.000Z">2026.05.08</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>2.0k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 6 分钟</span>
+      </div>
+      <h1 class="article-title">最近的AI编码感受</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>虽然很早之前就已经是 vibe coding，但当时还是会手写代码，我确实没想到完全不用写代码这天会来的这么快。这个从写代码到完全不写代码的转变切换得如此快速，以至于还没有什么留恋以及体感就已经完全没有写代码了，甚至有点厌倦写代码了。</p>
+<p>引入 harness engineering 之后，感觉代码的质量与可控性大大提高，在通过不断把自己想法实现的过程中完善与优化工作流，感觉目前已经跑的较为顺畅。这段时间利用业余时间做了不少以前想做但是又懒得做的事情。</p>
+<h1 id="时间管理">时间管理</h1>
+<p>从大学毕业开始，我就不间断地进行时间记录，不知不觉十几年，其实我也没想过这个习惯居然会断，但实际上，这个习惯确实很自然地断掉了，忽然失去了记录的动力。但很早之前就想写一个时间记录的应用，用于将这一切记录数字化，然而因为懒一直都没进行。借着 AI 能力的急剧提高，写这样的东西已经不需要花太多气力了。</p>
+<p><img src="/assets/images/2026-05-08-%E6%9C%80%E8%BF%91%E7%9A%84AI%E7%BC%96%E7%A0%81%E6%84%9F%E5%8F%97/%E6%97%A5%E5%8E%86.png" alt="" loading="lazy">
+<img src="/assets/images/2026-05-08-%E6%9C%80%E8%BF%91%E7%9A%84AI%E7%BC%96%E7%A0%81%E6%84%9F%E5%8F%97/%E8%BD%A8%E8%BF%B9.png" alt="" loading="lazy">
+<img src="/assets/images/2026-05-08-%E6%9C%80%E8%BF%91%E7%9A%84AI%E7%BC%96%E7%A0%81%E6%84%9F%E5%8F%97/%E5%B9%B4%E5%BA%A6.png" alt="" loading="lazy"></p>
+<p>处理这样的页面，AI 简直得心应手，而且大部分都是简单逻辑。虽说很多逻辑自己改起来也非常快，但是一旦适应了 AI 的能力，一行代码都不想写了。</p>
+<p>顺便也整合了待办在日历里，过去也一直没能找到合适的待办工具，这下可以按照自己的想法来实现了，虽然不难，简单的 UI，但是这些东西适合自己才是最好的。</p>
+<p><img src="/assets/images/2026-05-08-%E6%9C%80%E8%BF%91%E7%9A%84AI%E7%BC%96%E7%A0%81%E6%84%9F%E5%8F%97/%E5%BE%85%E5%8A%9E.png" alt="" loading="lazy"></p>
+<h1 id="语言学习">语言学习</h1>
+<p>自动 AI 出来之后有一段时间我失去了语言学习的兴趣，感觉只要每天与 AI 聊聊天就能保持，但事实发现并非如此，如果想长久扎实地掌握一种语言，还是需要脚踏实地进行学习。</p>
+<p>目前一些语言都已经有了一定基础，我感觉如果只是兴趣，并不是真正需要国外生活，那么阅读能力其实是一个非常重要的能力，而且投入产出比比较合理。虽然说口语才是真正掌握一门语言，但对于身处国内的我来说并不需要。</p>
+<p>所以语言学习从语料开始，上传自己希望阅读的语料，进行阅读。</p>
+<p><img src="/assets/images/2026-05-08-%E6%9C%80%E8%BF%91%E7%9A%84AI%E7%BC%96%E7%A0%81%E6%84%9F%E5%8F%97/%E8%AF%AD%E6%96%99.png" alt="" loading="lazy">
+<img src="/assets/images/2026-05-08-%E6%9C%80%E8%BF%91%E7%9A%84AI%E7%BC%96%E7%A0%81%E6%84%9F%E5%8F%97/%E9%98%85%E8%AF%BB.png" alt="" loading="lazy"></p>
+<p>阅读过程中查词，并进行记录，这些词条可以生成学习卡片与学习计划，按照艾宾浩斯遗忘曲线作为每天出现的策略。</p>
+<p><img src="/assets/images/2026-05-08-%E6%9C%80%E8%BF%91%E7%9A%84AI%E7%BC%96%E7%A0%81%E6%84%9F%E5%8F%97/%E5%8D%95%E8%AF%8D.png" alt="" loading="lazy"></p>
+<p>另外还实现了每日新闻，可以通过阅读这些简短的新闻来学习更为正式的表达，也可以起到咨询摄入的作用。</p>
+<p><img src="/assets/images/2026-05-08-%E6%9C%80%E8%BF%91%E7%9A%84AI%E7%BC%96%E7%A0%81%E6%84%9F%E5%8F%97/%E6%96%B0%E9%97%BB.png" alt="" loading="lazy"></p>
+<p>AI 查词其实能力已经很强大，不过如果考虑速度以及方便性，还是远远不如普通词典，所以本应用还支持上传词典，这些词典会经过预处理分析转化为同样的词条结构，方便阅读查询与展示。</p>
+<p><img src="/assets/images/2026-05-08-%E6%9C%80%E8%BF%91%E7%9A%84AI%E7%BC%96%E7%A0%81%E6%84%9F%E5%8F%97/%E8%AF%8D%E5%85%B8.png" alt="" loading="lazy"></p>
+<h1 id="麻将大师">麻将大师</h1>
+<p>前段时间打了几次麻将，输钱居多，以为自己对这个东西还是挺擅长的，没想到结果并不好。偶尔的机会和前领导吃了次饭，才得知他是卡牌高手，擅长德州，估计有业余顶尖水平。聊天中得知，他在德州的学习长达十年之久，可见这些东西都是需要长久的练习的，于是，我也想着借着 AI 的能力，来实现一个麻将训练器。</p>
+<p><img src="/assets/images/2026-05-08-%E6%9C%80%E8%BF%91%E7%9A%84AI%E7%BC%96%E7%A0%81%E6%84%9F%E5%8F%97/%E9%BA%BB%E5%B0%86%E5%A4%A7%E5%B8%88.png" alt="" loading="lazy"></p>
+<p>这类应用其实网上已经有很多，不过还是不得我心，我希望看到的决策数据基本上都不会展示，而且玩法会有所限制，高级功能甚至要收费，于是自己写还是更好。</p>
+<p>目前只实现了自己需要的功能，主要是出牌和叫牌训练，选择之后有详细分析，并且有数据统计。</p>
+<p><img src="/assets/images/2026-05-08-%E6%9C%80%E8%BF%91%E7%9A%84AI%E7%BC%96%E7%A0%81%E6%84%9F%E5%8F%97/%E5%8F%AB%E7%89%8C%E8%AE%AD%E7%BB%83.png" alt="" loading="lazy">
+<img src="/assets/images/2026-05-08-%E6%9C%80%E8%BF%91%E7%9A%84AI%E7%BC%96%E7%A0%81%E6%84%9F%E5%8F%97/%E5%87%BA%E7%89%8C%E8%AE%AD%E7%BB%83.png" alt="" loading="lazy"></p>
+<p>里面还包含模拟实战的能力，与三个 AI 对战，AI 会做最优的选择，这意味着如果自己选择有问题，那就会输，如果自己选择没问题，那就看概率。</p>
+<p><img src="/assets/images/2026-05-08-%E6%9C%80%E8%BF%91%E7%9A%84AI%E7%BC%96%E7%A0%81%E6%84%9F%E5%8F%97/%E5%A4%8D%E7%9B%98.png" alt="" loading="lazy"></p>
+<p>经过这个应用的训练，我才意识到自己是多么的菜。即使是原来以为很简单的叫牌训练，在一般复杂的牌型下，连叫什么牌都找不全，难怪自己要输钱了。</p>
+<h1 id="总结">总结</h1>
+<p>这里列出来的其实也只是冰山一角，AI 确实让我提升了效率，然而却没有让我的电脑时间减少。尤其到了深夜，当想法疯狂爆发的时候，AI 就像是阿拉丁神灯，可以满足你所有的愿望。当你说出了你的需求，接下来就只需要等待，这是一个神奇的过程，多次让我深夜奋战到两三点。</p>
+<p>工作流目前基本遵循</p>
+<ul>
+<li><code>/design</code>：功能确认，技术设计</li>
+<li><code>/feature</code>：编码实现，严格遵循测试驱动开发</li>
+<li><code>/commit</code>：提交代码</li>
+<li><code>/memory</code>：整理记忆，归档文档</li>
+</ul>
+<p>编码实验的时候测试先行非常重要，我觉得这个也是 harness engineering 的核心。就下面的项目而言，虽然核心代码只有区区几万行，但是测试用例已经有大百个，每次提交之前都要求所有测试用例通过，试问这样的项目逻辑，还能不放心吗？</p>
+<p><img src="/assets/images/2026-05-08-%E6%9C%80%E8%BF%91%E7%9A%84AI%E7%BC%96%E7%A0%81%E6%84%9F%E5%8F%97/%E9%A1%B9%E7%9B%AE.png" alt="" loading="lazy"></p>
+<p>日常工作很多时候的决策都是基于文档的阅读，所以基本上可以脱离过去使用的编辑器了，一个很简单的文档阅读器就能应对几乎所有情况。</p>
+<p><img src="/assets/images/2026-05-08-%E6%9C%80%E8%BF%91%E7%9A%84AI%E7%BC%96%E7%A0%81%E6%84%9F%E5%8F%97/%E6%96%87%E6%A1%A3%E9%98%85%E8%AF%BB.png" alt="" loading="lazy"></p>
+<p>以前编码，解决问题的快感，逐步转变为想法实现的快感了。有很多人提到开发会被 Agent 干掉，虽然我觉得并不无可能，但可能性也不高，在最近使用的过程中，我也有观察其他人的使用，甚至其他工种的人的使用，可以看出，对 AI 的使用能力，至少到目前为止还是受限于本身的架构素养与编程能力。当项目复杂到一定程度，并不是那么简单就能将 AI 用好的。</p>
+<p>在我看来，只是编程语言从个别具体的编程语言转变为自然语言而已，而编程与实现本身，是非常需要工程能力的，而这个能力可能不是过去多层次的架构能力，而是需要更高层的抽象与掌控能力了。而我们，只是从xx工程师，统一编程了 Agent 工程师而已。</p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/AI/">#AI</a><a class="tag-inline" href="/tags/AI%20Coding/">#AI Coding</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2026/04/27/life/%E6%A8%A1%E5%9E%8B%E7%B3%BB%E5%88%97/2026-04-27-%E6%9C%BA%E7%94%B2%E4%B9%8B%E5%9F%8E%E6%9F%AF%E8%A5%BF/"><span class="pager-dir">← 上一篇</span><span class="pager-title">机甲之城柯西</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2026/05/08/computer/AI-Coding/AI%E7%BC%96%E7%A8%8B%E6%80%9D%E8%80%83/"><span class="pager-dir">下一篇 →</span><span class="pager-title">AI编程思考</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2026/05/08/computer/AI-Coding/AI%E7%BC%96%E7%A8%8B%E6%80%9D%E8%80%83/">
+          <span class="related-date">2026.05.08</span>
+          <span class="related-title">AI编程思考</span>
+          <span class="related-cat">Computer</span>
+        </a>
+        <a class="related-row" href="/2026/04/02/computer/AI-Coding/2026-04-02-%E5%B7%B2%E6%9C%89%E9%A1%B9%E7%9B%AE%E5%BC%95%E5%85%A5HarnessEngineering/">
+          <span class="related-date">2026.04.02</span>
+          <span class="related-title">已有项目引入 Harness Engineering</span>
+          <span class="related-cat">Computer</span>
+        </a>
+        <a class="related-row" href="/2026/04/09/computer/AI-Coding/2026-04-09-%E6%96%B0%E9%A1%B9%E7%9B%AE%E5%BB%BA%E7%AB%8BHarnessEngineering/">
+          <span class="related-date">2026.04.09</span>
+          <span class="related-title">新项目建立 Harness Engineering</span>
+          <span class="related-cat">Computer</span>
+        </a>
+        <a class="related-row" href="/2026/08/19/computer/Game/2026-08-19-Godot4%E5%88%9D%E6%8E%A2/">
+          <span class="related-date">2026.08.19</span>
+          <span class="related-title">Godot4初探</span>
+          <span class="related-cat">Computer</span>
+        </a>
+        <a class="related-row" href="/2025/03/18/computer/AI%E5%AD%A6%E4%B9%A0/AI%E5%AD%A6%E4%B9%A0%E6%97%B6%E9%97%B4/">
+          <span class="related-date">2025.03.18</span>
+          <span class="related-title">AI学习时间</span>
+          <span class="related-cat">Computer</span>
+        </a>
+        <a class="related-row" href="/2023/03/08/reading/ai-a-modern-approach/index/">
+          <span class="related-date">2023.03.08</span>
+          <span class="related-title">AI: A Modern Approach</span>
+          <span class="related-cat">Reading</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2026/05/08/computer/AI-Coding/2026-05-08-%E6%9C%80%E8%BF%91%E7%9A%84AI%E7%BC%96%E7%A0%81%E6%84%9F%E5%8F%97/" data-page-id="2026/05/08/computer/AI-Coding/2026-05-08-最近的AI编码感受/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 4</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#时间管理">时间管理</a></li>
+<li class="toc-item toc-depth-0"><a href="#语言学习">语言学习</a></li>
+<li class="toc-item toc-depth-0"><a href="#麻将大师">麻将大师</a></li>
+<li class="toc-item toc-depth-0"><a href="#总结">总结</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

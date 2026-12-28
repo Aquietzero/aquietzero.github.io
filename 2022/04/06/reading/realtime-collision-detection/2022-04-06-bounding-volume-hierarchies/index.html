@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bounding Volume Hierarchies — NullSpace</title>
+  <meta name="description" content="Bounding Volume Hierarchies By arranging the bounding volumes into a tree hierarchy called a bounding volume hierarchy (BVH) , the time complexity can be reduced to logarithmic in the number of tests…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2022/04/06/reading/realtime-collision-detection/2022-04-06-bounding-volume-hierarchies/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="Bounding Volume Hierarchies — NullSpace" />
+  <meta property="og:description" content="Bounding Volume Hierarchies By arranging the bounding volumes into a tree hierarchy called a bounding volume hierarchy (BVH) , the time complexity can be reduced to logarithmic in the number of tests…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2022/04/06/reading/realtime-collision-detection/2022-04-06-bounding-volume-hierarchies/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        
+        <time datetime="2022-04-06T00:00:00.000Z">2022.04.06</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.7k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 7 分钟</span>
+      </div>
+      <h1 class="article-title">Bounding Volume Hierarchies</h1>
+    </header>
+
+    <div class="prose post-body">
+      <h1 id="bounding-volume-hierarchies">Bounding Volume Hierarchies</h1>
+<p>By arranging the bounding volumes into a tree hierarchy called a <strong>bounding volume hierarchy (BVH)</strong>, the time complexity can be reduced to logarithmic in the number of tests performed.</p>
+<p><img src="/assets/images/2022-04-06-bounding-volume-hierarchies/bvh.png" alt="A bounding volume hierarchy of five simple objects. Here the bounding volumes used are AABBs." loading="lazy"></p>
+<p>A bounding volume hierarchy of five simple objects. Here the bounding volumes used are AABBs.</p>
+<p>With a hierarchy in place, during collision testing children do not have to be examined if their parent volume is not intersected.</p>
+<h1 id="hierarchy-design-issues">Hierarchy Design Issues</h1>
+<p>Serval desired properties for bounding volume hierarchies have been suggested.</p>
+<ul>
+<li>The nodes contained in any given subtree should be near each other.</li>
+<li>Each node in the hierarchy should be of minimal volume.</li>
+<li>The sum of all bounding volumes should be minimal.</li>
+<li>Greater attention should be paid to nodes near the root of the hierarchy.</li>
+<li>The volume of overlap of sibling nodes should be minimal.</li>
+<li>The hierarchy should be balanced with respect to both its node structure and its content.</li>
+</ul>
+<aside class="editorial-aside"><p>💡 For real-time applications, games especially, an important addition to the previous list is the requirement that the worse case time for queries not be much worse than the average case query time.</p>
+</aside>
+<h2 id="cost-functions">Cost Functions</h2>
+<p>The cost function is defined as below:</p>
+<div class="math-display">$$
+T = N_VC_V + N_PC_P + N_UC_U + C_O
+$$</div>
+<p>Here,</p>
+<ul>
+<li><span class="math-inline">$T$</span> is the total cost of intersecting the two hierarchies</li>
+<li><span class="math-inline">$N_V$</span> is the number of BV pairs tested for overlap</li>
+<li><span class="math-inline">$C_V$</span> is the cost of testing a pair of BVs for overlap</li>
+<li><span class="math-inline">$N_P$</span> is the number of primitive pairs tested</li>
+<li><span class="math-inline">$C_P$</span> is the cost of testing a primitive pair</li>
+<li><span class="math-inline">$N_U$</span> is the number of nodes that need to be updated</li>
+<li><span class="math-inline">$C_U$</span> is the cost of updating each such node</li>
+<li><span class="math-inline">$C_O$</span> is the cost of a one-time processing (such as a coordinate transformation between objects)</li>
+</ul>
+<h2 id="tree-degree">Tree Degree</h2>
+<p>In terms of size, a d-ary tree of <span class="math-inline">$n$</span> leaves has <span class="math-inline">$(n - 1)/(d - 1)$</span> internal nodes for a total of <span class="math-inline">$(nd - 1)/(d - 1)$</span> nodes in the tree.</p>
+<h1 id="building-strategies-for-hierrachy-construction">Building Strategies for Hierrachy Construction</h1>
+<p>There are three primary categories of tree construction methods: <strong>top-down</strong>, <strong>bottom-up</strong>, and <strong>insertion methods</strong>.</p>
+<p><img src="/assets/images/2022-04-06-bounding-volume-hierarchies/tree-construction.png" alt="A small tree of four objects built using (a) top-down, (b) bottom-up, and (c) insertion construction." loading="lazy"></p>
+<p>A small tree of four objects built using (a) top-down, (b) bottom-up, and (c) insertion construction.</p>
+<h2 id="top-down-construction">Top-down Construction</h2>
+<p>It starts out by bounding the input set of primitives in a bounding volume. These primitives are then partitioned into two subsets. The procedure is now called recursively to form subhierarchies for the two subsets, which are then connected as children to the parent volume.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// Construct a top-down tree. Rearranges object[] array during construction</span>
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">TopDownBVTree</span><span class="hljs-params">(Node **tree, Object object[], <span class="hljs-type">int</span> numObjects)</span> </span>{
+    <span class="hljs-built_in">assert</span>(numObjects &gt; <span class="hljs-number">0</span>);
+    <span class="hljs-type">const</span> <span class="hljs-type">int</span> MIN_OBJECTS_PER_LEAF = <span class="hljs-number">1</span>;
+    Node *pNode = <span class="hljs-keyword">new</span> Node;
+    *tree = pNode;
+    <span class="hljs-comment">// Compute a bounding volume for object[0], ..., object[numObjects - 1]</span>
+    pNode-&gt;BV = <span class="hljs-built_in">ComputeBoundingVolume</span>(&amp;object[<span class="hljs-number">0</span>], numObjects);
+    <span class="hljs-keyword">if</span> (numObjects &lt;= MIN_OBJECTS_PER_LEAF) {
+        pNode-&gt;type = LEAF;
+        pNode-&gt;numObjects = numObjects;
+        pNode-&gt;object = &amp;object[<span class="hljs-number">0</span>]; <span class="hljs-comment">// Pointer to first object in leaf</span>
+    } <span class="hljs-keyword">else</span> {
+        pNode-&gt;type = NODE;
+        <span class="hljs-comment">// Based on some partitioning strategy, arrange objects into</span>
+        <span class="hljs-comment">// two partitions: object[0..k-1], and object[k..numObjects-1]**</span>
+        <span class="hljs-type">int</span> k = <span class="hljs-built_in">PartitionObjects</span>(&amp;object[<span class="hljs-number">0</span>], numObjects);
+        <span class="hljs-comment">// Recursively construct left and right subtree from subarrays and</span>
+        <span class="hljs-comment">// point the left and right fields of the current node at the subtrees</span>
+        <span class="hljs-built_in">TopDownBVTree</span>(&amp;(pNode-&gt;left), &amp;object[<span class="hljs-number">0</span>], k);
+        <span class="hljs-built_in">TopDownBVTree</span>(&amp;(pNode-&gt;right), &amp;object[k], numObjects - k);
+    }
+}
+</code></pre></div>
+<h3 id="partitioning-strategies">Partitioning Strategies</h3>
+<p>A simple partitioning method is the <strong>medium-cut-algorithm</strong>. Here, the set is divided in two equal size parts with respect to their projection along the selected axis, resulting in a balanced tree.</p>
+<p><strong>Other possible partition strategies are:</strong></p>
+<ul>
+<li>Minimize the sum of the volumes of the child volumes.</li>
+<li>Minimize the maximum volume of the child volumes.</li>
+<li>Minimize the volume of the intersection of the child volumes.</li>
+<li>Maximize the separation of child volumes.</li>
+<li>Divide primitives equally between the child volumes.</li>
+<li>Combinations of the previous strategies.</li>
+</ul>
+<p><strong>Partitioning stops and a node is considered a leaf when some particular stop criterion is reached. Common stop criteria are:</strong></p>
+<ul>
+<li>The node contains just a single primitive, or less than some k primitives.</li>
+<li>The volume of the bounding volume has fallenbelow a set cut-off limit.</li>
+<li>The depth of the node has reached a predefind cut-off depth.</li>
+</ul>
+<p><strong>Partitioning can also fail early, before a stop criterion triggers, for instance when:</strong></p>
+<ul>
+<li>All primitives fall on one side of the split plane.</li>
+<li>One or both child volumes end up with as many (or nearly as many) primitives as the parent volume.</li>
+<li>Both child volumes are almost as large as the parent volume.</li>
+</ul>
+<h3 id="choice-of-partitioning-axis">Choice of Partitioning Axis</h3>
+<p>Common choices of axes are:</p>
+<ul>
+<li>Local x, y, z coordinate axes.</li>
+<li>Axes from the intended aligned bounding volume.</li>
+<li>Axes of the parent bounding volume.</li>
+<li>Axis through the two most distant points.</li>
+<li>Axis along which variance is greatest.</li>
+</ul>
+<aside class="editorial-aside"><p>💡 Even though a full optimization step is infeasible, once a partitioning axis has been selected a small number of hill-climbing steps can be performed to improve on the axis.</p>
+</aside>
+<h3 id="choice-of-split-point-on-the-partitioning-axis">Choice of Split Point on the Partitioning Axis</h3>
+<ul>
+<li>Median of the centroid coordinates (object median).</li>
+<li>Mean of the centroid coordinates (object mean).</li>
+<li>Median of the bounding volume projection extents (spatial median).</li>
+<li>Splitting at k evenly spaced points along the bounding volume projection extents. This brute force alternative simply tests some small number of evenly spaced points along the axis, picking the best one.</li>
+<li>Splitting between (random subset of ) the centroid coordinates.</li>
+</ul>
+<p><img src="/assets/images/2022-04-06-bounding-volume-hierarchies/object-split.png" alt="(a) Splitting at the object median. (b) Splitting at the object mean. (c) Splitting at the spatial median." loading="lazy"></p>
+<p>(a) Splitting at the object median. (b) Splitting at the object mean. (c) Splitting at the spatial median.</p>
+<h2 id="bottom-up-construction">Bottom-up Construction</h2>
+<p>In contrast to top-down methods, bottom-up methods are more complicated to implement and have a slower construction time but usually produce the best tress. To construct a tree hierarchy bottom up, the first step is to enclose each primitive within a bounding volume. These volumes form the leaf nodes of the tree. From the resulting set of volumes, two leaf nodes are selected based on some <strong>merging criterion</strong> (or called a <strong>clustering rule</strong>). These nodes are then bound within a bounding volume, which replaces the original nodes in the set. This pairing procedure repeats until the set consists of a single bounding volume representing the root node of the constructed tree.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-function">Node *<span class="hljs-title">BottomUpBVTree</span><span class="hljs-params">(Object object[], <span class="hljs-type">int</span> numObjects)</span> </span>{
+    <span class="hljs-built_in">assert</span>(numObjects != <span class="hljs-number">0</span>);
+    <span class="hljs-type">int</span> i, j;
+    <span class="hljs-comment">// Allocate temporary memory for holding node pointers to</span>
+    <span class="hljs-comment">// the current set of active nodes (initially the leaves)</span>
+    NodePtr *pNodes = <span class="hljs-keyword">new</span> NodePtr[numObjects];
+
+    <span class="hljs-comment">// Form the leaf nodes for the given input objects</span>
+    <span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>; i &lt; numObjects; i++) {
+        pNodes[i] = <span class="hljs-keyword">new</span> Node;
+        pNodes[i]-&gt;type = LEAF;
+        pNodes[i]-&gt;object = &amp;object[i];
+    }
+    <span class="hljs-comment">// Merge pairs together until just the root object left</span>
+    <span class="hljs-keyword">while</span> (numObjects &gt; <span class="hljs-number">1</span>) {
+        <span class="hljs-comment">// Find indices of the two &quot;nearest&quot; nodes, based on some criterion</span>
+        <span class="hljs-built_in">FindNodesToMerge</span>(&amp;pNodes[<span class="hljs-number">0</span>], numObjects, &amp;i, &amp;j);
+        <span class="hljs-comment">// Group nodes i and j together under a new internal node</span>
+        Node *pPair = <span class="hljs-keyword">new</span> Node;
+        pPair-&gt;type = NODE;
+        pPair-&gt;left = pNodes[i];
+        pPair-&gt;right = pNodes[j];
+        <span class="hljs-comment">// Compute a bounding volume for the two nodes</span>
+        pPair-&gt;BV = <span class="hljs-built_in">ComputeBoundingVolume</span>(pNodes[i]-&gt;object, pNodes[j]-&gt;object);
+        <span class="hljs-comment">// Remove the two nodes from the active set and add in the new node.</span>
+        <span class="hljs-comment">// Done by putting new node at index ’min’ and copying last entry </span>
+        <span class="hljs-comment">// to ’max’ int min = i, max = j;</span>
+        <span class="hljs-keyword">if</span> (i &gt; j) min = j, max = i;
+        pNodes[min] = pPair;
+        pNodes[max] = pNodes[numObjects - <span class="hljs-number">1</span>];
+        numObjects--;
+    }
+    <span class="hljs-comment">// Free temporary storage and return root of tree</span>
+    Node *pRoot = pNodes[<span class="hljs-number">0</span>];
+    <span class="hljs-keyword">delete</span> pNodes;
+    <span class="hljs-keyword">return</span> pRoot;
+}
+</code></pre></div>
+<p>An improved method using priority queue is shown as below.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-function">Node *<span class="hljs-title">BottomUpBVTree</span><span class="hljs-params">(Object object[], <span class="hljs-type">int</span> numObjects)</span> </span>{
+    PriorityQueue&lt;Pair&gt; q;
+    InsertionBVTree t;
+    <span class="hljs-comment">// Bound all objects in BV, forming leaf nodes. Insert leaf nodes into a</span>
+    <span class="hljs-comment">// dynamically changable insertion-built BV tree</span>
+    <span class="hljs-built_in">InitializeInsertionBVTree</span>(t, object, numObjects);
+
+    <span class="hljs-comment">// For all nodes, form pair of references to the node and the node it pairs</span>
+    <span class="hljs-comment">// best with (resulting in the smallest bounding volume). Add all pairs to</span>
+    <span class="hljs-comment">// the priority queue, sorted on increasing volume order</span>
+    <span class="hljs-built_in">InitializePriorityQueue</span>(q, object, numObjects);
+
+    <span class="hljs-keyword">while</span> (<span class="hljs-built_in">SizeOf</span>(q) &gt; <span class="hljs-number">1</span>) {
+        <span class="hljs-comment">// Fetch the smallest volume pair from the queue</span>
+        Pair *p = <span class="hljs-built_in">Dequeue</span>(q);
+
+        <span class="hljs-comment">// Discard pair if the node has already been paired</span>
+        <span class="hljs-keyword">if</span> (<span class="hljs-built_in">HasAlreadyBeenPaired</span>(p-&gt;node)) <span class="hljs-keyword">continue</span>;
+
+        <span class="hljs-comment">// Recompute the best pairing node for this node to see if</span>
+        <span class="hljs-comment">// the stored pair node is still valid</span>
+        Node *bestpairnode = <span class="hljs-built_in">ComputeBestPairingNodeUsingTree</span>(t, p-&gt;node);
+        <span class="hljs-keyword">if</span> (p-&gt;pairnode == bestpairnode) {
+            <span class="hljs-comment">// The store pair node is OK, pair the two nodes together;</span>
+            <span class="hljs-comment">// link the nodes together under a new node</span>
+            Node *n = <span class="hljs-keyword">new</span> Node;
+            n-&gt;left = p-&gt;node;
+            n-&gt;right = p-&gt;pairnode;
+
+            <span class="hljs-comment">// Add new node to BV tree; delete old nodes as not possible to pair with</span>
+            <span class="hljs-built_in">Delete</span>(t, p-&gt;node);
+            <span class="hljs-built_in">Delete</span>(t, p-&gt;pairnode);
+            <span class="hljs-built_in">Insert</span>(t, n);
+
+            <span class="hljs-comment">// Compute a pairing node for the new node; insert it into queue</span>
+            Node *newbestpairnode = <span class="hljs-built_in">ComputeBestPairingNodeUsingTree</span>(t, n);
+            p = <span class="hljs-built_in">Pair</span>(n, newbestpairnode);
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-comment">// Best pair node changed since the pair was inserted;</span>
+            <span class="hljs-comment">// update the pair, reinsert into queue and try again</span>
+            p = <span class="hljs-built_in">Pair</span>(p-&gt;node, bestpairnode);
+        }
+        <span class="hljs-built_in">Enqueue</span>(q, p, <span class="hljs-built_in">VolumeOfBVForPairedNodes</span>(p));
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">Dequeue</span>(q)-&gt;node;
+}
+</code></pre></div>
+<h3 id="other-bottom-up-construction-strategies">Other Bottom-up Construction Strategies</h3>
+<p>Locating the point (or object) out of a set of points closest to a given query point is known as the <strong>nearest neighbor problem</strong>.</p>
+<p>For forming larger clusters of objects, specific clustering algorithms can be used. One such approach is to treat the objects as vertices of a complete graph and compute a <strong>minimum spanning tree (MST)</strong> for the graph, with edge weights set to the distance between the two connected objects or some similar clustering measure. The MST can be computed using <strong>Prim’s algorithm</strong> or <strong>Kruskal’s algorithm</strong>.</p>
+<h1 id="hierarchy-traversal">Hierarchy Traversal</h1>
+<p>The two most fundamental tree-traversing methods are <strong>breadth-first search</strong> and <strong>depth-first search</strong>.</p>
+<p><img src="/assets/images/2022-04-06-bounding-volume-hierarchies/hierarchy-traversal.png" alt="(a) Breadth-firstsearch, (b) depth-firstsearch, and (c) one possible best-firstsearch ordering." loading="lazy"></p>
+<p>(a) Breadth-firstsearch, (b) depth-firstsearch, and (c) one possible best-firstsearch ordering.</p>
+<p>Pure breadth-first and depth-first traversals are considered <strong>uninformed or blind search methods</strong>. Uninformed search methods do not examine and make traversal decisions based on the data contained in the traversed structure. In contrast to the uninformed methods is the group of <strong>informed search methods</strong>. These attempt to utilize known information about the domain being searched through heuristic rules.</p>
+<h2 id="generic-informed-depth-first-traversal">Generic Informed Depth-first Traversal</h2>
+<p>A generic informed depth-first traversal is as follows:</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// Generic recursive BVH traversal code.</span>
+<span class="hljs-comment">// Assumes that leaves too have BVs</span>
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">BVHCollision</span><span class="hljs-params">(CollisionResult *r, BVTree a, BVTree b)</span> </span>{
+    <span class="hljs-keyword">if</span> (!<span class="hljs-built_in">BVOverlap</span>(a, b)) <span class="hljs-keyword">return</span>;
+    <span class="hljs-keyword">if</span> (<span class="hljs-built_in">IsLeaf</span>(a) &amp;&amp; <span class="hljs-built_in">IsLeaf</span>(b)) {
+        <span class="hljs-comment">// At leaf nodes. Perform collision tests on leaf node contents</span>
+        <span class="hljs-built_in">CollidePrimitives</span>(r, a, b);
+    } <span class="hljs-keyword">else</span> {
+        <span class="hljs-keyword">if</span> (<span class="hljs-built_in">DescendA</span>(a, b)) {
+            <span class="hljs-built_in">BVHCollision</span>(a-&gt;left, b);
+            <span class="hljs-built_in">BVHCollision</span>(a-&gt;right, b);
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-built_in">BVHCollision</span>(a, b-&gt;left);
+            <span class="hljs-built_in">BVHCollision</span>(a, b-&gt;right);
+        }
+    }
+}
+</code></pre></div>
+<p>In the code</p>
+<ul>
+<li><code>BVOverlap()</code> determines the overlap between two bounding volumes.</li>
+<li><code>IsLeaf()</code> return true if its argument is a leaf node and not an internal node.</li>
+<li><code>CollidePrimitives()</code> collides all contained primitives against one another. Accumulating any reported collisions to the supplied <code>CollisionResult</code> structure.</li>
+<li><code>DescendA()</code> implements the descent rule, and returns true if object hierarchy <span class="math-inline">$A$</span> should be descended or false for object hierarchy <span class="math-inline">$B$</span>.</li>
+</ul>
+<p>Some basic implementations of <code>DescendA</code> is shown as below.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// ‘Descend A’ descent rule</span>
+<span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">DescendA</span><span class="hljs-params">(BVTree a, BVTree b)</span> </span>{
+    <span class="hljs-keyword">return</span> !<span class="hljs-built_in">IsLeaf</span>(a);
+}
+
+<span class="hljs-comment">// ‘Descend B’ descent rule</span>
+<span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">DescendA</span><span class="hljs-params">(BVTree a, BVTree b)</span> </span>{
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">IsLeaf</span>(b);
+}
+
+<span class="hljs-comment">// ‘Descend larger’ descent rule</span>
+<span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">DescendA</span><span class="hljs-params">(BVTree a, BVTree b)</span> </span>{
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">IsLeaf</span>(b) || (!<span class="hljs-built_in">IsLeaf</span>(a) &amp;&amp; (<span class="hljs-built_in">SizeOfBV</span>(a) &gt;= <span class="hljs-built_in">SizeOfBV</span>(b)));
+}
+</code></pre></div>
+<h2 id="simultaneous-depth-first-traversal">Simultaneous Depth-first Traversal</h2>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// Recursive, simultaneous traversal</span>
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">BVHCollision</span><span class="hljs-params">(CollisionResult *r, BVTree a, BVTree b)</span> </span>{
+    <span class="hljs-keyword">if</span> (!<span class="hljs-built_in">BVOverlap</span>(a, b)) <span class="hljs-keyword">return</span>;
+    <span class="hljs-keyword">if</span> (<span class="hljs-built_in">IsLeaf</span>(a)) {
+        <span class="hljs-keyword">if</span> (<span class="hljs-built_in">IsLeaf</span>(b)) {
+            <span class="hljs-comment">// At leaf nodes. Perform collision tests on leaf node contents</span>
+            <span class="hljs-built_in">CollidePrimitives</span>(r, a, b);
+            <span class="hljs-comment">// Could have an exit rule here (eg. exit on first hit)</span>
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-built_in">BVHCollision</span>(a, b-&gt;left);
+            <span class="hljs-built_in">BVHCollision</span>(a, b-&gt;right);
+        }
+    } <span class="hljs-keyword">else</span> {
+        <span class="hljs-keyword">if</span> (<span class="hljs-built_in">IsLeaf</span>(b)) {
+            <span class="hljs-built_in">BVHCollision</span>(a-&gt;left, b);
+            <span class="hljs-built_in">BVHCollision</span>(a-&gt;right, b);
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-built_in">BVHCollision</span>(a-&gt;left, b-&gt;left);
+            <span class="hljs-built_in">BVHCollision</span>(a-&gt;left, b-&gt;right);
+            <span class="hljs-built_in">BVHCollision</span>(a-&gt;right, b-&gt;left);
+            <span class="hljs-built_in">BVHCollision</span>(a-&gt;right, b-&gt;right);
+        } 
+    }
+}
+</code></pre></div>
+<h1 id="merging-bounding-volumes">Merging Bounding Volumes</h1>
+<p>During bottom-up construction an alternative to the rather costly operation of fitting the bounding volume directly to the data is to merge the child volumes themselves into a new bounding volume.</p>
+<h2 id="merging-two-aabbs">Merging Two AABBs</h2>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// Computes the AABB a of AABBs a0 and a1</span>
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">AABBEnclosingAABBs</span><span class="hljs-params">(AABB &amp;a, AABB a0, AABB a1)</span> </span>{
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">2</span>; i++) {
+        a.min[i] = <span class="hljs-built_in">Min</span>(a0.min[i], a1.min[i]);
+        a.max[i] = <span class="hljs-built_in">Max</span>(a0.max[i], a1.max[i]);
+    }
+}
+</code></pre></div>
+<h2 id="merging-two-spheres">Merging Two Spheres</h2>
+<p>The calculation is best split into two cases:</p>
+<ul>
+<li>Either sphere is fully enclosed by the other.</li>
+<li>They are either partially overlapping or disjoint.</li>
+</ul>
+<p>Let two sphere <span class="math-inline">$S_0$</span>  and <span class="math-inline">$S_1$</span>, the distance between two centers is <span class="math-inline">$d = \| C_1 - C_0 \|$</span>. If <span class="math-inline">$|d_1 - d_0| \geq d$</span>, then one sphere is fully inside the other.</p>
+<p><img src="/assets/images/2022-04-06-bounding-volume-hierarchies/merge-spheres.png" alt="Merging spheres S0 and S1." loading="lazy"></p>
+<p>Merging spheres <em>S</em>0 and <em>S</em>1.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// Computes the bounding sphere s of spheres s0 and s1</span>
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">SphereEnclosingSpheres</span><span class="hljs-params">(Sphere &amp;s, Sphere s0, Sphere s1)</span> </span>{
+    <span class="hljs-comment">// Compute the squared distance between the sphere centers</span>
+    Vector d = s1.c - s0.c;
+    <span class="hljs-type">float</span> dist2 = <span class="hljs-built_in">Dot</span>(d, d);
+
+    <span class="hljs-keyword">if</span> (<span class="hljs-built_in">Sqr</span>(s1.r - s0.r) &gt;= dist2) {
+        <span class="hljs-comment">// The sphere with the larger radius encloses the other;</span>
+        <span class="hljs-comment">// just set s to be the larger of the two spheres</span>
+        <span class="hljs-keyword">if</span> (s1.r &gt;= s0.r)
+            s = s1;
+        <span class="hljs-keyword">else</span>
+            s = s0;
+    } <span class="hljs-keyword">else</span> {
+        <span class="hljs-comment">// Spheres partially overlapping or disjoint</span>
+        <span class="hljs-type">float</span> dist = <span class="hljs-built_in">Sqrt</span>(dist2);
+        s.r = (dist + s0.r + s1.r) * <span class="hljs-number">0.5f</span>;
+        s.c = s0.c;
+        <span class="hljs-keyword">if</span> (dist &gt; EPSILON)
+            s.c += ((s.r - s0.r) / dist) * d;
+    }
+}
+</code></pre></div>
+<h1 id="efficient-tree-representation-and-traversal">Efficient Tree Representation and Traversal</h1>
+<h2 id="array-representation">Array Representation</h2>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// First level</span>
+array[<span class="hljs-number">0</span>] = *(root);
+
+<span class="hljs-comment">// Second level</span>
+array[<span class="hljs-number">1</span>] = *(root-&gt;left);
+array[<span class="hljs-number">2</span>] = *(root-&gt;right);
+
+<span class="hljs-comment">// Third level</span>
+array[<span class="hljs-number">3</span>] = *(root-&gt;left-&gt;left); ...
+</code></pre></div>
+<p><img src="source/assets/images/2022-04-06-bounding-volume-hierarchies/binary-tree.png" alt="A binary tree (top) stored using a pointerless array representation (bottom). Children of node at array position i can be found at positions 2i + 1 and 2i + 2. Note wasted memory (shown in gray)." loading="lazy"></p>
+<h1 id="grouping-queries">Grouping Queries</h1>
+<p>In games it is not uncommon to have a number of test queries originating from the same general area. A common example is testing the wheels of a vehicle for collision with the ground. If the wheels are tested for collision independently, because the vehicle is small with respect to the world the query traversals throught the topmost part of the world hierarchy. As such, <strong>it is benefitial to move all queries together throught the world hierrarchy up untial the point where they start branching out into different parts of the tree.</strong></p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp">Sphere s[NUM_SPHERES];
+...
+<span class="hljs-comment">// Compute a bounding sphere for the query spheres</span>
+Sphere bs = <span class="hljs-built_in">BoundingSphere</span>(&amp;s[<span class="hljs-number">0</span>], NUM_SPHERES); 
+
+<span class="hljs-built_in">BeginGroupedQueryTestVolume</span>(bs, worldHierarchy);
+<span class="hljs-comment">// Do the original queries just as before</span>
+<span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; NUM_SPHERES; i++)
+    <span class="hljs-keyword">if</span> (<span class="hljs-built_in">SphereTreeCollision</span>(s[i], worldHierarchy))
+        ...
+<span class="hljs-comment">// Reset everything back to not used a grouped query</span>
+<span class="hljs-built_in">EndGroupedQueryTestVolume</span>();
+...
+</code></pre></div>
+<h1 id="improved-queries-through-caching">Improved Queries Through Caching</h1>
+<h2 id="front-tracking">Front Tracking</h2>
+<p>A number of node-node comparisons are made when two object hierarchies are tested agianst each other. These node pairs can be seen as forming the nodes of a three, the <strong>collision tree</strong>.</p>
+<p>When the two objects are not colliding, as tree traversal stops when a node-node pair is not overlapping, all internal nodes of the collision tree correspond to colliding node-node pairs, and the leaves are the node-node pairs where noncollision was first determined. Consequently, the collection of these leaf nodes, forming what is known as <strong>the front of the tree</strong>.</p>
+<p>Instead of repeatedly building and traversing the collision tree from the root, this coherence can be utilized by keeping track of and reusing the front between queries, incrementally updating only the portions that change.</p>
+<p><img src="/assets/images/2022-04-06-bounding-volume-hierarchies/front-tracking.png" alt="(a) The hierarchy for one object. (b) The hierarchy for another object. (c) The collision tree formed by an alternating traversal. The shaded area indicates a front in which the objects are (hypothetically) found noncolliding." loading="lazy"></p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E/">#游戏引擎</a><a class="tag-inline" href="/tags/%E7%A2%B0%E6%92%9E%E6%A3%80%E6%B5%8B/">#碰撞检测</a><a class="tag-inline" href="/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/">#读书笔记</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2022/04/05/reading/realtime-collision-detection/2022-04-05-basic-primitive-tests/"><span class="pager-dir">← 上一篇</span><span class="pager-title">Basic Primitive Tests</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2022/04/08/reading/realtime-collision-detection/2022-04-10-spatial-partitioning/"><span class="pager-dir">下一篇 →</span><span class="pager-title">Spatial Partitioning</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2022/03/26/reading/realtime-collision-detection/2022-03-26-bounding-volumes/">
+          <span class="related-date">2022.03.26</span>
+          <span class="related-title">Bounding Volumes</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/04/13/reading/realtime-collision-detection/2022-04-13-bsp-tree-hierarchies/">
+          <span class="related-date">2022.04.13</span>
+          <span class="related-title">BSP Tree Hierarchies</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/04/13/reading/realtime-collision-detection/2022-04-13-convexity-based-methods/">
+          <span class="related-date">2022.04.13</span>
+          <span class="related-title">Convexity-based Methods</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/04/05/reading/realtime-collision-detection/2022-04-05-basic-primitive-tests/">
+          <span class="related-date">2022.04.05</span>
+          <span class="related-title">Basic Primitive Tests</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/04/14/reading/realtime-collision-detection/2022-04-14-geometrical-robustness/">
+          <span class="related-date">2022.04.14</span>
+          <span class="related-title">Geometrical Robustness</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/04/08/reading/realtime-collision-detection/2022-04-10-spatial-partitioning/">
+          <span class="related-date">2022.04.08</span>
+          <span class="related-title">Spatial Partitioning</span>
+          <span class="related-cat"></span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2022/04/06/reading/realtime-collision-detection/2022-04-06-bounding-volume-hierarchies/" data-page-id="2022/04/06/reading/realtime-collision-detection/2022-04-06-bounding-volume-hierarchies/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 22</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#bounding-volume-hierarchies">Bounding Volume Hierarchies</a></li>
+<li class="toc-item toc-depth-0"><a href="#hierarchy-design-issues">Hierarchy Design Issues</a></li>
+<li class="toc-item toc-depth-1"><a href="#cost-functions">Cost Functions</a></li>
+<li class="toc-item toc-depth-1"><a href="#tree-degree">Tree Degree</a></li>
+<li class="toc-item toc-depth-0"><a href="#building-strategies-for-hierrachy-construction">Building Strategies for Hierrachy Construction</a></li>
+<li class="toc-item toc-depth-1"><a href="#top-down-construction">Top-down Construction</a></li>
+<li class="toc-item toc-depth-2"><a href="#partitioning-strategies">Partitioning Strategies</a></li>
+<li class="toc-item toc-depth-2"><a href="#choice-of-partitioning-axis">Choice of Partitioning Axis</a></li>
+<li class="toc-item toc-depth-2"><a href="#choice-of-split-point-on-the-partitioning-axis">Choice of Split Point on the Partitioning Axis</a></li>
+<li class="toc-item toc-depth-1"><a href="#bottom-up-construction">Bottom-up Construction</a></li>
+<li class="toc-item toc-depth-2"><a href="#other-bottom-up-construction-strategies">Other Bottom-up Construction Strategies</a></li>
+<li class="toc-item toc-depth-0"><a href="#hierarchy-traversal">Hierarchy Traversal</a></li>
+<li class="toc-item toc-depth-1"><a href="#generic-informed-depth-first-traversal">Generic Informed Depth-first Traversal</a></li>
+<li class="toc-item toc-depth-1"><a href="#simultaneous-depth-first-traversal">Simultaneous Depth-first Traversal</a></li>
+<li class="toc-item toc-depth-0"><a href="#merging-bounding-volumes">Merging Bounding Volumes</a></li>
+<li class="toc-item toc-depth-1"><a href="#merging-two-aabbs">Merging Two AABBs</a></li>
+<li class="toc-item toc-depth-1"><a href="#merging-two-spheres">Merging Two Spheres</a></li>
+<li class="toc-item toc-depth-0"><a href="#efficient-tree-representation-and-traversal">Efficient Tree Representation and Traversal</a></li>
+<li class="toc-item toc-depth-1"><a href="#array-representation">Array Representation</a></li>
+<li class="toc-item toc-depth-0"><a href="#grouping-queries">Grouping Queries</a></li>
+<li class="toc-item toc-depth-0"><a href="#improved-queries-through-caching">Improved Queries Through Caching</a></li>
+<li class="toc-item toc-depth-1"><a href="#front-tracking">Front Tracking</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

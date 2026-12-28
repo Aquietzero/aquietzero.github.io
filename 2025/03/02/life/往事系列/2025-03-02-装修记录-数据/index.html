@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>装修记录 - 数据 — NullSpace</title>
+  <meta name="description" content="整个装修时间周期极长，涉及到的信息量极大，下面是对一些主要时间与金钱花费进行统计。 时间 (9 个自然月) 部分工作是交替进行，时间也不是精确到天，只是表明一个大概的时间阶段。 - 2024-06-01 开工仪式 - 2024-06-01 - 2024-06-15 拆除，打回毛坯 - 2024-06-15 - 2024-06-23 根据新布局砌墙 - 2024-06-23 - 2024-07-07…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2025/03/02/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E6%95%B0%E6%8D%AE/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="装修记录 - 数据 — NullSpace" />
+  <meta property="og:description" content="整个装修时间周期极长，涉及到的信息量极大，下面是对一些主要时间与金钱花费进行统计。 时间 (9 个自然月) 部分工作是交替进行，时间也不是精确到天，只是表明一个大概的时间阶段。 - 2024-06-01 开工仪式 - 2024-06-01 - 2024-06-15 拆除，打回毛坯 - 2024-06-15 - 2024-06-23 根据新布局砌墙 - 2024-06-23 - 2024-07-07…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2025/03/02/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E6%95%B0%E6%8D%AE/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Life/">Life</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2025-03-02T00:00:00.000Z">2025.03.02</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>2.5k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 8 分钟</span>
+      </div>
+      <h1 class="article-title">装修记录 - 数据</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>整个装修时间周期极长，涉及到的信息量极大，下面是对一些主要时间与金钱花费进行统计。</p>
+<h1 id="时间-9-个自然月">时间 (9 个自然月)</h1>
+<p>部分工作是交替进行，时间也不是精确到天，只是表明一个大概的时间阶段。</p>
+<ul>
+<li><strong>2024-06-01</strong> 开工仪式</li>
+<li><strong>2024-06-01</strong> - <strong>2024-06-15</strong> 拆除，打回毛坯</li>
+<li><strong>2024-06-15</strong> - <strong>2024-06-23</strong> 根据新布局砌墙</li>
+<li><strong>2024-06-23</strong> - <strong>2024-07-07</strong> 选择主材，定楼梯商家</li>
+<li><strong>2024-07-07</strong> - <strong>2024-07-15</strong> 新墙上水泥，挑空区域楼板改造，拆楼板</li>
+<li><strong>2024-07-15</strong> - <strong>2024-07-23</strong> 补楼板</li>
+<li><strong>2024-07-23</strong> - <strong>2024-08-03</strong> 水电改造</li>
+<li><strong>2024-08-03</strong> - <strong>2024-08-11</strong> 中央空调，窗户安装</li>
+<li><strong>2024-08-11</strong> - <strong>2024-08-28</strong> 墙固，防水，地面找平</li>
+<li><strong>2024-08-28</strong> - <strong>2024-09-15</strong> 封窗问题，装修申请延期，停工</li>
+<li><strong>2024-09-15</strong> - <strong>2024-10-18</strong> 木工阶段，吊顶，二楼石膏墙</li>
+<li><strong>2024-10-18</strong> - <strong>2024-11-01</strong> 贴砖，厨房，卫生间，阳台</li>
+<li><strong>2024-11-01</strong> - <strong>2024-11-09</strong> 第一层腻子</li>
+<li><strong>2024-11-09</strong> - <strong>2024-11-12</strong> 安装大门，房门</li>
+<li><strong>2024-12-06</strong> 安装卫生间折叠门，防水条，窗台石</li>
+<li><strong>2024-12-07</strong> 瓷砖美缝</li>
+<li><strong>2024-12-10</strong> - <strong>2024-12-18</strong> 木地板铺设</li>
+<li><strong>2024-12-18</strong> - <strong>2024-12-19</strong> 橱柜，家政柜，阳台柜安装</li>
+<li><strong>2024-12-23</strong> 阳台防盗网，二楼雨棚安装</li>
+<li><strong>2025-01-06</strong> - <strong>2025-01-11</strong> 莫川柜子安装，入户柜，房间衣柜，木饰面</li>
+<li><strong>2025-01-11</strong> - <strong>2025-01-16</strong> 艺术漆</li>
+<li><strong>2025-01-16</strong> - <strong>2025-01-24</strong> 剩余窗户安装，剩余木地板铺设</li>
+<li><strong>2025-02-17</strong> - <strong>2025-02-18</strong> 踢脚线安装，灯具安装，插座安装</li>
+<li><strong>2025-02-19</strong> 龙头，角阀，花洒安装</li>
+<li><strong>2025-02-20</strong> - <strong>2025-02-21</strong> 垃圾清运，开荒保洁</li>
+</ul>
+<p>刚开始装修的时候以为过年可以入住，事实证明还是过于天真。下半年虽然是打工牛马的打工时间（长假很少，只有国庆），但对于装修来说，不能施工的时间实在太多，六月份中考高考，就去掉了6个工作日，然后有中秋国庆，元旦，以及过年。装修行业的过年时间休息极长，从一月中就开始休息，一直到正月十六，也就是整整休息一个月。</p>
+<p>回头看时间表，有几个时间浪费较多。</p>
+<ul>
+<li>最开始选择主材的时间，一方面归咎于我不够果断，但另一方面工头没有明确告知我主材会直接影响了施工进度。</li>
+<li>因为封窗问题导致申请延期受阻，停工两周左右。</li>
+<li>莫川柜子设计周期过长，持续了三周左右，导致后面到2025年一月才安装，其实应该在九月十月就开始设计并确认的，这完全归咎于莫川的时间规划太差。</li>
+<li>由于柜子的延迟，导致后面一系列的工作无法在过年前完成，而且我事先并不知道装修公司会在一月中开始放假。</li>
+</ul>
+<p>这些时间算下来，足足有一个半月左右，如果能省去这部分时间，减去过年一个月的停工时间，那其实整个工程可以更快完成。</p>
+<h1 id="费用-77w">费用 (77w)</h1>
+<p>最开始时候的预算可能是 40w 左右，然而实操下来出乎意料，到了后期给钱已经麻木，因为停不下来，一旦开始了，后面只能不断填坑。这个数字并不包含软装，沙发，餐桌，书柜，床都不包含在内，因为软装就等于是日后生活用品持续补充的一部分了，而这 77w 算是整个装修过程中既定的部分了。有不少微小的支出没有算在里面，但总额不会差太多。</p>
+<p>本来也没打算分享这种价格，但是考虑到网上那些博主也好，文章也好，价格水分太大了，甚至连我自己一开始也没有任何东西可以参考，<em>最后给的这些钱，肯定也包含了一部分“学费”</em>，所以才希望把价格分享出来，有缘人可以参考一下。</p>
+<h2 id="莫川硬装-36w">莫川硬装 (36w)</h2>
+<p>给莫川支付的部分，反而是最接近最开始预算的一部分，然而一开始并不知道，这部分费用基本上都是硬装的工程费用和辅料费用，所有主材都是需要自行购买。垃圾清运的费用可以说是一开始完全没想到的费用，然而打成毛坯实在太多垃圾了。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>类别</th>
+<th>金额(￥)</th>
+<th>时间</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>设计费</strong></td>
+<td>23296</td>
+<td>2024年4月20日</td>
+<td>一期款项</td>
+</tr>
+<tr>
+<td><strong>设计费</strong></td>
+<td>9984</td>
+<td>2024年8月31日</td>
+<td>二期款项</td>
+</tr>
+<tr>
+<td><strong>硬装施工费</strong></td>
+<td>10000</td>
+<td>2024年5月12日</td>
+<td>订金</td>
+</tr>
+<tr>
+<td><strong>装修保证金</strong></td>
+<td>2000</td>
+<td>2024年5月24日</td>
+<td>给物管的保证金</td>
+</tr>
+<tr>
+<td><strong>硬装施工费</strong></td>
+<td>109953</td>
+<td>2024年6月1日</td>
+<td>一期款项 45%</td>
+</tr>
+<tr>
+<td><strong>硬装施工费</strong></td>
+<td>90575</td>
+<td>2024年8月28日</td>
+<td>一期款项 35%</td>
+</tr>
+<tr>
+<td><strong>硬装施工费</strong></td>
+<td>38818</td>
+<td>2024年12月3日</td>
+<td>一期款项 15%</td>
+</tr>
+<tr>
+<td><strong>硬装施工费</strong></td>
+<td>12939</td>
+<td>2025年2月27日</td>
+<td>一期款项 5%</td>
+</tr>
+<tr>
+<td><strong>装修清运费</strong></td>
+<td>1050</td>
+<td>2024年6月3日</td>
+<td>多多拉6立方自卸车</td>
+</tr>
+<tr>
+<td><strong>装修清运费</strong></td>
+<td>1000</td>
+<td>2024年6月11日</td>
+<td>多多拉6立方自卸车</td>
+</tr>
+<tr>
+<td><strong>装修清运费</strong></td>
+<td>1000</td>
+<td>2024年6月12日</td>
+<td>多多拉6立方自卸车</td>
+</tr>
+<tr>
+<td><strong>装修清运费</strong></td>
+<td>1000</td>
+<td>2024年6月14日</td>
+<td>多多拉6立方自卸车</td>
+</tr>
+<tr>
+<td><strong>装修清运费</strong></td>
+<td>740</td>
+<td>2024年7月28日</td>
+<td>多多拉4立方自卸车</td>
+</tr>
+<tr>
+<td><strong>李工部分工作</strong></td>
+<td>4840</td>
+<td>2024年11月8日</td>
+<td>两车垃圾，13个孔x80，拆楼梯 800</td>
+</tr>
+<tr>
+<td><strong>硬装三期增项</strong></td>
+<td>38191.50</td>
+<td>2024年12月3日</td>
+<td>柜子与硬装增项</td>
+</tr>
+<tr>
+<td><strong>硬装三期增项李工部分</strong></td>
+<td>12000</td>
+<td>2024年12月3日</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>装修清运费</strong></td>
+<td>1500</td>
+<td>2025年1月19日</td>
+<td>李工垃圾车</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="整体耗材-30w">整体耗材 (30w)</h2>
+<p>整体耗材其实算是装修花费的巨头部分，每个项目其实都能采用更便宜的做法，不过我也没有选择很高端的做法，都是在合适的价格范围内尽量选择好的，这个在“装修记录 - 选材”里会有更详细的说明。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>类别</th>
+<th>金额(￥)</th>
+<th>时间</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>空调</strong></td>
+<td>25000</td>
+<td>2024年7月1日</td>
+<td>【大金】一拖五</td>
+</tr>
+<tr>
+<td><strong>空调</strong></td>
+<td>25000</td>
+<td>2024年8月8日</td>
+<td>【大金】设备到场，尾款</td>
+</tr>
+<tr>
+<td><strong>空调杂费</strong></td>
+<td>5380</td>
+<td>2025年2月15日</td>
+<td>【大金】空调外机架+弧形百叶3380，外机从四楼移到三楼2000</td>
+</tr>
+<tr>
+<td><strong>楼梯</strong></td>
+<td>23688</td>
+<td>2024年7月8日</td>
+<td>靠墙部分批腻子问题，旋转楼梯扶手接口问题</td>
+</tr>
+<tr>
+<td><strong>楼梯</strong></td>
+<td>10000</td>
+<td>2025年1月16日</td>
+<td>部分尾款</td>
+</tr>
+<tr>
+<td><strong>拆楼板补楼板</strong></td>
+<td>7800</td>
+<td>2024年7月28日</td>
+<td>楼梯部分切割以及厨房部分补楼板</td>
+</tr>
+<tr>
+<td><strong>木地板</strong></td>
+<td>9021</td>
+<td>2024年8月5日</td>
+<td>【艾达】鱼骨拼多层实木地板</td>
+</tr>
+<tr>
+<td><strong>木地板</strong></td>
+<td>21049</td>
+<td>2024年10月24日</td>
+<td>尾款</td>
+</tr>
+<tr>
+<td><strong>瓷砖</strong></td>
+<td>5000</td>
+<td>2024年8月28日</td>
+<td>【欧文莱】卫生间 60x120 哑光白砖</td>
+</tr>
+<tr>
+<td><strong>瓷砖</strong></td>
+<td>9020</td>
+<td>2024年9月26日</td>
+<td>尾款</td>
+</tr>
+<tr>
+<td><strong>灯具</strong></td>
+<td>3000</td>
+<td>2024年8月6日</td>
+<td>【西顿照明】</td>
+</tr>
+<tr>
+<td><strong>灯具</strong></td>
+<td>4859</td>
+<td>2024年10月23日</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>窗户</strong></td>
+<td>49000</td>
+<td>2024年6月28日</td>
+<td>【匠心派格】</td>
+</tr>
+<tr>
+<td><strong>大门</strong></td>
+<td>10511</td>
+<td>2024年8月5日</td>
+<td>【tata】大门定金</td>
+</tr>
+<tr>
+<td><strong>房门</strong></td>
+<td>6087</td>
+<td>2024年7月10日</td>
+<td>【tata】三个房间门</td>
+</tr>
+<tr>
+<td><strong>强弱电箱</strong></td>
+<td>477.77</td>
+<td>2024年7月21日</td>
+<td>【施耐德】强弱电箱</td>
+</tr>
+<tr>
+<td><strong>燃气管道和燃气表改造</strong></td>
+<td>3500</td>
+<td>2024年8月1日</td>
+<td>燃气改造一期（改表）</td>
+</tr>
+<tr>
+<td><strong>燃气管道和燃气表改造</strong></td>
+<td>3000</td>
+<td>2024年8月6日</td>
+<td>燃气改造二期（改管）</td>
+</tr>
+<tr>
+<td><strong>燃气管道和燃气表改造</strong></td>
+<td>1500</td>
+<td>2025年3月4日</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>白蚁防治</strong></td>
+<td>2800</td>
+<td>2024年8月4日</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>烟道止逆阀，热水器排烟管，发泡胶</strong></td>
+<td>327.05</td>
+<td>2024年9月1日</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>大理石门槛和人造石窗台</strong></td>
+<td>3197</td>
+<td>2024年9月25日</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>厨房和过道推拉门</strong></td>
+<td>11000</td>
+<td>2024年10月19日</td>
+<td>【tata】超白玻璃迪拜灰边框</td>
+</tr>
+<tr>
+<td><strong>石膏灯</strong></td>
+<td>418</td>
+<td>2024年11月3日</td>
+<td>4盏，客厅三盏，主卧一盏</td>
+</tr>
+<tr>
+<td><strong>艺术漆</strong></td>
+<td>2000</td>
+<td>2024年11月9日</td>
+<td>定金</td>
+</tr>
+<tr>
+<td><strong>艺术漆</strong></td>
+<td>27188</td>
+<td>2024年11月9日</td>
+<td>一期</td>
+</tr>
+<tr>
+<td><strong>艺术漆</strong></td>
+<td>7697</td>
+<td>2025年1月22日</td>
+<td>尾款+木架子800/2=400</td>
+</tr>
+<tr>
+<td><strong>防盗网+雨棚</strong></td>
+<td>5941</td>
+<td>2024年11月15日</td>
+<td>定金</td>
+</tr>
+<tr>
+<td><strong>美缝</strong></td>
+<td>2128</td>
+<td>2024年12月4日</td>
+<td>砖和窗台的美缝</td>
+</tr>
+<tr>
+<td><strong>窗帘</strong></td>
+<td>8800</td>
+<td>2024年12月8日</td>
+<td>美居美家</td>
+</tr>
+<tr>
+<td><strong>金属踢脚线</strong></td>
+<td>2000</td>
+<td>2025年1月8日</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>金属踢脚线安装费用</strong></td>
+<td>1215</td>
+<td>2025年2月18日</td>
+<td>57米x15元+8个弧形</td>
+</tr>
+<tr>
+<td><strong>开关插座</strong></td>
+<td>2428</td>
+<td>2024年12月13日</td>
+<td>施耐德套装</td>
+</tr>
+<tr>
+<td><strong>角阀一进三出</strong></td>
+<td>118</td>
+<td>2025年2月11日</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="厨房-7w">厨房 (7w)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>类别</th>
+<th>金额(￥)</th>
+<th>时间</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>橱柜</strong></td>
+<td>14000</td>
+<td>2024年7月3日</td>
+<td>【森品居】橱柜+家政柜+阳台柜</td>
+</tr>
+<tr>
+<td><strong>橱柜</strong></td>
+<td>44598</td>
+<td>2024年10月31日</td>
+<td>尾款</td>
+</tr>
+<tr>
+<td><strong>橱柜</strong></td>
+<td>1300</td>
+<td>2025年2月17日</td>
+<td>改家政区燃气柜</td>
+</tr>
+<tr>
+<td><strong>冰箱</strong></td>
+<td>6064</td>
+<td>2024年12月12日</td>
+<td>【海尔】超薄零嵌山茶花 475L</td>
+</tr>
+<tr>
+<td><strong>烟机灶具</strong></td>
+<td>4599</td>
+<td>2024年12月13日</td>
+<td>【老板】5700烟机 + 7B037灶具</td>
+</tr>
+<tr>
+<td><strong>洗手盆</strong></td>
+<td>0</td>
+<td>2024年10月31日</td>
+<td>【森品居】送</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="卫浴-23w">卫浴 (2.3w)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>类别</th>
+<th>金额(￥)</th>
+<th>时间</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>全智能马桶</strong></td>
+<td>7118</td>
+<td>2024年12月13日</td>
+<td>【九牧】无水压限制智能马桶</td>
+</tr>
+<tr>
+<td><strong>主卫花洒</strong></td>
+<td>1145</td>
+<td>2025年2月11日</td>
+<td>【箭牌】</td>
+</tr>
+<tr>
+<td><strong>公卫花洒</strong></td>
+<td>1022</td>
+<td>2025年2月11日</td>
+<td>【箭牌】</td>
+</tr>
+<tr>
+<td><strong>淋浴区玻璃推拉门</strong></td>
+<td>8000</td>
+<td>2025年2月9日</td>
+<td>定金</td>
+</tr>
+<tr>
+<td><strong>洗手盆+镜柜</strong></td>
+<td>0</td>
+<td>2024年10月31日</td>
+<td>包含在森品居里</td>
+</tr>
+<tr>
+<td><strong>水龙头</strong></td>
+<td>646</td>
+<td>2025年2月11日</td>
+<td>【科勒】两个</td>
+</tr>
+<tr>
+<td><strong>排气扇</strong> 2 个</td>
+<td>798</td>
+<td></td>
+<td>【松下】集成吊顶排风扇FV-RC20G2</td>
+</tr>
+<tr>
+<td><strong>地漏</strong> 4 个</td>
+<td>462</td>
+<td></td>
+<td>【潜水艇】两干区两湿区</td>
+</tr>
+<tr>
+<td><strong>pd折叠门</strong> 2 个</td>
+<td>4270</td>
+<td>2024年9月26日</td>
+<td>【度舰】极窄pd折叠门</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="家政区-13w">家政区 (1.3w)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>类别</th>
+<th>金额(￥)</th>
+<th>时间</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>热水器</strong></td>
+<td>3500</td>
+<td>2025年2月25日</td>
+<td>【能率】小云朵EA3</td>
+</tr>
+<tr>
+<td><strong>回水器</strong></td>
+<td>1949</td>
+<td>2025年2月25日</td>
+<td>【威乐】水魔方Pro</td>
+</tr>
+<tr>
+<td><strong>洗烘套装</strong></td>
+<td>8424</td>
+<td>2024年12月13日</td>
+<td>【松下】白月光 3.0</td>
+</tr>
+</tbody>
+</table></div>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E7%94%9F%E6%B4%BB/">#生活</a><a class="tag-inline" href="/tags/%E9%9A%8F%E7%AC%94/">#随笔</a><a class="tag-inline" href="/tags/%E8%A3%85%E4%BF%AE/">#装修</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2025/02/21/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2025-02-21-%E9%9A%8F%E6%83%B3/"><span class="pager-dir">← 上一篇</span><span class="pager-title">随想 - 2025/02/21</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2025/03/02/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/"><span class="pager-dir">下一篇 →</span><span class="pager-title">装修记录 - 设计</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2025/03/02/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/">
+          <span class="related-date">2025.03.02</span>
+          <span class="related-title">装修记录 - 设计</span>
+          <span class="related-cat">Life</span>
+        </a>
+        <a class="related-row" href="/2025/03/02/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E9%80%89%E6%9D%90/">
+          <span class="related-date">2025.03.02</span>
+          <span class="related-title">装修记录 - 选材</span>
+          <span class="related-cat">Life</span>
+        </a>
+        <a class="related-row" href="/2025/03/02/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E9%97%AE%E9%A2%98/">
+          <span class="related-date">2025.03.02</span>
+          <span class="related-title">装修记录 - 问题</span>
+          <span class="related-cat">Life</span>
+        </a>
+        <a class="related-row" href="/2024/10/08/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2024-10-08-%E9%9A%8F%E6%83%B3/">
+          <span class="related-date">2024.10.08</span>
+          <span class="related-title">随想 - 2024/10/08</span>
+          <span class="related-cat">Life</span>
+        </a>
+        <a class="related-row" href="/2024/12/19/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2024-12-19-%E9%9A%8F%E6%83%B3/">
+          <span class="related-date">2024.12.19</span>
+          <span class="related-title">随想 - 2024/12/19</span>
+          <span class="related-cat">Life</span>
+        </a>
+        <a class="related-row" href="/2025/02/21/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2025-02-21-%E9%9A%8F%E6%83%B3/">
+          <span class="related-date">2025.02.21</span>
+          <span class="related-title">随想 - 2025/02/21</span>
+          <span class="related-cat">Life</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2025/03/02/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E6%95%B0%E6%8D%AE/" data-page-id="2025/03/02/life/往事系列/2025-03-02-装修记录-数据/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 7</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#时间-9-个自然月">时间 (9 个自然月)</a></li>
+<li class="toc-item toc-depth-0"><a href="#费用-77w">费用 (77w)</a></li>
+<li class="toc-item toc-depth-1"><a href="#莫川硬装-36w">莫川硬装 (36w)</a></li>
+<li class="toc-item toc-depth-1"><a href="#整体耗材-30w">整体耗材 (30w)</a></li>
+<li class="toc-item toc-depth-1"><a href="#厨房-7w">厨房 (7w)</a></li>
+<li class="toc-item toc-depth-1"><a href="#卫浴-23w">卫浴 (2.3w)</a></li>
+<li class="toc-item toc-depth-1"><a href="#家政区-13w">家政区 (1.3w)</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

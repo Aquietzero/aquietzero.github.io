@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>游戏循环及实时模拟 — NullSpace</title>
+  <meta name="description" content="游戏是实时的，动态的，互动的计算机模拟。 渲染循环 要在屏幕上快速连续地显示一连串静止影像，显然需要一个循环。在实时渲染应用中，此循环又称为 渲染循环（render loop） 。 游戏循环 游戏由许多互动的子系统构成，包括输入输出设备，渲染，动画，碰撞检测及决议，可选的刚体动力学模拟，多玩家网络，音频等。在游戏运行时，多数游戏的子引擎系统都要 周期性地提供服务 。这些子系统所需的服务 频率 各有…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2022/02/18/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-02-18-%E6%B8%B8%E6%88%8F%E5%BE%AA%E7%8E%AF%E5%8F%8A%E5%AE%9E%E6%97%B6%E6%A8%A1%E6%8B%9F/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="游戏循环及实时模拟 — NullSpace" />
+  <meta property="og:description" content="游戏是实时的，动态的，互动的计算机模拟。 渲染循环 要在屏幕上快速连续地显示一连串静止影像，显然需要一个循环。在实时渲染应用中，此循环又称为 渲染循环（render loop） 。 游戏循环 游戏由许多互动的子系统构成，包括输入输出设备，渲染，动画，碰撞检测及决议，可选的刚体动力学模拟，多玩家网络，音频等。在游戏运行时，多数游戏的子引擎系统都要 周期性地提供服务 。这些子系统所需的服务 频率 各有…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2022/02/18/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-02-18-%E6%B8%B8%E6%88%8F%E5%BE%AA%E7%8E%AF%E5%8F%8A%E5%AE%9E%E6%97%B6%E6%A8%A1%E6%8B%9F/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        
+        <time datetime="2022-02-18T00:00:00.000Z">2022.02.18</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>676 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 2 分钟</span>
+      </div>
+      <h1 class="article-title">游戏循环及实时模拟</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>游戏是实时的，动态的，互动的计算机模拟。</p>
+<h1 id="渲染循环">渲染循环</h1>
+<p>要在屏幕上快速连续地显示一连串静止影像，显然需要一个循环。在实时渲染应用中，此循环又称为<strong>渲染循环（render loop）</strong>。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-keyword">while</span> (!quit) {
+    <span class="hljs-comment">// 基于输入或者预设更新摄像机变换</span>
+    <span class="hljs-built_in">updateCamera</span>();
+
+    <span class="hljs-comment">// 更新场景中所有动态元素的位置，定向及其他相关视觉状态</span>
+    <span class="hljs-built_in">updateSceneElements</span>();
+
+    <span class="hljs-comment">// 把静止的场景渲染至屏幕外的帧缓冲（“背景缓冲”）</span>
+    <span class="hljs-built_in">renderScene</span>();
+
+    <span class="hljs-comment">// 交换背景缓冲和前景缓冲</span>
+    <span class="hljs-built_in">swapBuffers</span>();
+}
+</code></pre></div>
+<h1 id="游戏循环">游戏循环</h1>
+<p>游戏由许多互动的子系统构成，包括输入输出设备，渲染，动画，碰撞检测及决议，可选的刚体动力学模拟，多玩家网络，音频等。在游戏运行时，多数游戏的子引擎系统都要<strong>周期性地提供服务</strong>。这些子系统所需的服务<strong>频率</strong>各有不同。</p>
+<p>最简单的方法是——采用单一的循环更新所有的子系统。这种循环通常称为<strong>游戏循环</strong>，因为它是整个游戏的主循环，更新引擎中的所有子系统。</p>
+<h2 id="常见循环架构风格">常见循环架构风格</h2>
+<ul>
+<li>回调驱动框架</li>
+<li>时间驱动框架</li>
+</ul>
+<h2 id="抽象时间线">抽象时间线</h2>
+<p>时间线是连续的一维轴，其原点<span class="math-inline">$(t = 0)$</span>可以设置为系统中其他时间线的任何相对位置。</p>
+<h3 id="真实时间">真实时间</h3>
+<p>直接使用 CPU 的高分辨率计时寄存器来量度时间，这种时间在所谓的<strong>真实时间线</strong>上。</p>
+<h3 id="游戏时间">游戏时间</h3>
+<p>我们可以为解决问题定义许多所需的时间线。例如<strong>游戏时间线</strong>，此时间线在技术上独立于真实时间。若希望暂停游戏，就可以简单地临时停止对游戏时间的更新。若要把游戏变成慢动作，可以把游戏时钟更新的慢于实时时钟。</p>
+<h3 id="局部及全局时间线">局部及全局时间线</h3>
+<p>局部时间线能按原来制作或录制片段的时间量度播放时的进站时间。这些播放的速率可以有多重效果，比如加速，减慢，或者反向播放。所有这些效果都可以视觉化为局部和全局时间线之间的<strong>映射</strong>。</p>
+<h2 id="测量及处理时间">测量及处理时间</h2>
+<ul>
+<li><strong>帧率（frame rate）</strong>：一连串三维帧以多快的速度想观众展示。</li>
+<li><strong>赫兹（Hertz）</strong>：帧率的单位，即每秒的周期数量。</li>
+<li><strong>每秒帧数（FPS，frame per second）</strong>：等于赫兹，在游戏和电影里使用比较多。</li>
+<li><strong>帧时间（frame time）</strong>：两帧之间经过的时间。也称为时间增量 <span class="math-inline">$\Delta t$</span>。</li>
+</ul>
+<aside class="editorial-aside"><p>💡 用第 <span class="math-inline">$k$</span> 帧量度出来的 <span class="math-inline">$\Delta t$</span> 去估计接着的第 <span class="math-inline">$k+1$</span> 帧的所需时间，这样做不一定准确。因为下一帧可能因为某些原因，比本帧消耗更多（或更少）的时间。我们称此类时间为<strong>帧率尖峰（frame-rate spike）</strong></p>
+</aside>
+<p>游戏循环中帧时间的使用例子如下。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// 开始时间设置为理想的帧时间（30 FPS）</span>
+F32 defaultDt = <span class="hljs-number">1.0f</span> / <span class="hljs-number">30.0f</span>;
+F32 dtSeconds = defaultDt
+
+<span class="hljs-comment">// 在循环开始前先读取当前时间</span>
+U64 tBegin = <span class="hljs-built_in">readHiResTimer</span>();
+
+<span class="hljs-keyword">while</span> (<span class="hljs-literal">true</span>) {
+    <span class="hljs-built_in">runOneIterationOfGameLoop</span>(dtSeconds);
+
+    <span class="hljs-comment">// 再读取当前时间，计算增量</span>
+    U64 tEnd = <span class="hljs-built_in">readHiResTimer</span>();
+    dtSeconds = (F32)(tEnd - tBegin) / (F32)<span class="hljs-built_in">getHiRestTimerFrequency</span>();
+    
+    <span class="hljs-comment">// 如果 dt 过大，一定是从断点中回复过来，那可以重置 dt</span>
+    <span class="hljs-keyword">if</span> (dt &gt; defaultDt) {
+        dt = defaultDt;
+    }
+    
+    <span class="hljs-comment">// 把 tEnd 用作下一帧新的 tBegin</span>
+    tBegin = tEnd;
+}
+</code></pre></div>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E/">#游戏引擎</a><a class="tag-inline" href="/tags/%E6%9E%B6%E6%9E%84/">#架构</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2022/02/18/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-02-18-%E4%BD%8E%E9%98%B6%E5%BC%95%E6%93%8E%E7%B3%BB%E7%BB%9F/"><span class="pager-dir">← 上一篇</span><span class="pager-title">低阶引擎系统</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2022/02/23/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-02-23-%E6%B8%B2%E6%9F%93%E5%BC%95%E6%93%8E/"><span class="pager-dir">下一篇 →</span><span class="pager-title">渲染引擎</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2022/02/17/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/index/">
+          <span class="related-date">2022.02.17</span>
+          <span class="related-title">游戏引擎架构</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2022/03/12/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-03-12-%E8%BF%90%E8%A1%8C%E6%97%B6%E6%B8%B8%E6%88%8F%E6%80%A7%E5%9F%BA%E7%A1%80%E7%B3%BB%E7%BB%9F/">
+          <span class="related-date">2022.03.12</span>
+          <span class="related-title">运行时游戏性基础系统</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/03/11/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-03-11-%E6%B8%B8%E6%88%8F%E6%80%A7%E7%B3%BB%E7%BB%9F/">
+          <span class="related-date">2022.03.11</span>
+          <span class="related-title">游戏性系统</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/03/10/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-03-10-%E7%A2%B0%E6%92%9E%E5%8F%8A%E5%88%9A%E4%BD%93%E5%8A%A8%E5%8A%9B%E5%AD%A6/">
+          <span class="related-date">2022.03.10</span>
+          <span class="related-title">碰撞及刚体动力学</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/02/18/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-02-18-%E4%BD%8E%E9%98%B6%E5%BC%95%E6%93%8E%E7%B3%BB%E7%BB%9F/">
+          <span class="related-date">2022.02.18</span>
+          <span class="related-title">低阶引擎系统</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/02/17/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-02-17-%E6%A6%82%E8%BF%B0/">
+          <span class="related-date">2022.02.17</span>
+          <span class="related-title">概述</span>
+          <span class="related-cat"></span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2022/02/18/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-02-18-%E6%B8%B8%E6%88%8F%E5%BE%AA%E7%8E%AF%E5%8F%8A%E5%AE%9E%E6%97%B6%E6%A8%A1%E6%8B%9F/" data-page-id="2022/02/18/reading/游戏引擎架构/2022-02-18-游戏循环及实时模拟/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 8</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#渲染循环">渲染循环</a></li>
+<li class="toc-item toc-depth-0"><a href="#游戏循环">游戏循环</a></li>
+<li class="toc-item toc-depth-1"><a href="#常见循环架构风格">常见循环架构风格</a></li>
+<li class="toc-item toc-depth-1"><a href="#抽象时间线">抽象时间线</a></li>
+<li class="toc-item toc-depth-2"><a href="#真实时间">真实时间</a></li>
+<li class="toc-item toc-depth-2"><a href="#游戏时间">游戏时间</a></li>
+<li class="toc-item toc-depth-2"><a href="#局部及全局时间线">局部及全局时间线</a></li>
+<li class="toc-item toc-depth-1"><a href="#测量及处理时间">测量及处理时间</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>元祖 PGU 2.0 — NullSpace</title>
+  <meta name="description" content="这是我的第一个 PG，拼之前对 PG 其实毫无概念，网上都说工作量很大，但毕竟我第一个就是白雪姬，这些“大盒子”没能给我任何压力。开拼之后还是十分精细，PG 的内构做得太好了，虽然大班的件很垃圾，但是拼内构的过程中还能给我持续的爽点。而 PG 本身尺寸比较大，重量也非常扎实，所以内构完成的时候我已经有点激动。 下面是当时令我非常惊喜的大腿内构，这种结实度以及支撑令人惊叹。 元祖 PGU 有很多爆甲…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2025/11/27/life/%E6%A8%A1%E5%9E%8B%E7%B3%BB%E5%88%97/2025-11-27-%E5%85%83%E7%A5%96pgu/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="元祖 PGU 2.0 — NullSpace" />
+  <meta property="og:description" content="这是我的第一个 PG，拼之前对 PG 其实毫无概念，网上都说工作量很大，但毕竟我第一个就是白雪姬，这些“大盒子”没能给我任何压力。开拼之后还是十分精细，PG 的内构做得太好了，虽然大班的件很垃圾，但是拼内构的过程中还能给我持续的爽点。而 PG 本身尺寸比较大，重量也非常扎实，所以内构完成的时候我已经有点激动。 下面是当时令我非常惊喜的大腿内构，这种结实度以及支撑令人惊叹。 元祖 PGU 有很多爆甲…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2025/11/27/life/%E6%A8%A1%E5%9E%8B%E7%B3%BB%E5%88%97/2025-11-27-%E5%85%83%E7%A5%96pgu/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Life/">Life</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2025-11-27T00:00:00.000Z">2025.11.27</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>537 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 2 分钟</span>
+      </div>
+      <h1 class="article-title">元祖 PGU 2.0</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>这是我的第一个 PG，拼之前对 PG 其实毫无概念，网上都说工作量很大，但毕竟我第一个就是白雪姬，这些“大盒子”没能给我任何压力。开拼之后还是十分精细，PG 的内构做得太好了，虽然大班的件很垃圾，但是拼内构的过程中还能给我持续的爽点。而 PG 本身尺寸比较大，重量也非常扎实，所以内构完成的时候我已经有点激动。</p>
+<p><img src="/assets/images/%E6%A8%A1%E5%9E%8B/%E5%85%83%E7%A5%96pgu-%E9%AA%A8%E6%9E%B6.jpeg" alt="" loading="lazy"></p>
+<p>下面是当时令我非常惊喜的大腿内构，这种结实度以及支撑令人惊叹。</p>
+<p><img src="/assets/images/%E6%A8%A1%E5%9E%8B/%E5%85%83%E7%A5%96pgu-%E5%A4%A7%E8%85%BF%E9%AA%A8%E6%9E%B6.jpeg" alt="" loading="lazy"></p>
+<p>元祖 PGU 有很多爆甲的地方，但是大部分这些爆甲都靠一个很浅的小桩位卡住，这明显非常不稳妥，而且结实度上看手感不一，有的非常松，有的非常紧，为了解决这个问题，我直接将全部这些小外甲钻孔，用铜棒作为旋转轴卡到主体装甲上。前几个的时候非常有成就感，后面基本上都是重复劳动了。</p>
+<p><img src="/assets/images/%E6%A8%A1%E5%9E%8B/%E5%85%83%E7%A5%96pgu-%E9%92%BB%E5%AD%94.jpeg" alt="" loading="lazy">
+<img src="/assets/images/%E6%A8%A1%E5%9E%8B/%E5%85%83%E7%A5%96pgu-%E9%92%BB%E5%AD%942.jpeg" alt="" loading="lazy"></p>
+<p>不过全部爆甲处理之后，还是有比较巨大的成就感的。</p>
+<p><img src="/assets/images/%E6%A8%A1%E5%9E%8B/%E5%85%83%E7%A5%96pgu-%E8%85%BF%E9%83%A8.jpeg" alt="" loading="lazy"></p>
+<p>涂小人也是第一次，你敢信我没有用面相笔，直接用马克笔涂？这两个人是非常小的，从下面的照片来看，手机甚至都无法聚焦。涂了之后成就感也是巨大。</p>
+<p><img src="/assets/images/%E6%A8%A1%E5%9E%8B/%E5%85%83%E7%A5%96pgu-%E5%B0%8F%E4%BA%BA.jpeg" alt="" loading="lazy"></p>
+<p>元祖属于比较 old school 的风格，整体造型简朴敦实，很耐看。这款大班元祖 PGU 拼装体验其实还算是比较不错，虽然内构质量一般，但是外甲还是不错，有不错的锐度和硬度，飞边几乎没有。</p>
+<p><img src="/assets/images/%E6%A8%A1%E5%9E%8B/%E5%85%83%E7%A5%96pgu-1.jpeg" alt="" loading="lazy">
+<img src="/assets/images/%E6%A8%A1%E5%9E%8B/%E5%85%83%E7%A5%96pgu-2.jpeg" alt="" loading="lazy">
+<img src="/assets/images/%E6%A8%A1%E5%9E%8B/%E5%85%83%E7%A5%96pgu-3.jpeg" alt="" loading="lazy">
+<img src="/assets/images/%E6%A8%A1%E5%9E%8B/%E5%85%83%E7%A5%96pgu-4.jpeg" alt="" loading="lazy"></p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E7%94%9F%E6%B4%BB/">#生活</a><a class="tag-inline" href="/tags/%E6%A8%A1%E5%9E%8B/">#模型</a><a class="tag-inline" href="/tags/%E8%83%B6%E4%BD%AC/">#胶佬</a><a class="tag-inline" href="/tags/%E9%AB%98%E8%BE%BE/">#高达</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2025/11/26/computer/2025-11-26-%E7%BA%BF%E4%B8%8A%E6%BC%AB%E7%94%BB/"><span class="pager-dir">← 上一篇</span><span class="pager-title">线上漫画</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2025/12/05/life/%E6%A8%A1%E5%9E%8B%E7%B3%BB%E5%88%97/2025-12-05-%E5%BC%BA%E8%A2%AD%E8%87%AA%E7%94%B1mgex/"><span class="pager-dir">下一篇 →</span><span class="pager-title">强袭自由 mgex</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2025/10/22/life/%E6%A8%A1%E5%9E%8B%E7%B3%BB%E5%88%97/2025-10-22-%E7%99%BD%E9%9B%AA%E5%A7%AC/">
+          <span class="related-date">2025.10.22</span>
+          <span class="related-title">白雪姬</span>
+          <span class="related-cat">Life</span>
+        </a>
+        <a class="related-row" href="/2025/12/05/life/%E6%A8%A1%E5%9E%8B%E7%B3%BB%E5%88%97/2025-12-05-%E5%BC%BA%E8%A2%AD%E8%87%AA%E7%94%B1mgex/">
+          <span class="related-date">2025.12.05</span>
+          <span class="related-title">强袭自由 mgex</span>
+          <span class="related-cat">Life</span>
+        </a>
+        <a class="related-row" href="/2025/12/10/life/%E6%A8%A1%E5%9E%8B%E7%B3%BB%E5%88%97/2025-12-10-%E6%A8%A1%E5%9E%8B%E7%B3%BB%E5%88%97/">
+          <span class="related-date">2025.12.10</span>
+          <span class="related-title">模型系列</span>
+          <span class="related-cat">Life</span>
+        </a>
+        <a class="related-row" href="/2025/11/16/life/%E6%A8%A1%E5%9E%8B%E7%B3%BB%E5%88%97/2025-11-16-%E5%88%A9%E6%89%8E%E5%BE%97/">
+          <span class="related-date">2025.11.16</span>
+          <span class="related-title">利扎得</span>
+          <span class="related-cat">Life</span>
+        </a>
+        <a class="related-row" href="/2026/04/27/life/%E6%A8%A1%E5%9E%8B%E7%B3%BB%E5%88%97/2026-04-27-%E6%9C%BA%E7%94%B2%E4%B9%8B%E5%9F%8E%E6%9F%AF%E8%A5%BF/">
+          <span class="related-date">2026.04.27</span>
+          <span class="related-title">机甲之城柯西</span>
+          <span class="related-cat">Life</span>
+        </a>
+        <a class="related-row" href="/2012/12/31/life/2012-12-31-summary-of-2012/">
+          <span class="related-date">2012.12.31</span>
+          <span class="related-title">Summary of 2012</span>
+          <span class="related-cat">Life</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2025/11/27/life/%E6%A8%A1%E5%9E%8B%E7%B3%BB%E5%88%97/2025-11-27-%E5%85%83%E7%A5%96pgu/" data-page-id="2025/11/27/life/模型系列/2025-11-27-元祖pgu/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

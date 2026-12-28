@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>伽罗瓦理论：群与方程的千年谜题 — NullSpace</title>
+  <meta name="description" content="伽罗瓦理论是抽象代数最辉煌的成就之一，它建立了域扩张与群论之间的深刻联系。用伽罗瓦理论，我们可以彻底回答&quot;五次方程为什么没有求根公式&quot;这个数学史上悬而未决的千年难题。 问题的起源：方程可解性 从一次到四次 数学史上，寻找多项式方程的&quot;求根公式&quot;是一条漫长的路： - 一次方程 ax + b = 0：显然可解，x = -b/a - 二次方程 ax^2 + bx + c = 0：古巴比伦人就知道了，x…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2026/04/02/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-10-%E4%BC%BD%E7%BD%97%E7%93%A6%E7%90%86%E8%AE%BA%EF%BC%9A%E7%BE%A4%E4%B8%8E%E6%96%B9%E7%A8%8B%E7%9A%84%E5%8D%83%E5%B9%B4%E8%B0%9C%E9%A2%98/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="伽罗瓦理论：群与方程的千年谜题 — NullSpace" />
+  <meta property="og:description" content="伽罗瓦理论是抽象代数最辉煌的成就之一，它建立了域扩张与群论之间的深刻联系。用伽罗瓦理论，我们可以彻底回答&quot;五次方程为什么没有求根公式&quot;这个数学史上悬而未决的千年难题。 问题的起源：方程可解性 从一次到四次 数学史上，寻找多项式方程的&quot;求根公式&quot;是一条漫长的路： - 一次方程 ax + b = 0：显然可解，x = -b/a - 二次方程 ax^2 + bx + c = 0：古巴比伦人就知道了，x…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2026/04/02/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-10-%E4%BC%BD%E7%BD%97%E7%93%A6%E7%90%86%E8%AE%BA%EF%BC%9A%E7%BE%A4%E4%B8%8E%E6%96%B9%E7%A8%8B%E7%9A%84%E5%8D%83%E5%B9%B4%E8%B0%9C%E9%A2%98/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Math/">Math</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2026-04-02T00:00:00.000Z">2026.04.02</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>2.9k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 8 分钟</span>
+      </div>
+      <h1 class="article-title">伽罗瓦理论：群与方程的千年谜题</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>伽罗瓦理论是抽象代数最辉煌的成就之一，它建立了域扩张与群论之间的深刻联系。用伽罗瓦理论，我们可以彻底回答&quot;五次方程为什么没有求根公式&quot;这个数学史上悬而未决的千年难题。</p>
+<h1 id="问题的起源方程可解性">问题的起源：方程可解性</h1>
+<h2 id="从一次到四次">从一次到四次</h2>
+<p>数学史上，寻找多项式方程的&quot;求根公式&quot;是一条漫长的路：</p>
+<ul>
+<li><strong>一次方程</strong> <span class="math-inline">$ax + b = 0$</span>：显然可解，<span class="math-inline">$x = -b/a$</span></li>
+<li><strong>二次方程</strong> <span class="math-inline">$ax^2 + bx + c = 0$</span>：古巴比伦人就知道了，<span class="math-inline">$x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$</span></li>
+<li><strong>三次方程</strong>：16 世纪意大利数学家卡尔达诺发表了求根公式（实际由塔尔塔利亚发现），涉及立方根</li>
+<li><strong>四次方程</strong>：卡尔达诺的学生费拉里找到了方法，通过巧妙的代换化为三次方程</li>
+</ul>
+<p>每一步都更难，但总能找到由加减乘除和开根号组成的公式。于是人们自然地问：</p>
+<blockquote>
+<p><strong>五次方程呢？</strong></p>
+</blockquote>
+<p>数学家们为此奋斗了近 300 年，直到 19 世纪初才有了答案。</p>
+<h2 id="阿贝尔-鲁菲尼定理">阿贝尔-鲁菲尼定理</h2>
+<p><strong>定理</strong>（阿贝尔，1824；鲁菲尼，1799）：一般五次及更高次方程<strong>没有求根公式</strong>——不存在用系数的加减乘除和开根号来表达根的公式。</p>
+<p>阿贝尔证明了&quot;不存在&quot;，但没有解释&quot;为什么&quot;。真正深入回答&quot;什么时候可解，什么时候不可解&quot;的，是年仅 20 岁便英年早逝的伽罗瓦（Évariste Galois, 1811–1832）。</p>
+<aside class="editorial-aside"><p>💡 伽罗瓦在决斗前夜写下了他的理论。他把域扩张和群论联系在一起，创造了一套能精确判断任意多项式方程是否可用根式求解的方法。这不仅回答了&quot;五次方程为什么不可解&quot;，还回答了&quot;哪些五次方程可以解&quot;。</p>
+</aside>
+<h1 id="伽罗瓦群">伽罗瓦群</h1>
+<h2 id="定义">定义</h2>
+<p>设 <span class="math-inline">$K/F$</span> 是域扩张。<span class="math-inline">$K$</span> 的所有 <strong><span class="math-inline">$F$</span>-自同构</strong>（固定 <span class="math-inline">$F$</span> 中每个元素的域自同构 <span class="math-inline">$\sigma: K \to K$</span>）构成的群，称为 <span class="math-inline">$K/F$</span> 的<strong>伽罗瓦群</strong>，记作 <span class="math-inline">$\text{Gal}(K/F)$</span>。</p>
+<p>更具体地说，<span class="math-inline">$\sigma \in \text{Gal}(K/F)$</span> 需要满足：</p>
+<ol>
+<li><span class="math-inline">$\sigma: K \to K$</span> 是域同构（保持加法和乘法）</li>
+<li>对所有 <span class="math-inline">$a \in F$</span>，<span class="math-inline">$\sigma(a) = a$</span>（固定底域）</li>
+</ol>
+<p>群运算是函数复合。</p>
+<h2 id="通俗解释">通俗解释</h2>
+<p>伽罗瓦群度量的是域扩张的&quot;对称性&quot;。</p>
+<p>想象你在一张桌子上摆了几颗宝石（多项式的根），底座（底域 <span class="math-inline">$F$</span>）固定不动。伽罗瓦群就是在不动底座的情况下，所有可能的&quot;重新摆放宝石&quot;的方式——前提是这种重新摆放必须保持所有代数关系不变。</p>
+<p>例如：<span class="math-inline">$\sqrt{2}$</span> 和 <span class="math-inline">$-\sqrt{2}$</span> 在 <span class="math-inline">$\mathbb{Q}$</span> 上满足完全相同的代数关系（都是 <span class="math-inline">$x^2 - 2 = 0$</span> 的根），所以&quot;把它们互换&quot;是一个合法的对称变换。但你不能把 <span class="math-inline">$\sqrt{2}$</span> 换成 <span class="math-inline">$\sqrt{3}$</span>，因为那会破坏代数关系。</p>
+<h2 id="例子textgalmathbbqsqrt2mathbbq">例子：<span class="math-inline">$\text{Gal}(\mathbb{Q}(\sqrt{2})/\mathbb{Q})$</span></h2>
+<p><span class="math-inline">$\mathbb{Q}(\sqrt{2}) = \{a + b\sqrt{2} \mid a, b \in \mathbb{Q}\}$</span>。</p>
+<p>一个 <span class="math-inline">$\mathbb{Q}$</span>-自同构 <span class="math-inline">$\sigma$</span> 必须固定所有有理数，所以完全由 <span class="math-inline">$\sigma(\sqrt{2})$</span> 决定。</p>
+<p>由于 <span class="math-inline">$\sigma$</span> 保持运算，<span class="math-inline">$\sigma(\sqrt{2})^2 = \sigma(2) = 2$</span>，所以 <span class="math-inline">$\sigma(\sqrt{2}) = \pm\sqrt{2}$</span>。</p>
+<p>于是只有两个自同构：</p>
+<ul>
+<li><span class="math-inline">$\text{id}$</span>：<span class="math-inline">$a + b\sqrt{2} \mapsto a + b\sqrt{2}$</span>（恒等）</li>
+<li><span class="math-inline">$\sigma$</span>：<span class="math-inline">$a + b\sqrt{2} \mapsto a - b\sqrt{2}$</span>（共轭）</li>
+</ul>
+<div class="math-display">$$\text{Gal}(\mathbb{Q}(\sqrt{2})/\mathbb{Q}) = \{\text{id}, \sigma\} \cong \mathbb{Z}_2$$</div>
+<h2 id="例子textgalmathbbqsqrt32-omegamathbbq">例子：<span class="math-inline">$\text{Gal}(\mathbb{Q}(\sqrt[3]{2}, \omega)/\mathbb{Q})$</span></h2>
+<p>这是 <span class="math-inline">$x^3 - 2$</span> 的分裂域上的伽罗瓦群。三个根为：</p>
+<div class="math-display">$$\alpha_1 = \sqrt[3]{2}, \quad \alpha_2 = \omega\sqrt[3]{2}, \quad \alpha_3 = \omega^2\sqrt[3]{2}$$</div>
+<p>每个 <span class="math-inline">$\mathbb{Q}$</span>-自同构必须将 <span class="math-inline">$\{\alpha_1, \alpha_2, \alpha_3\}$</span> 的根互相置换（因为自同构保持多项式关系），同时也可能改变 <span class="math-inline">$\omega$</span>。</p>
+<p>经过仔细分析，一共有 <span class="math-inline">$6$</span> 个自同构，它们对根的置换恰好给出了 <span class="math-inline">$S_3$</span> 的全部 <span class="math-inline">$6$</span> 个元素：</p>
+<div class="math-display">$$\text{Gal}(\mathbb{Q}(\sqrt[3]{2}, \omega)/\mathbb{Q}) \cong S_3$$</div>
+<aside class="editorial-aside"><p>💡 这解释了为什么三次方程<strong>可以</strong>用根式求解——<span class="math-inline">$S_3$</span> 是可解群（后面会详细说明）。</p>
+</aside>
+<h1 id="伽罗瓦扩张">伽罗瓦扩张</h1>
+<h2 id="定义-2">定义</h2>
+<p>有限扩张 <span class="math-inline">$K/F$</span> 称为<strong>伽罗瓦扩张</strong>（或正规可分扩张），若它满足以下等价条件之一：</p>
+<ol>
+<li><span class="math-inline">$K$</span> 是 <span class="math-inline">$F$</span> 上某个可分多项式的<strong>分裂域</strong></li>
+<li><span class="math-inline">$|\text{Gal}(K/F)| = [K : F]$</span>（自同构的个数等于扩张次数）</li>
+<li><span class="math-inline">$K^{\text{Gal}(K/F)} = F$</span>（被所有自同构固定的元素恰好是 <span class="math-inline">$F$</span>）</li>
+</ol>
+<h2 id="通俗解释-2">通俗解释</h2>
+<p>并非所有域扩张都是伽罗瓦扩张。伽罗瓦扩张是&quot;对称性最好&quot;的扩张——自同构的个数恰好等于扩张次数，不多不少。</p>
+<p><strong>反例</strong>：<span class="math-inline">$\mathbb{Q}(\sqrt[3]{2})/\mathbb{Q}$</span> <strong>不是</strong>伽罗瓦扩张。这个域只包含一个实数根 <span class="math-inline">$\sqrt[3]{2}$</span>，另外两个复数根不在其中。唯一的 <span class="math-inline">$\mathbb{Q}$</span>-自同构是恒等映射（<span class="math-inline">$\sqrt[3]{2}$</span> 只能映到自己——另外两个根不在这个域中）。所以 <span class="math-inline">$|\text{Gal}| = 1 \neq 3 = [\mathbb{Q}(\sqrt[3]{2}):\mathbb{Q}]$</span>。</p>
+<p><strong>正例</strong>：<span class="math-inline">$\mathbb{Q}(\sqrt[3]{2}, \omega)/\mathbb{Q}$</span> <strong>是</strong>伽罗瓦扩张。所有三个根都在域中，<span class="math-inline">$|\text{Gal}| = 6 = [K:\mathbb{Q}]$</span>。</p>
+<h1 id="伽罗瓦基本定理">伽罗瓦基本定理</h1>
+<h2 id="定理伽罗瓦对应">定理：伽罗瓦对应</h2>
+<p>设 <span class="math-inline">$K/F$</span> 是伽罗瓦扩张，<span class="math-inline">$G = \text{Gal}(K/F)$</span>。则存在如下<strong>反序一一对应</strong>：</p>
+<div class="math-display">$$\{\text{中间域 } E : F \subseteq E \subseteq K\} \xleftrightarrow{1:1} \{\text{子群 } H \leq G\}$$</div>
+<p>对应规则是：</p>
+<ul>
+<li>中间域 <span class="math-inline">$E$</span> <span class="math-inline">$\longrightarrow$</span> 子群 <span class="math-inline">$H = \text{Gal}(K/E)$</span></li>
+<li>子群 <span class="math-inline">$H$</span> <span class="math-inline">$\longrightarrow$</span> 固定域 <span class="math-inline">$K^H = \{x \in K \mid \sigma(x) = x, \forall \sigma \in H\}$</span></li>
+</ul>
+<p>并且：</p>
+<ul>
+<li><strong>反序</strong>：<span class="math-inline">$E_1 \subseteq E_2 \Leftrightarrow H_1 \supseteq H_2$</span>（域越大，对应的子群越小）</li>
+<li><strong>次数公式</strong>：<span class="math-inline">$[K : E] = |H|$</span>，<span class="math-inline">$[E : F] = [G : H]$</span></li>
+<li><strong>正规性对应</strong>：<span class="math-inline">$E/F$</span> 是正规扩张 <span class="math-inline">$\Leftrightarrow$</span> <span class="math-inline">$H \unlhd G$</span>（<span class="math-inline">$H$</span> 是 <span class="math-inline">$G$</span> 的正规子群）</li>
+<li>此时 <span class="math-inline">$\text{Gal}(E/F) \cong G/H$</span></li>
+</ul>
+<aside class="editorial-aside"><p><strong>证明</strong>（核心思路）：</p>
+<p><strong>映射是良定义的</strong>：<span class="math-inline">$\text{Gal}(K/E)$</span> 确实是 <span class="math-inline">$G$</span> 的子群（复合保持固定 <span class="math-inline">$E$</span> 的性质）；<span class="math-inline">$K^H$</span> 确实是 <span class="math-inline">$F$</span> 和 <span class="math-inline">$K$</span> 之间的中间域。</p>
+<p><strong>互逆性</strong>：</p>
+<p>(a) 从 <span class="math-inline">$E$</span> 出发：<span class="math-inline">$E \mapsto H = \text{Gal}(K/E) \mapsto K^H$</span>。需要证 <span class="math-inline">$K^H = E$</span>。由伽罗瓦扩张的条件 (3)（<span class="math-inline">$K^{\text{Gal}(K/E)} = E$</span>），这正好成立。</p>
+<p>(b) 从 <span class="math-inline">$H$</span> 出发：<span class="math-inline">$H \mapsto K^H = E \mapsto \text{Gal}(K/E)$</span>。需要证 <span class="math-inline">$\text{Gal}(K/E) = H$</span>。<span class="math-inline">$K/E$</span> 也是伽罗瓦扩张，由条件 (2)，<span class="math-inline">$|\text{Gal}(K/E)| = [K:E] = |H|$</span>，结合 <span class="math-inline">$H \leq \text{Gal}(K/E)$</span>，得 <span class="math-inline">$H = \text{Gal}(K/E)$</span>。</p>
+<p><strong>正规性</strong>：<span class="math-inline">$E/F$</span> 正规意味着每个 <span class="math-inline">$F$</span>-自同构将 <span class="math-inline">$E$</span> 映到自身，即对每个 <span class="math-inline">$\sigma \in G$</span>，<span class="math-inline">$\sigma(E) = E$</span>。这等价于 <span class="math-inline">$\sigma H \sigma^{-1} = H$</span>，即 <span class="math-inline">$H \unlhd G$</span>。</p>
+</aside>
+<h2 id="通俗理解">通俗理解</h2>
+<p>伽罗瓦基本定理是整个伽罗瓦理论中最深刻、最优美的定理。它说的是：</p>
+<blockquote>
+<p><strong>域的结构和群的结构是同一枚硬币的两面。</strong></p>
+</blockquote>
+<p>域的&quot;夹层&quot;（中间域）与群的&quot;子群&quot;完美对应，而且关系是<strong>反转</strong>的——域越大，群越小。直觉上说，域越大，&quot;自由度&quot;越少（能固定更多元素的自同构越少），所以对应的子群越小。</p>
+<p>这就像一面&quot;魔法镜子&quot;：你在镜子的一面看到域的层级结构，在另一面看到群的子群格，两者完全一样（只是上下颠倒了）。</p>
+<h2 id="完整例子x3-2-的伽罗瓦对应">完整例子：<span class="math-inline">$x^3 - 2$</span> 的伽罗瓦对应</h2>
+<p>取 <span class="math-inline">$f(x) = x^3 - 2$</span>，分裂域 <span class="math-inline">$K = \mathbb{Q}(\sqrt[3]{2}, \omega)$</span>，<span class="math-inline">$G = \text{Gal}(K/\mathbb{Q}) \cong S_3$</span>。</p>
+<p><strong><span class="math-inline">$S_3$</span> 的子群格</strong>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>子群 <span class="math-inline">$H$</span></th>
+<th>阶</th>
+<th>指数 <span class="math-inline">$[G:H]$</span></th>
+<th>固定域 <span class="math-inline">$K^H$</span></th>
+<th><span class="math-inline">$[K^H:\mathbb{Q}]$</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math-inline">$\{e\}$</span></td>
+<td><span class="math-inline">$1$</span></td>
+<td><span class="math-inline">$6$</span></td>
+<td><span class="math-inline">$K$</span></td>
+<td><span class="math-inline">$6$</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">$\langle (123) \rangle \cong A_3$</span></td>
+<td><span class="math-inline">$3$</span></td>
+<td><span class="math-inline">$2$</span></td>
+<td><span class="math-inline">$\mathbb{Q}(\omega)$</span></td>
+<td><span class="math-inline">$2$</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">$\langle (23) \rangle$</span></td>
+<td><span class="math-inline">$2$</span></td>
+<td><span class="math-inline">$3$</span></td>
+<td><span class="math-inline">$\mathbb{Q}(\sqrt[3]{2})$</span></td>
+<td><span class="math-inline">$3$</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">$\langle (12) \rangle$</span></td>
+<td><span class="math-inline">$2$</span></td>
+<td><span class="math-inline">$3$</span></td>
+<td><span class="math-inline">$\mathbb{Q}(\omega\sqrt[3]{2})$</span></td>
+<td><span class="math-inline">$3$</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">$\langle (13) \rangle$</span></td>
+<td><span class="math-inline">$2$</span></td>
+<td><span class="math-inline">$3$</span></td>
+<td><span class="math-inline">$\mathbb{Q}(\omega^2\sqrt[3]{2})$</span></td>
+<td><span class="math-inline">$3$</span></td>
+</tr>
+<tr>
+<td><span class="math-inline">$S_3$</span></td>
+<td><span class="math-inline">$6$</span></td>
+<td><span class="math-inline">$1$</span></td>
+<td><span class="math-inline">$\mathbb{Q}$</span></td>
+<td><span class="math-inline">$1$</span></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>验证反序性</strong>：<span class="math-inline">$\{e\} \leq A_3 \leq S_3$</span> 对应 <span class="math-inline">$K \supseteq \mathbb{Q}(\omega) \supseteq \mathbb{Q}$</span>——子群越大，固定域越小 ✓</p>
+<p><strong>验证正规性</strong>：<span class="math-inline">$A_3 \unlhd S_3$</span>（<span class="math-inline">$A_3$</span> 是 <span class="math-inline">$S_3$</span> 的唯一正规子群），对应的 <span class="math-inline">$\mathbb{Q}(\omega)/\mathbb{Q}$</span> 是正规扩张 ✓。而 <span class="math-inline">$\langle(23)\rangle$</span> 不是 <span class="math-inline">$S_3$</span> 的正规子群，对应的 <span class="math-inline">$\mathbb{Q}(\sqrt[3]{2})/\mathbb{Q}$</span> 确实不是正规扩张 ✓。</p>
+<aside class="editorial-aside"><p>💡 这个例子完美展现了伽罗瓦对应的威力：不需要直接分析复杂的域扩张结构，只要计算群的子群就够了！<span class="math-inline">$S_3$</span> 的子群一目了然，每个子群都给出一个中间域。</p>
+</aside>
+<h1 id="应用方程的根式可解性">应用：方程的根式可解性</h1>
+<h2 id="根式扩张与可解群">根式扩张与可解群</h2>
+<h3 id="定义根式扩张">定义：根式扩张</h3>
+<p>域扩张 <span class="math-inline">$K/F$</span> 称为<strong>根式扩张</strong>，若存在一条&quot;链&quot;：</p>
+<div class="math-display">$$F = K_0 \subseteq K_1 \subseteq K_2 \subseteq \cdots \subseteq K_m = K$$</div>
+<p>其中每一步 <span class="math-inline">$K_{i+1} = K_i(\alpha_i)$</span>，且 <span class="math-inline">$\alpha_i^{n_i} \in K_i$</span>（即每次只添加某个元素的 <span class="math-inline">$n_i$</span> 次根）。</p>
+<h3 id="定义可解群">定义：可解群</h3>
+<p>有限群 <span class="math-inline">$G$</span> 称为<strong>可解群</strong>，若存在子群链：</p>
+<div class="math-display">$$G = G_0 \supseteq G_1 \supseteq G_2 \supseteq \cdots \supseteq G_k = \{e\}$$</div>
+<p>使得每个 <span class="math-inline">$G_{i+1} \unlhd G_i$</span>（正规子群）且 <span class="math-inline">$G_i/G_{i+1}$</span> 是<strong>阿贝尔群</strong>。</p>
+<h2 id="定理伽罗瓦判别法">定理：伽罗瓦判别法</h2>
+<p>多项式方程 <span class="math-inline">$f(x) = 0$</span> 可用根式求解（即所有根都在某个根式扩张中），当且仅当其伽罗瓦群 <span class="math-inline">$\text{Gal}(E/F)$</span> 是<strong>可解群</strong>（其中 <span class="math-inline">$E$</span> 是 <span class="math-inline">$f$</span> 的分裂域）。</p>
+<aside class="editorial-aside"><p><strong>证明</strong>（核心思路）：</p>
+<p><strong>根式 <span class="math-inline">$\Rightarrow$</span> 可解群</strong>：</p>
+<p>每一步根式扩张 <span class="math-inline">$K_i(\sqrt[n_i]{a})$</span> 的伽罗瓦群是循环群（阶整除 <span class="math-inline">$n_i$</span>），循环群是阿贝尔的。通过伽罗瓦对应，整条链给出了伽罗瓦群的一个子群链，商群都是阿贝尔的——这就是可解群的定义。</p>
+<p><strong>可解群 <span class="math-inline">$\Rightarrow$</span> 根式</strong>：</p>
+<p>可解群的子群链 <span class="math-inline">$G \supseteq G_1 \supseteq \cdots \supseteq \{e\}$</span>（阿贝尔商）对应中间域的链。每一步的伽罗瓦群是阿贝尔的，而阿贝尔扩张（在适当添加单位根后）可以由根式实现。逐步添加根式即可表达所有根。</p>
+</aside>
+<h2 id="通俗理解-2">通俗理解</h2>
+<p>这个定理把一个代数问题（方程能否用根号解）翻译成了一个群论问题（伽罗瓦群是否可解）。</p>
+<p>&quot;可解群&quot;这个名字不是巧合——它的命名正是因为与方程的可解性直接对应。可解群的特点是可以&quot;一层一层&quot;地分解为阿贝尔群，就像方程可以&quot;一层一层&quot;地用根式表达。</p>
+<ul>
+<li>阿贝尔群（交换群）对应最简单的根式操作——开 <span class="math-inline">$n$</span> 次方</li>
+<li>可解群 = 可以逐层化为阿贝尔群 = 方程可以逐层用根式求解</li>
+</ul>
+<h2 id="例子二次方程">例子：二次方程</h2>
+<p><span class="math-inline">$f(x) = x^2 - 2$</span>，分裂域 <span class="math-inline">$\mathbb{Q}(\sqrt{2})$</span>，<span class="math-inline">$\text{Gal} \cong \mathbb{Z}_2$</span>。</p>
+<p><span class="math-inline">$\mathbb{Z}_2$</span> 是阿贝尔群，当然是可解群：<span class="math-inline">$\mathbb{Z}_2 \supseteq \{e\}$</span>。</p>
+<p>对应的根式解：<span class="math-inline">$x = \pm\sqrt{2}$</span>。只需一步开方 ✓</p>
+<h2 id="例子三次方程">例子：三次方程</h2>
+<p><span class="math-inline">$f(x) = x^3 - 2$</span>，分裂域 <span class="math-inline">$\mathbb{Q}(\sqrt[3]{2}, \omega)$</span>，<span class="math-inline">$\text{Gal} \cong S_3$</span>。</p>
+<p><span class="math-inline">$S_3$</span> 是可解群，子群链为：</p>
+<div class="math-display">$$S_3 \supseteq A_3 \supseteq \{e\}$$</div>
+<ul>
+<li><span class="math-inline">$S_3/A_3 \cong \mathbb{Z}_2$</span>（阿贝尔 ✓）</li>
+<li><span class="math-inline">$A_3/\{e\} \cong \mathbb{Z}_3$</span>（阿贝尔 ✓）</li>
+</ul>
+<p>对应的根式求解过程：</p>
+<ol>
+<li>先用<strong>二次</strong>根式处理判别式（对应 <span class="math-inline">$S_3/A_3 \cong \mathbb{Z}_2$</span>）</li>
+<li>再用<strong>三次</strong>根式求出根（对应 <span class="math-inline">$A_3 \cong \mathbb{Z}_3$</span>）</li>
+</ol>
+<p>这正是卡尔达诺公式的结构！</p>
+<h2 id="例子四次方程">例子：四次方程</h2>
+<p>四次方程的伽罗瓦群是 <span class="math-inline">$S_4$</span> 的子群。<span class="math-inline">$S_4$</span> 是可解群：</p>
+<div class="math-display">$$S_4 \supseteq A_4 \supseteq V_4 \supseteq \mathbb{Z}_2 \supseteq \{e\}$$</div>
+<p>其中 <span class="math-inline">$V_4 = \{e, (12)(34), (13)(24), (14)(23)\}$</span> 是克莱因四元群。每个商群都是阿贝尔的，所以四次方程可以用根式求解 ✓</p>
+<h1 id="五次方程不可解">五次方程不可解</h1>
+<h2 id="a_5-是单群"><span class="math-inline">$A_5$</span> 是单群</h2>
+<p><strong>关键事实</strong>：交错群 <span class="math-inline">$A_5$</span>（<span class="math-inline">$60$</span> 阶）是<strong>单群</strong>——它没有非平凡的正规子群。</p>
+<aside class="editorial-aside"><p>💡 <span class="math-inline">$A_5$</span> 是最小的非阿贝尔单群。对比一下：<span class="math-inline">$A_3 \cong \mathbb{Z}_3$</span>（阿贝尔，可解），<span class="math-inline">$A_4$</span> 有正规子群 <span class="math-inline">$V_4$</span>（可解），但 <span class="math-inline">$A_5$</span> 是&quot;坚不可摧&quot;的——无法进一步分解。</p>
+</aside>
+<h2 id="s_5-不是可解群"><span class="math-inline">$S_5$</span> 不是可解群</h2>
+<p>假设 <span class="math-inline">$S_5$</span> 是可解群，则存在子群链 <span class="math-inline">$S_5 = G_0 \supsetneq G_1 \supsetneq \cdots \supsetneq \{e\}$</span>，每个商 <span class="math-inline">$G_i/G_{i+1}$</span> 阿贝尔。</p>
+<p><span class="math-inline">$S_5$</span> 唯一的非平凡正规子群是 <span class="math-inline">$A_5$</span>（<span class="math-inline">$S_5/A_5 \cong \mathbb{Z}_2$</span>，阿贝尔没问题）。</p>
+<p>但 <span class="math-inline">$A_5$</span> 是单群——它没有非平凡正规子群！所以子群链在 <span class="math-inline">$A_5$</span> 处就<strong>卡住了</strong>：无法继续往下分解，<span class="math-inline">$A_5/\{e\} = A_5$</span> 不是阿贝尔群（<span class="math-inline">$|A_5| = 60$</span>）。</p>
+<p>因此 <span class="math-inline">$S_5$</span> 不是可解群。</p>
+<h2 id="定理一般五次方程不可用根式求解">定理：一般五次方程不可用根式求解</h2>
+<p>一般五次方程 <span class="math-inline">$x^5 + bx^3 + cx^2 + dx + e = 0$</span> 的伽罗瓦群是 <span class="math-inline">$S_5$</span>。</p>
+<p><span class="math-inline">$S_5$</span> 不是可解群，由伽罗瓦判别法：<strong>一般五次方程没有根式解</strong>。</p>
+<h2 id="通俗理解-3">通俗理解</h2>
+<p>整条论证链如下：</p>
+<div class="math-display">$$\boxed{A_5 \text{ 是单群}} \Rightarrow \boxed{S_5 \text{ 不可解}} \Rightarrow \boxed{\text{五次方程无根式解}}$$</div>
+<p>为什么恰好在五次&quot;断裂&quot;？</p>
+<ul>
+<li><span class="math-inline">$n \leq 4$</span> 时，<span class="math-inline">$A_n$</span> 不是单群（<span class="math-inline">$A_4$</span> 有正规子群 <span class="math-inline">$V_4$</span>，<span class="math-inline">$A_3$</span> 本身阿贝尔），所以 <span class="math-inline">$S_n$</span> 可解</li>
+<li><span class="math-inline">$n \geq 5$</span> 时，<span class="math-inline">$A_n$</span> 是单群且非阿贝尔，所以 <span class="math-inline">$S_n$</span> 不可解</li>
+</ul>
+<p><span class="math-inline">$n = 5$</span> 是一道分水岭：交错群从&quot;可分解&quot;变为&quot;不可分解&quot;，对称群从&quot;可解&quot;变为&quot;不可解&quot;。</p>
+<aside class="editorial-aside"><p>💡 这并不是说所有五次方程都无法求解！许多特殊的五次方程仍然有根式解（比如 <span class="math-inline">$x^5 - 1 = 0$</span>，伽罗瓦群是 <span class="math-inline">$\mathbb{Z}_5$</span>，可解）。伽罗瓦理论说的是<strong>一般的</strong>五次方程（系数是独立的&quot;字母&quot;）不可用根式求解。</p>
+</aside>
+<h1 id="小结">小结</h1>
+<ul>
+<li><strong>伽罗瓦群</strong> <span class="math-inline">$\text{Gal}(K/F)$</span> 是域扩张的对称群，由固定底域的自同构组成</li>
+<li><strong>伽罗瓦扩张</strong>是&quot;对称性最好&quot;的扩张：<span class="math-inline">$|\text{Gal}| = [K:F]$</span></li>
+<li><strong>伽罗瓦基本定理</strong>：中间域 <span class="math-inline">$\xleftrightarrow{1:1}$</span> 子群（反序对应），正规扩张 <span class="math-inline">$\leftrightarrow$</span> 正规子群</li>
+<li><strong>伽罗瓦判别法</strong>：方程可用根式求解 <span class="math-inline">$\Leftrightarrow$</span> 伽罗瓦群是可解群</li>
+<li><span class="math-inline">$A_5$</span> 是单群 <span class="math-inline">$\Rightarrow$</span> <span class="math-inline">$S_5$</span> 不可解 <span class="math-inline">$\Rightarrow$</span> <strong>一般五次方程无根式解</strong></li>
+</ul>
+<p>伽罗瓦理论完美地展现了群论与域论的对应关系：群的代数结构精确刻画了方程根之间的对称性，而这种对称性决定了方程能否用根式求解。从这个意义上说，伽罗瓦理论是现代代数学的起点。</p>
+<h1 id="概念关系图">概念关系图</h1>
+<p>下图展示了本篇核心概念——伽罗瓦群、伽罗瓦扩张、基本定理、可解性判别——及其相互关系：</p>
+<div class="concept-graph" data-src="/assets/data/graphs/galois-overview.json"></div>
+<h1 id="系列回顾">系列回顾</h1>
+<p>本系列从集合与映射出发，经过等价关系、群论（群、子群、陪集、循环群、置换群、同态）、环论（环、理想）、域扩张，最终到达伽罗瓦理论。这条路径展现了抽象代数如何从具体走向抽象，又如何用抽象理论解决具体的数学问题。</p>
+<p>希望这个系列能帮助你建立起对抽象代数的整体认识！</p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%95%B0%E5%AD%A6/">#数学</a><a class="tag-inline" href="/tags/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/">#抽象代数</a><a class="tag-inline" href="/tags/%E4%BC%BD%E7%BD%97%E7%93%A6%E7%90%86%E8%AE%BA/">#伽罗瓦理论</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2026/04/02/computer/AI-Coding/2026-04-02-%E5%B7%B2%E6%9C%89%E9%A1%B9%E7%9B%AE%E5%BC%95%E5%85%A5HarnessEngineering/"><span class="pager-dir">← 上一篇</span><span class="pager-title">已有项目引入 Harness Engineering</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2026/04/06/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2026-04-06-%E4%B8%8A%E6%B5%B7%E4%B9%8B%E8%A1%8C/"><span class="pager-dir">下一篇 →</span><span class="pager-title">上海之行 - 2026/04/06</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2026/04/01/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-10-%E5%9F%9F%E6%89%A9%E5%BC%A0%EF%BC%9A%E8%B5%B0%E5%90%91%E4%BC%BD%E7%BD%97%E7%93%A6%E7%90%86%E8%AE%BA%E7%9A%84%E6%A1%A5%E6%A2%81/">
+          <span class="related-date">2026.04.01</span>
+          <span class="related-title">域扩张：走向伽罗瓦理论的桥梁</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/index/">
+          <span class="related-date">2026.03.25</span>
+          <span class="related-title">抽象代数概览</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E7%BE%A4/">
+          <span class="related-date">2026.03.26</span>
+          <span class="related-title">群 - 从具体到抽象</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E5%AD%90%E7%BE%A4%E4%B8%8E%E9%99%AA%E9%9B%86/">
+          <span class="related-date">2026.03.26</span>
+          <span class="related-title">子群与陪集：群的内部结构</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-25-%E9%9B%86%E5%90%88/">
+          <span class="related-date">2026.03.25</span>
+          <span class="related-title">集合论 - 映射与运算</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/04/10/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-10-%E7%8E%AF%E4%B8%8E%E5%9F%9F/">
+          <span class="related-date">2026.04.10</span>
+          <span class="related-title">环与域：两个运算的世界</span>
+          <span class="related-cat">Math</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2026/04/02/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-10-%E4%BC%BD%E7%BD%97%E7%93%A6%E7%90%86%E8%AE%BA%EF%BC%9A%E7%BE%A4%E4%B8%8E%E6%96%B9%E7%A8%8B%E7%9A%84%E5%8D%83%E5%B9%B4%E8%B0%9C%E9%A2%98/" data-page-id="2026/04/02/math/数学漫步/抽象代数/2026-04-10-伽罗瓦理论：群与方程的千年谜题/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 32</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#问题的起源方程可解性">问题的起源：方程可解性</a></li>
+<li class="toc-item toc-depth-1"><a href="#从一次到四次">从一次到四次</a></li>
+<li class="toc-item toc-depth-1"><a href="#阿贝尔-鲁菲尼定理">阿贝尔-鲁菲尼定理</a></li>
+<li class="toc-item toc-depth-0"><a href="#伽罗瓦群">伽罗瓦群</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义">定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#通俗解释">通俗解释</a></li>
+<li class="toc-item toc-depth-1"><a href="#例子textgalmathbbqsqrt2mathbbq">例子：$\text{Gal}(\mathbb{Q}(\sqrt{2})/\mathbb{Q})$</a></li>
+<li class="toc-item toc-depth-1"><a href="#例子textgalmathbbqsqrt32-omegamathbbq">例子：$\text{Gal}(\mathbb{Q}(\sqrt[3]{2}, \omega)/\mathbb{Q})$</a></li>
+<li class="toc-item toc-depth-0"><a href="#伽罗瓦扩张">伽罗瓦扩张</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义-2">定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#通俗解释-2">通俗解释</a></li>
+<li class="toc-item toc-depth-0"><a href="#伽罗瓦基本定理">伽罗瓦基本定理</a></li>
+<li class="toc-item toc-depth-1"><a href="#定理伽罗瓦对应">定理：伽罗瓦对应</a></li>
+<li class="toc-item toc-depth-1"><a href="#通俗理解">通俗理解</a></li>
+<li class="toc-item toc-depth-1"><a href="#完整例子x3-2-的伽罗瓦对应">完整例子：$x^3 - 2$ 的伽罗瓦对应</a></li>
+<li class="toc-item toc-depth-0"><a href="#应用方程的根式可解性">应用：方程的根式可解性</a></li>
+<li class="toc-item toc-depth-1"><a href="#根式扩张与可解群">根式扩张与可解群</a></li>
+<li class="toc-item toc-depth-2"><a href="#定义根式扩张">定义：根式扩张</a></li>
+<li class="toc-item toc-depth-2"><a href="#定义可解群">定义：可解群</a></li>
+<li class="toc-item toc-depth-1"><a href="#定理伽罗瓦判别法">定理：伽罗瓦判别法</a></li>
+<li class="toc-item toc-depth-1"><a href="#通俗理解-2">通俗理解</a></li>
+<li class="toc-item toc-depth-1"><a href="#例子二次方程">例子：二次方程</a></li>
+<li class="toc-item toc-depth-1"><a href="#例子三次方程">例子：三次方程</a></li>
+<li class="toc-item toc-depth-1"><a href="#例子四次方程">例子：四次方程</a></li>
+<li class="toc-item toc-depth-0"><a href="#五次方程不可解">五次方程不可解</a></li>
+<li class="toc-item toc-depth-1"><a href="#a_5-是单群">$A_5$ 是单群</a></li>
+<li class="toc-item toc-depth-1"><a href="#s_5-不是可解群">$S_5$ 不是可解群</a></li>
+<li class="toc-item toc-depth-1"><a href="#定理一般五次方程不可用根式求解">定理：一般五次方程不可用根式求解</a></li>
+<li class="toc-item toc-depth-1"><a href="#通俗理解-3">通俗理解</a></li>
+<li class="toc-item toc-depth-0"><a href="#小结">小结</a></li>
+<li class="toc-item toc-depth-0"><a href="#概念关系图">概念关系图</a></li>
+<li class="toc-item toc-depth-0"><a href="#系列回顾">系列回顾</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script src="/assets/lib/concept-graph/concept-graph-loader.js"></script>
+</body>
+</html>

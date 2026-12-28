@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>群 - 从具体到抽象 — NullSpace</title>
+  <meta name="description" content="群是抽象代数最基础也是最重要的概念之一。它抽象出了&quot;对称&quot;和&quot;运算可逆&quot;这两种数学结构的共同本质。从几何图形的对称变换到整数的加法，群无处不在。 群的定义 定义 设 G 是一个非空集合，\circ 是 G 上的一个二元运算。若满足以下四条公理，则称 (G, \circ) 是一个 群 ： - 封闭性 ：对任意 a, b \in G，有 a \circ b \in G - 结合律 ：对任意 a, b,…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E7%BE%A4/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="群 - 从具体到抽象 — NullSpace" />
+  <meta property="og:description" content="群是抽象代数最基础也是最重要的概念之一。它抽象出了&quot;对称&quot;和&quot;运算可逆&quot;这两种数学结构的共同本质。从几何图形的对称变换到整数的加法，群无处不在。 群的定义 定义 设 G 是一个非空集合，\circ 是 G 上的一个二元运算。若满足以下四条公理，则称 (G, \circ) 是一个 群 ： - 封闭性 ：对任意 a, b \in G，有 a \circ b \in G - 结合律 ：对任意 a, b,…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E7%BE%A4/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Math/">Math</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2026-03-26T00:00:00.000Z">2026.03.26</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.0k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 3 分钟</span>
+      </div>
+      <h1 class="article-title">群 - 从具体到抽象</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>群是抽象代数最基础也是最重要的概念之一。它抽象出了&quot;对称&quot;和&quot;运算可逆&quot;这两种数学结构的共同本质。从几何图形的对称变换到整数的加法，群无处不在。</p>
+<h1 id="群的定义">群的定义</h1>
+<h2 id="定义">定义</h2>
+<p>设 <span class="math-inline">$G$</span> 是一个非空集合，<span class="math-inline">$\circ$</span> 是 <span class="math-inline">$G$</span> 上的一个二元运算。若满足以下四条公理，则称 <span class="math-inline">$(G, \circ)$</span> 是一个<strong>群</strong>：</p>
+<ul>
+<li><strong>封闭性</strong>：对任意 <span class="math-inline">$a, b \in G$</span>，有 <span class="math-inline">$a \circ b \in G$</span></li>
+<li><strong>结合律</strong>：对任意 <span class="math-inline">$a, b, c \in G$</span>，有 <span class="math-inline">$(a \circ b) \circ c = a \circ (b \circ c)$</span></li>
+<li><strong>单位元存在</strong>：存在 <span class="math-inline">$e \in G$</span>，使得对任意 <span class="math-inline">$a \in G$</span>，有 <span class="math-inline">$e \circ a = a \circ e = a$</span></li>
+<li><strong>逆元存在</strong>：对任意 <span class="math-inline">$a \in G$</span>，存在 <span class="math-inline">$a^{-1} \in G$</span>，使得 <span class="math-inline">$a \circ a^{-1} = a^{-1} \circ a = e$</span></li>
+</ul>
+<p>若还满足<strong>交换律</strong>：<span class="math-inline">$a \circ b = b \circ a$</span>，则称 <span class="math-inline">$(G, \circ)$</span> 为<strong>阿贝尔群</strong>（Abel 群或交换群）。</p>
+<p>群本质上就是一个&quot;可以运算且运算可逆&quot;的集合。</p>
+<ul>
+<li><strong>封闭性</strong>：意味着你随便拿出两个元素做运算，结果永远不会&quot;跑出&quot;这个集合</li>
+<li><strong>结合律</strong>：意味着多个元素连续运算时，加括号的位置不影响结果</li>
+<li><strong>单位元</strong>：相当于&quot;什么都不做&quot;的元素，加法中的 <span class="math-inline">$0$</span>，乘法中的 <span class="math-inline">$1$</span></li>
+<li><strong>逆元</strong>：相当于&quot;撤销操作&quot;，让你能够&quot;回到原点&quot;</li>
+</ul>
+<h1 id="群的例子">群的例子</h1>
+<h2 id="整数加法群-mathbbz">整数加法群 <span class="math-inline">$(\mathbb{Z}, +)$</span></h2>
+<p>验证 <span class="math-inline">$(\mathbb{Z}, +)$</span> 是阿贝尔群：</p>
+<ul>
+<li>封闭性：整数 + 整数 = 整数</li>
+<li>结合律：<span class="math-inline">$(a + b) + c = a + (b + c)$</span></li>
+<li>单位元：<span class="math-inline">$0$</span>，因为 <span class="math-inline">$0 + a = a + 0 = a$</span></li>
+<li>逆元：对每个 <span class="math-inline">$a$</span>，其逆元是 <span class="math-inline">$-a$</span>，因为 <span class="math-inline">$a + (-a) = 0$</span></li>
+<li>交换律：<span class="math-inline">$a + b = b + a$</span></li>
+</ul>
+<p>类似地，<span class="math-inline">$(\mathbb{Q}, +)$</span>、<span class="math-inline">$(\mathbb{R}, +)$</span>、<span class="math-inline">$(\mathbb{C}, +)$</span> 都是阿贝尔群。</p>
+<h2 id="非零有理数乘法群-mathbbqtimes-times">非零有理数乘法群 <span class="math-inline">$(\mathbb{Q}^\times, \times)$</span></h2>
+<p>这里 <span class="math-inline">$\mathbb{Q}^\times = \mathbb{Q} \setminus \{0\}$</span>。</p>
+<ul>
+<li>封闭性：非零有理数 × 非零有理数 = 非零有理数</li>
+<li>结合律：<span class="math-inline">$(a \times b) \times c = a \times (b \times c)$</span></li>
+<li>单位元：<span class="math-inline">$1$</span>，因为 <span class="math-inline">$1 \times a = a \times 1 = a$</span></li>
+<li>逆元：对每个 <span class="math-inline">$a \neq 0$</span>，其逆元是 <span class="math-inline">$\frac{1}{a}$</span></li>
+</ul>
+<p>之所以去掉 <span class="math-inline">$0$</span>，是因为其没有逆元。类似地，<span class="math-inline">$(\mathbb{R}^\times, \times)$</span>、<span class="math-inline">$(\mathbb{C}^\times, \times)$</span> 都是阿贝尔群。</p>
+<h2 id="n-阶可逆矩阵群-gl_nmathbbr"><span class="math-inline">$n$</span> 阶可逆矩阵群 <span class="math-inline">$GL_n(\mathbb{R})$</span></h2>
+<p>所有 <span class="math-inline">$n \times n$</span> 可逆实矩阵的集合，在矩阵乘法下构成一个群，称为<strong>一般线性群</strong>。</p>
+<ul>
+<li>封闭性：可逆矩阵 × 可逆矩阵 = 可逆矩阵</li>
+<li>结合律：矩阵乘法满足结合律</li>
+<li>单位元：单位矩阵 <span class="math-inline">$I_n$</span></li>
+<li>逆元：每个可逆矩阵的逆矩阵</li>
+</ul>
+<p>注意：<span class="math-inline">$GL_n(\mathbb{R})$</span> 是非阿贝尔群（当 <span class="math-inline">$n \geq 2$</span> 时），因为矩阵乘法一般不满足交换律！</p>
+<h2 id="正多角形的对称群-d_n">正多角形的对称群 <span class="math-inline">$D_n$</span></h2>
+<p>考虑正三角形的对称变换：旋转（<span class="math-inline">$0^\circ, 120^\circ, 240^\circ$</span>）和翻转（关于三条对称轴的翻转）。这些变换在&quot;复合&quot;运算下构成一个群，共有 <span class="math-inline">$6$</span> 个元素，称为<strong>二面体群（Dihedral group）</strong> <span class="math-inline">$D_3$</span>（或 <span class="math-inline">$S_3$</span>）。</p>
+<p>对于正多边形同理，正多边形有 <span class="math-inline">$n$</span> 个旋转操作和 <span class="math-inline">$n$</span> 个翻转操作，共 <span class="math-inline">$2n$</span> 个元素。不过这些操作一般不具备交换性，需要注意。</p>
+<h2 id="模-n-整数加法群-mathbbz_n">模 <span class="math-inline">$n$</span> 整数加法群 <span class="math-inline">$\mathbb{Z}_n$</span></h2>
+<p>在商集 <span class="math-inline">$\mathbb{Z}/n\mathbb{Z}$</span> 上定义加法：<span class="math-inline">$([a] + [b] = [a+b])$</span>。这构成一个阿贝尔群。</p>
+<p>例如 <span class="math-inline">$\mathbb{Z}_6 = \{[0], [1], [2], [3], [4], [5]\}$</span>，其中：</p>
+<ul>
+<li><span class="math-inline">$[3] + [4] = [7] = [1]$</span></li>
+<li><span class="math-inline">$[2] + [5] = [7] = [1]$</span></li>
+</ul>
+<h1 id="群的基本性质">群的基本性质</h1>
+<h2 id="定理单位元的唯一性">定理：单位元的唯一性</h2>
+<p>若 <span class="math-inline">$e$</span> 和 <span class="math-inline">$e&#39;$</span> 都是群 <span class="math-inline">$G$</span> 的单位元，则 <span class="math-inline">$e = e&#39;$</span>。</p>
+<aside data-title="证明" class="editorial-aside"><p>由于 <span class="math-inline">$e$</span> 是单位元，有 <span class="math-inline">$e \cdot e&#39; = e&#39;$</span>
+由于 <span class="math-inline">$e&#39;$</span> 也是单位元，有 <span class="math-inline">$e \cdot e&#39; = e$</span><br>
+故 <span class="math-inline">$e = e&#39;$</span></p>
+</aside>
+<h2 id="定理逆元的唯一性">定理：逆元的唯一性</h2>
+<p>每个元素的逆元是唯一的。</p>
+<aside data-title="证明" class="editorial-aside"><p>设 <span class="math-inline">$a$</span> 有两个逆元 <span class="math-inline">$b$</span> 和 <span class="math-inline">$c$</span>，即 <span class="math-inline">$a \cdot b = b \cdot a = e$</span>，<span class="math-inline">$a \cdot c = c \cdot a = e$</span>
+则 <span class="math-inline">$b = b \cdot e = b \cdot (a \cdot c) = (b \cdot a) \cdot c = e \cdot c = c$</span>（使用结合律改变括号位置）
+故逆元唯一</p>
+</aside>
+<h2 id="定理消去律">定理：消去律</h2>
+<p>在群中：</p>
+<ul>
+<li>若 <span class="math-inline">$a \cdot b = a \cdot c$</span>，则 <span class="math-inline">$b = c$</span>（左消去律）</li>
+<li>若 <span class="math-inline">$b \cdot a = c \cdot a$</span>，则 <span class="math-inline">$b = c$</span>（右消去律）。</li>
+</ul>
+<aside data-title="证明" class="editorial-aside"><p>设 <span class="math-inline">$a \cdot b = a \cdot c$</span>。两边左乘 <span class="math-inline">$a^{-1}$</span>：</p>
+<div class="math-display">$$a^{-1} \cdot (a \cdot b) = a^{-1} \cdot (a \cdot c)$$</div>
+<p>由结合律：<span class="math-inline">$(a^{-1} \cdot a) \cdot b = (a^{-1} \cdot a) \cdot c$</span>
+即 <span class="math-inline">$e \cdot b = e \cdot c$</span>，故 <span class="math-inline">$b = c$</span>。</p>
+<p>右消去律同理。</p>
+</aside>
+<p>消去律是一个很重要的性质。在整数中，若 <span class="math-inline">$a + b = a + c$</span>，则 <span class="math-inline">$b = c$</span>（因为可以两边减去 <span class="math-inline">$a$</span>）。群的消去律本质上就是&quot;在等式两边同时消掉同一个元素&quot;。</p>
+<h1 id="群的阶与元素的阶">群的阶与元素的阶</h1>
+<h2 id="定义-2">定义</h2>
+<ul>
+<li>群 <span class="math-inline">$G$</span> 的<strong>阶</strong> <span class="math-inline">$|G|$</span>：群中元素的个数（可以是有限或无限）</li>
+<li>元素 <span class="math-inline">$a$</span> 的<strong>阶</strong> <span class="math-inline">$|a|$</span>：使得 <span class="math-inline">$a^n = e$</span> 的最小正整数 <span class="math-inline">$n$</span>，若不存在则称 <span class="math-inline">$a$</span> 为<strong>无限阶</strong></li>
+</ul>
+<h2 id="例">例</h2>
+<ul>
+<li><span class="math-inline">$|\mathbb{Z}| = \infty$</span>（无限群），<span class="math-inline">$|\mathbb{Z}_6| = 6$</span>（有限群）</li>
+<li>在 <span class="math-inline">$\mathbb{Z}_6$</span> 中，<span class="math-inline">$[2]$</span> 的阶是 <span class="math-inline">$3$</span>，因为 <span class="math-inline">$[2]+[2]+[2] = [6] = [0]$</span>，而 <span class="math-inline">$2$</span> 次不够</li>
+<li>在 <span class="math-inline">$(\mathbb{Z}, +)$</span> 中，每个非零元素的阶都是无限</li>
+</ul>
+<h1 id="小结">小结</h1>
+<ul>
+<li>群是一个带有满足四条公理的二元运算的集合：封闭性、结合律、单位元、逆元</li>
+<li>若运算还满足交换律，则为阿贝尔群</li>
+<li>群无处不在：整数加法、可逆矩阵变换、几何对称等</li>
+<li>群有唯一单位元、唯一逆元，并满足消去律</li>
+<li>群的阶是元素个数，元素的阶是使其回到单位元的最小正整数</li>
+</ul>
+<h1 id="概念关系图">概念关系图</h1>
+<p>下图展示了本篇关于群的核心概念及其相互关系：</p>
+<div class="concept-graph" data-src="/assets/data/graphs/group-structure.json"></div>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%95%B0%E5%AD%A6/">#数学</a><a class="tag-inline" href="/tags/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/">#抽象代数</a><a class="tag-inline" href="/tags/%E7%BE%A4%E8%AE%BA/">#群论</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E5%AD%90%E7%BE%A4%E4%B8%8E%E9%99%AA%E9%9B%86/"><span class="pager-dir">← 上一篇</span><span class="pager-title">子群与陪集：群的内部结构</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2026/03/27/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-27-%E5%BE%AA%E7%8E%AF%E7%BE%A4%E4%B8%8E%E7%94%9F%E6%88%90%E5%85%83/"><span class="pager-dir">下一篇 →</span><span class="pager-title">循环群与生成元：最&quot;简单&quot;的群</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/index/">
+          <span class="related-date">2026.03.25</span>
+          <span class="related-title">抽象代数概览</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/04/10/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-10-%E7%8E%AF%E4%B8%8E%E5%9F%9F/">
+          <span class="related-date">2026.04.10</span>
+          <span class="related-title">环与域：两个运算的世界</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-25-%E9%9B%86%E5%90%88/">
+          <span class="related-date">2026.03.25</span>
+          <span class="related-title">集合论 - 映射与运算</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2020/10/17/math/abstract-algebra/2020-10-17-field/">
+          <span class="related-date">2020.10.17</span>
+          <span class="related-title">Abstract Algebra - Field</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2020/10/04/math/abstract-algebra/2020-10-04-ring/">
+          <span class="related-date">2020.10.04</span>
+          <span class="related-title">Abstract Algebra - Ring</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2020/10/28/math/abstract-algebra/2020-10-28-group/">
+          <span class="related-date">2020.10.28</span>
+          <span class="related-title">Abstract Algebra - Group</span>
+          <span class="related-cat">Math</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E7%BE%A4/" data-page-id="2026/03/26/math/数学漫步/抽象代数/2026-03-26-群/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 17</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#群的定义">群的定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义">定义</a></li>
+<li class="toc-item toc-depth-0"><a href="#群的例子">群的例子</a></li>
+<li class="toc-item toc-depth-1"><a href="#整数加法群-mathbbz">整数加法群 $(\mathbb{Z}, +)$</a></li>
+<li class="toc-item toc-depth-1"><a href="#非零有理数乘法群-mathbbqtimes-times">非零有理数乘法群 $(\mathbb{Q}^\times, \times)$</a></li>
+<li class="toc-item toc-depth-1"><a href="#n-阶可逆矩阵群-gl_nmathbbr">$n$ 阶可逆矩阵群 $GL_n(\mathbb{R})$</a></li>
+<li class="toc-item toc-depth-1"><a href="#正多角形的对称群-d_n">正多角形的对称群 $D_n$</a></li>
+<li class="toc-item toc-depth-1"><a href="#模-n-整数加法群-mathbbz_n">模 $n$ 整数加法群 $\mathbb{Z}_n$</a></li>
+<li class="toc-item toc-depth-0"><a href="#群的基本性质">群的基本性质</a></li>
+<li class="toc-item toc-depth-1"><a href="#定理单位元的唯一性">定理：单位元的唯一性</a></li>
+<li class="toc-item toc-depth-1"><a href="#定理逆元的唯一性">定理：逆元的唯一性</a></li>
+<li class="toc-item toc-depth-1"><a href="#定理消去律">定理：消去律</a></li>
+<li class="toc-item toc-depth-0"><a href="#群的阶与元素的阶">群的阶与元素的阶</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义-2">定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#例">例</a></li>
+<li class="toc-item toc-depth-0"><a href="#小结">小结</a></li>
+<li class="toc-item toc-depth-0"><a href="#概念关系图">概念关系图</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script src="/assets/lib/concept-graph/concept-graph-loader.js"></script>
+</body>
+</html>

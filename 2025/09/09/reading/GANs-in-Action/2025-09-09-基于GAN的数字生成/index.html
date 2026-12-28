@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>基于GAN的数字生成 — NullSpace</title>
+  <meta name="description" content="GAN 前文提到 VAE 及其局限性，面对现实问题，背后的模型肯定是一个复杂的多维模型，我们无法简单通过“建模”的方式猜中实际的模型，既然有这种“必然”的模型误差，那我们就没有这个建模的必要性。 GAN 背后的原理实际上非常直观，也可以说比较天才。其中包含两个主要角色： - 生成器（Generator） ：基于随机数生成输出，目标是尽量让鉴别器把生成的输出判别为真。 - 鉴别器（Discrimin…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2025/09/09/reading/GANs-in-Action/2025-09-09-%E5%9F%BA%E4%BA%8EGAN%E7%9A%84%E6%95%B0%E5%AD%97%E7%94%9F%E6%88%90/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="基于GAN的数字生成 — NullSpace" />
+  <meta property="og:description" content="GAN 前文提到 VAE 及其局限性，面对现实问题，背后的模型肯定是一个复杂的多维模型，我们无法简单通过“建模”的方式猜中实际的模型，既然有这种“必然”的模型误差，那我们就没有这个建模的必要性。 GAN 背后的原理实际上非常直观，也可以说比较天才。其中包含两个主要角色： - 生成器（Generator） ：基于随机数生成输出，目标是尽量让鉴别器把生成的输出判别为真。 - 鉴别器（Discrimin…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2025/09/09/reading/GANs-in-Action/2025-09-09-%E5%9F%BA%E4%BA%8EGAN%E7%9A%84%E6%95%B0%E5%AD%97%E7%94%9F%E6%88%90/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Reading/">Reading</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2025-09-09T00:00:00.000Z">2025.09.09</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>857 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 3 分钟</span>
+      </div>
+      <h1 class="article-title">基于GAN的数字生成</h1>
+    </header>
+
+    <div class="prose post-body">
+      <h1 id="gan">GAN</h1>
+<p>前文提到 VAE 及其局限性，面对现实问题，背后的模型肯定是一个复杂的多维模型，我们无法简单通过“建模”的方式猜中实际的模型，既然有这种“必然”的模型误差，那我们就没有这个建模的必要性。</p>
+<p>GAN 背后的原理实际上非常直观，也可以说比较天才。其中包含两个主要角色：</p>
+<ul>
+<li><strong>生成器（Generator）</strong>：基于随机数生成输出，目标是尽量让鉴别器把生成的输出判别为真。</li>
+<li><strong>鉴别器（Discriminator）</strong>：判断输入为真的概率，目标是尽量将生成器的输出鉴别为假。</li>
+</ul>
+<p>下面是整个 GAN 的流程图。</p>
+<p><img src="/assets/images/2025-09-09-%E5%9F%BA%E4%BA%8EGAN%E7%9A%84%E6%95%B0%E5%AD%97%E7%94%9F%E6%88%90/gan-%E6%B5%81%E7%A8%8B%E5%9B%BE.png" alt="" loading="lazy"></p>
+<p>下面是 GAN 的训练算法流程，对比上面的图来看一目了然。</p>
+<div class="code-block" data-lang="text"><div class="code-block-header"><span class="code-lang">text</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-text">for 每个训练循环 do:
+  1. 训练鉴别器:
+      1.1. 在真实数据集里随机取出一个小批量 x
+      1.2. 取出一个小批量随机数 z 并生成一个小批量假数据 G(z) = x*
+      1.3. 计算 D(x) 和 D(x*) 的分类错误，反向传播训练鉴别器，让错误最小化
+  2. 训练生成器:
+      1. 取出一个小批量随机数 z 并生成一个小批量假数据 G(z) = x*
+      2. 计算鉴别器的分类错误 D(x*)，反向传播训练生成器，让错误最大化
+end for
+</code></pre></div>
+<h1 id="基于-gan-生成数字">基于 GAN 生成数字</h1>
+<p>大体流程与上面流程图一致，训练使用 keras 实现。</p>
+<h2 id="准备工作">准备工作</h2>
+<p>首先引入基础库。</p>
+<div class="code-block" data-lang="python"><div class="code-block-header"><span class="code-lang">python</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-python"><span class="hljs-keyword">import</span> matplotlib.pyplot <span class="hljs-keyword">as</span> plt
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+
+<span class="hljs-keyword">from</span> keras.datasets <span class="hljs-keyword">import</span> mnist
+<span class="hljs-keyword">from</span> keras.layers <span class="hljs-keyword">import</span> Input, Dense, Reshape, Flatten, LeakyReLU
+<span class="hljs-keyword">from</span> keras.models <span class="hljs-keyword">import</span> Sequential
+<span class="hljs-keyword">from</span> keras.optimizers <span class="hljs-keyword">import</span> Adam
+</code></pre></div>
+<p>定义全局变量。</p>
+<div class="code-block" data-lang="python"><div class="code-block-header"><span class="code-lang">python</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-python">img_rows = <span class="hljs-number">28</span>
+img_cols = <span class="hljs-number">28</span>
+channels = <span class="hljs-number">1</span>
+
+img_shape = (img_rows, img_cols, channels)
+<span class="hljs-comment"># 随机噪声的维度是 100x1，这是生成器输入的张量</span>
+z_dim = <span class="hljs-number">100</span>
+</code></pre></div>
+<h2 id="定义生成器">定义生成器</h2>
+<p>下面是生成器实现，其接收一个 <code>z</code> 作为输入，输出 <code>28x28x1</code> 的图片。</p>
+<div class="mermaid-block"><pre class="mermaid">graph LR
+    z[&quot;noise(100x1)&quot;] --&gt; Generator
+    Generator --&gt; img[&quot;image(28x28x1)&quot;]
+</pre></div>
+<div class="code-block" data-lang="python"><div class="code-block-header"><span class="code-lang">python</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">build_generator</span>(<span class="hljs-params">img_shape, z_dim</span>):
+    model = Sequential()
+
+    model.<span class="hljs-title function_ invoke__">add</span>(Dense(<span class="hljs-number">128</span>, input_dim=z_dim))
+    model.<span class="hljs-title function_ invoke__">add</span>(LeakyReLU(negative_slope=<span class="hljs-number">0.01</span>))
+    model.<span class="hljs-title function_ invoke__">add</span>(Dense(img_rows * img_cols * channels, activation=<span class="hljs-string">&#x27;tanh&#x27;</span>))
+    model.<span class="hljs-title function_ invoke__">add</span>(Reshape(img_shape))
+
+    <span class="hljs-keyword">return</span> model
+</code></pre></div>
+<h2 id="定义鉴别器">定义鉴别器</h2>
+<p>鉴别器接收一张图片，给出这张图片是真的概率。</p>
+<div class="mermaid-block"><pre class="mermaid">graph LR
+    i[&quot;image(28x28x1)&quot;] --&gt; Discriminator
+    Discriminator --&gt; o[&quot;p([0, 1])&quot;]
+</pre></div>
+<p>下面是鉴别器的定义。</p>
+<div class="code-block" data-lang="python"><div class="code-block-header"><span class="code-lang">python</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">build_discriminator</span>(<span class="hljs-params">img_shape</span>):
+    model = Sequential()
+    
+    model.<span class="hljs-title function_ invoke__">add</span>(Flatten(input_shape=img_shape))
+    model.<span class="hljs-title function_ invoke__">add</span>(Dense(<span class="hljs-number">128</span>))
+    model.<span class="hljs-title function_ invoke__">add</span>(LeakyReLU(negative_slope=<span class="hljs-number">0.01</span>))
+    model.<span class="hljs-title function_ invoke__">add</span>(Dense(<span class="hljs-number">1</span>, activation=<span class="hljs-string">&#x27;sigmoid&#x27;</span>))
+
+    <span class="hljs-keyword">return</span> model
+</code></pre></div>
+<h2 id="定义-gan">定义 GAN</h2>
+<p>将编码器和解码器结合可得到 GAN。</p>
+<div class="code-block" data-lang="python"><div class="code-block-header"><span class="code-lang">python</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">build_gan</span>(<span class="hljs-params">generator, discriminator</span>):
+    model = Sequential()
+
+    model.<span class="hljs-title function_ invoke__">add</span>(generator)
+    model.<span class="hljs-title function_ invoke__">add</span>(discriminator)
+
+    <span class="hljs-keyword">return</span> model
+</code></pre></div>
+<p>下面初始化训练网络各部分的实例。</p>
+<div class="code-block" data-lang="python"><div class="code-block-header"><span class="code-lang">python</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-python">discriminator = build_discriminator(img_shape)
+discriminator.<span class="hljs-title function_ invoke__">compile</span>(loss=<span class="hljs-string">&#x27;binary_crossentropy&#x27;</span>,
+                      optimizer=Adam(),
+                      metrics=[<span class="hljs-string">&#x27;accuracy&#x27;</span>])
+
+generator = build_generator(img_shape, z_dim)
+
+gan = build_gan(generator, discriminator)
+gan.<span class="hljs-title function_ invoke__">compile</span>(loss=<span class="hljs-string">&#x27;binary_crossentropy&#x27;</span>, optimizer=Adam())
+gan.<span class="hljs-title function_ invoke__">summary</span>()
+</code></pre></div>
+<p>下面是这个简单的 GAN 架构的参数。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Layer(type)</th>
+<th>Output Shape</th>
+<th>Param #</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>generator</td>
+<td>(None, 28, 28, 1)</td>
+<td>114,064</td>
+</tr>
+<tr>
+<td>discriminator</td>
+<td>(None, 1)</td>
+<td>100,609</td>
+</tr>
+</tbody>
+</table></div>
+<div class="code-block" data-lang="text"><div class="code-block-header"><span class="code-lang">text</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-text">Total params: 214,673 (838.57 KB)
+Trainable params: 214,673 (838.57 KB)
+Non-trainable params: 0 (0.00 B)
+</code></pre></div>
+<p>上面的模型采用 <code>binary_crossentropy</code> 作为误差，原因是 GAN 最后的输出是鉴别器的输出，也就是“真假概率”，这是一个二元判断，所以采用这个误差。另外优化器使用 <code>Adam</code> 动量策略，这个也是 GAN 常用的优化策略，对于一个新问题的训练新阶段，可以先直接选择这个策略。</p>
+<h2 id="训练">训练</h2>
+<p>下面是训练主流程代码。</p>
+<div class="code-block" data-lang="python"><div class="code-block-header"><span class="code-lang">python</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-python">losses = []
+accuracies = []
+iteration_checkpoints = []
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">train</span>(<span class="hljs-params">iterations, batch_size, sample_interval</span>):
+    <span class="hljs-comment"># 加载 MNIST 数据集</span>
+    (X_train, _), (_, _) = mnist.<span class="hljs-title function_ invoke__">load_data</span>()
+
+    <span class="hljs-comment"># 将图片的灰度值置为 [-1, 1]，原本是 [0, 255]</span>
+    X_train = X_train / <span class="hljs-number">127.5</span> - <span class="hljs-number">1.0</span>
+    X_train = np.<span class="hljs-title function_ invoke__">expand_dims</span>(X_train, axis=<span class="hljs-number">3</span>)
+
+    real = np.<span class="hljs-title function_ invoke__">ones</span>((batch_size, <span class="hljs-number">1</span>))
+    fake = np.<span class="hljs-title function_ invoke__">zeros</span>((batch_size, <span class="hljs-number">1</span>))
+
+    <span class="hljs-keyword">for</span> iteration <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(iterations):
+        <span class="hljs-comment"># --------</span>
+        <span class="hljs-comment"># 训练鉴别器</span>
+        <span class="hljs-comment"># --------</span>
+
+        <span class="hljs-comment"># 取一个小批量真图</span>
+        idx = np.<span class="hljs-property">random</span>.<span class="hljs-title function_ invoke__">randint</span>(<span class="hljs-number">0</span>, X_train.<span class="hljs-property">shap</span>e[<span class="hljs-number">0</span>], batch_size)
+        imgs = X_train[idx]
+
+        <span class="hljs-comment"># 生成一批假图</span>
+        z = np.<span class="hljs-property">random</span>.<span class="hljs-title function_ invoke__">normal</span>(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, (batch_size, <span class="hljs-number">100</span>))
+        gen_imgs = generator.<span class="hljs-title function_ invoke__">predict</span>(z, verbose=<span class="hljs-number">0</span>)
+
+        <span class="hljs-comment"># 开启鉴别器的反向传播</span>
+        discriminator.<span class="hljs-property">trainable</span> = <span class="hljs-literal">True</span>
+
+        <span class="hljs-comment"># 用一个小批次训练鉴别器</span>
+        d_loss_real = discriminator.<span class="hljs-title function_ invoke__">train_on_batch</span>(imgs, real)
+        d_loss_fake = discriminator.<span class="hljs-title function_ invoke__">train_on_batch</span>(gen_imgs, fake)
+        d_loss, accuracy = <span class="hljs-number">0.5</span> * np.<span class="hljs-title function_ invoke__">add</span>(d_loss_real, d_loss_fake)
+
+        <span class="hljs-comment"># --------</span>
+        <span class="hljs-comment"># 训练生成器</span>
+        <span class="hljs-comment"># --------</span>
+        <span class="hljs-comment"># 生成一批假图</span>
+        z = np.<span class="hljs-property">random</span>.<span class="hljs-title function_ invoke__">normal</span>(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, (batch_size, <span class="hljs-number">100</span>))
+        gen_imgs = generator.<span class="hljs-title function_ invoke__">predict</span>(z, verbose=<span class="hljs-number">0</span>)
+
+        <span class="hljs-comment"># 关闭鉴别器的反向传播</span>
+        discriminator.<span class="hljs-property">trainable</span> = <span class="hljs-literal">False</span>
+
+        g_loss = gan.<span class="hljs-title function_ invoke__">train_on_batch</span>(z, real)
+
+        <span class="hljs-comment"># 周期性保存学习中间结果以及展示生成效果</span>
+        <span class="hljs-keyword">if</span> (iteration + <span class="hljs-number">1</span>) % sample_interval == <span class="hljs-number">0</span>:
+            losses.<span class="hljs-title function_ invoke__">append</span>((d_loss, g_loss))
+            accuracies.<span class="hljs-title function_ invoke__">append</span>(<span class="hljs-number">100.0</span> * accuracy)
+            iteration_checkpoints.<span class="hljs-title function_ invoke__">append</span>(iteration + <span class="hljs-number">1</span>)
+
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;%d [D loss: %f, acc.: %.2f%%] [G loss: %f]&quot;</span> %
+                  (iteration + <span class="hljs-number">1</span>, d_loss, <span class="hljs-number">100.0</span> * accuracy, g_loss))
+
+            sample_images(generator)
+</code></pre></div>
+<p>上面的代码基本上是对 GAN 算法的基础实现，里面有一个关键问题需要注意。在训练鉴别器的时候，需要将鉴别器的 <code>trainable</code> 打开，而当到了训练 GAN 的时候，需要将鉴别器的 <code>trainable</code> 关闭。从实际逻辑上看，生成器和鉴别器应该是两个网络，但从实现角度，我们将生成器和鉴别器统一连接成 GAN，所以我们在使用 GAN 的时候，实际上是需要训练生成器，所以此时需要把鉴别器的 <code>trainable</code> 关闭。</p>
+<p>另外，在检查点，使用当前的生成器生成一批图，可以从中看到生成器的进化过程。</p>
+<p>开始训练。</p>
+<div class="code-block" data-lang="python"><div class="code-block-header"><span class="code-lang">python</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-python">iterations = <span class="hljs-number">20000</span>
+batch_size = <span class="hljs-number">128</span>
+sample_interval = <span class="hljs-number">1000</span>
+
+train(iterations, batch_size, sample_interval)
+</code></pre></div>
+<div class="code-block" data-lang="text"><div class="code-block-header"><span class="code-lang">text</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-text">1000 [D loss: 0.032495, acc.: 99.09%] [G loss: 4.764819]
+1/1 ━━━━━━━━━━━━━━━━━━━━ 0s 18ms/step
+2000 [D loss: 0.046790, acc.: 98.66%] [G loss: 5.103865]
+1/1 ━━━━━━━━━━━━━━━━━━━━ 0s 10ms/step
+3000 [D loss: 0.063818, acc.: 97.97%] [G loss: 5.507373]
+1/1 ━━━━━━━━━━━━━━━━━━━━ 0s 12ms/step
+4000 [D loss: 0.077605, acc.: 97.37%] [G loss: 5.583810]
+1/1 ━━━━━━━━━━━━━━━━━━━━ 0s 10ms/step
+5000 [D loss: 0.103135, acc.: 96.31%] [G loss: 5.521878]
+1/1 ━━━━━━━━━━━━━━━━━━━━ 0s 10ms/step
+6000 [D loss: 0.130106, acc.: 95.19%] [G loss: 5.384779]
+1/1 ━━━━━━━━━━━━━━━━━━━━ 0s 9ms/step
+7000 [D loss: 0.154531, acc.: 94.18%] [G loss: 5.217308]
+1/1 ━━━━━━━━━━━━━━━━━━━━ 0s 10ms/step
+8000 [D loss: 0.172533, acc.: 93.40%] [G loss: 5.082361]
+1/1 ━━━━━━━━━━━━━━━━━━━━ 0s 10ms/step
+9000 [D loss: 0.189438, acc.: 92.67%] [G loss: 4.970886]
+1/1 ━━━━━━━━━━━━━━━━━━━━ 0s 10ms/step
+10000 [D loss: 0.207242, acc.: 91.91%] [G loss: 4.853372]
+1/1 ━━━━━━━━━━━━━━━━━━━━ 0s 9ms/step
+11000 [D loss: 0.224148, acc.: 91.17%] [G loss: 4.732558]
+1/1 ━━━━━━━━━━━━━━━━━━━━ 0s 9ms/step
+12000 [D loss: 0.239915, acc.: 90.45%] [G loss: 4.611139]
+1/1 ━━━━━━━━━━━━━━━━━━━━ 0s 10ms/step
+13000 [D loss: 0.253116, acc.: 89.83%] [G loss: 4.503053]
+1/1 ━━━━━━━━━━━━━━━━━━━━ 0s 10ms/step
+14000 [D loss: 0.264800, acc.: 89.27%] [G loss: 4.399367]
+1/1 ━━━━━━━━━━━━━━━━━━━━ 0s 10ms/step
+15000 [D loss: 0.273353, acc.: 88.85%] [G loss: 4.304996]
+1/1 ━━━━━━━━━━━━━━━━━━━━ 0s 10ms/step
+16000 [D loss: 0.280571, acc.: 88.48%] [G loss: 4.219489]
+1/1 ━━━━━━━━━━━━━━━━━━━━ 0s 12ms/step
+17000 [D loss: 0.286978, acc.: 88.14%] [G loss: 4.139498]
+1/1 ━━━━━━━━━━━━━━━━━━━━ 0s 10ms/step
+18000 [D loss: 0.292156, acc.: 87.87%] [G loss: 4.065353]
+1/1 ━━━━━━━━━━━━━━━━━━━━ 0s 8ms/step
+19000 [D loss: 0.297137, acc.: 87.60%] [G loss: 3.995753]
+1/1 ━━━━━━━━━━━━━━━━━━━━ 0s 10ms/step
+20000 [D loss: 0.301584, acc.: 87.36%] [G loss: 3.930545]
+1/1 ━━━━━━━━━━━━━━━━━━━━ 0s 9ms/step
+</code></pre></div>
+<p>上面展示了整个训练过程的一些数据。从数据库可以看出，生成器的误差是在逐步减少的，这意味着生成器生成的图片越来越真，从鉴别器的准确率下降也能看到这点。</p>
+<h2 id="可视化">可视化</h2>
+<p>下面截取了一些训练过程中的截图。</p>
+<div style="display: flex;width: 50%; margin: auto;">
+<p><img src="/assets/images/2025-09-09-%E5%9F%BA%E4%BA%8EGAN%E7%9A%84%E6%95%B0%E5%AD%97%E7%94%9F%E6%88%90/output1.png" alt="" loading="lazy">
+<img src="/assets/images/2025-09-09-%E5%9F%BA%E4%BA%8EGAN%E7%9A%84%E6%95%B0%E5%AD%97%E7%94%9F%E6%88%90/output2.png" alt="" loading="lazy">
+<img src="/assets/images/2025-09-09-%E5%9F%BA%E4%BA%8EGAN%E7%9A%84%E6%95%B0%E5%AD%97%E7%94%9F%E6%88%90/output3.png" alt="" loading="lazy">
+<img src="/assets/images/2025-09-09-%E5%9F%BA%E4%BA%8EGAN%E7%9A%84%E6%95%B0%E5%AD%97%E7%94%9F%E6%88%90/output4.png" alt="" loading="lazy"></p>
+</div>
+<p>从上面的图可以看到生成效果逐渐变好的过程。</p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">#深度学习</a><a class="tag-inline" href="/tags/GAN/">#GAN</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2025/09/03/reading/GANs-in-Action/index/"><span class="pager-dir">← 上一篇</span><span class="pager-title">GANs in Action</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2025/10/04/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/"><span class="pager-dir">下一篇 →</span><span class="pager-title">北九州之行 - 2025/10/04</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2025/09/03/reading/GANs-in-Action/index/">
+          <span class="related-date">2025.09.03</span>
+          <span class="related-title">GANs in Action</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2025/09/03/reading/GANs-in-Action/2025-09-03-%E5%9F%BA%E4%BA%8EVAE%E7%9A%84%E6%95%B0%E5%AD%97%E7%94%9F%E6%88%90/">
+          <span class="related-date">2025.09.03</span>
+          <span class="related-title">基于VAE的数字生成</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2025/04/02/computer/AI%E5%AD%A6%E4%B9%A0/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">
+          <span class="related-date">2025.04.02</span>
+          <span class="related-title">AI学习时间 03 - 深度学习</span>
+          <span class="related-cat">AI</span>
+        </a>
+        <a class="related-row" href="/2023/08/07/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-08-07-word2vec/">
+          <span class="related-date">2023.08.07</span>
+          <span class="related-title">word2vec</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/10/28/reading/deep-reinforcement-learning-in-action/2023-10-28-introduction/">
+          <span class="related-date">2023.10.28</span>
+          <span class="related-title">Introduction</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/10/28/reading/deep-reinforcement-learning-in-action/index/">
+          <span class="related-date">2023.10.28</span>
+          <span class="related-title">Deep Reinforcement Learning in Action</span>
+          <span class="related-cat">Reading</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2025/09/09/reading/GANs-in-Action/2025-09-09-%E5%9F%BA%E4%BA%8EGAN%E7%9A%84%E6%95%B0%E5%AD%97%E7%94%9F%E6%88%90/" data-page-id="2025/09/09/reading/GANs-in-Action/2025-09-09-基于GAN的数字生成/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 8</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#gan">GAN</a></li>
+<li class="toc-item toc-depth-0"><a href="#基于-gan-生成数字">基于 GAN 生成数字</a></li>
+<li class="toc-item toc-depth-1"><a href="#准备工作">准备工作</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义生成器">定义生成器</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义鉴别器">定义鉴别器</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义-gan">定义 GAN</a></li>
+<li class="toc-item toc-depth-1"><a href="#训练">训练</a></li>
+<li class="toc-item toc-depth-1"><a href="#可视化">可视化</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script src="https://unpkg.com/mermaid@11.5.0/dist/mermaid.min.js"></script>
+  <script>
+    (function () {
+      if (!window.mermaid) return;
+      var theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'neutral';
+      mermaid.initialize({ startOnLoad: true, theme: theme, flowchart: { curve: 'basis' } });
+    })();
+  </script>
+</body>
+</html>

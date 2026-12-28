@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>群同态与同构：群之间的映射 — NullSpace</title>
+  <meta name="description" content="同态和同构是连接不同群的桥梁。同态保持群的结构，同构则意味着两个群在本质上是一样的。三个同构定理是群论中最核心的工具，它们将陪伴我们后续学习商群、环同态、直积等概念。 同态的定义 定义 设 (G, \circ) 和 (H, \cdot) 是两个群。映射 \phi: G \to H 称为 群同态（homomorphism） ，若对任意 a, b \in G： 同态就是&quot;结构保持&quot;的映射。它把 G 中…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2026/04/09/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-09-%E7%BE%A4%E5%90%8C%E6%80%81%E4%B8%8E%E5%90%8C%E6%9E%84/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="群同态与同构：群之间的映射 — NullSpace" />
+  <meta property="og:description" content="同态和同构是连接不同群的桥梁。同态保持群的结构，同构则意味着两个群在本质上是一样的。三个同构定理是群论中最核心的工具，它们将陪伴我们后续学习商群、环同态、直积等概念。 同态的定义 定义 设 (G, \circ) 和 (H, \cdot) 是两个群。映射 \phi: G \to H 称为 群同态（homomorphism） ，若对任意 a, b \in G： 同态就是&quot;结构保持&quot;的映射。它把 G 中…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2026/04/09/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-09-%E7%BE%A4%E5%90%8C%E6%80%81%E4%B8%8E%E5%90%8C%E6%9E%84/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Math/">Math</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2026-04-09T00:00:00.000Z">2026.04.09</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.5k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 4 分钟</span>
+      </div>
+      <h1 class="article-title">群同态与同构：群之间的映射</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>同态和同构是连接不同群的桥梁。同态保持群的结构，同构则意味着两个群在本质上是一样的。三个同构定理是群论中最核心的工具，它们将陪伴我们后续学习商群、环同态、直积等概念。</p>
+<h1 id="同态的定义">同态的定义</h1>
+<h2 id="定义">定义</h2>
+<p>设 <span class="math-inline">$(G, \circ)$</span> 和 <span class="math-inline">$(H, \cdot)$</span> 是两个群。映射 <span class="math-inline">$\phi: G \to H$</span> 称为<strong>群同态（homomorphism）</strong>，若对任意 <span class="math-inline">$a, b \in G$</span>：</p>
+<div class="math-display">$$\phi(a \circ b) = \phi(a) \cdot \phi(b)$$</div>
+<p>同态就是&quot;结构保持&quot;的映射。它把 <span class="math-inline">$G$</span> 中的运算对应到 <span class="math-inline">$H$</span> 中的运算——在 <span class="math-inline">$G$</span> 里先做运算再映射，等于先映射再到 <span class="math-inline">$H$</span> 里做运算。想象两种语言：同态就是&quot;翻译字典&quot;，把一种语言中的&quot;句子&quot;（运算结果）翻译成另一种语言中意义相同的句子。</p>
+<h1 id="同态的类型">同态的类型</h1>
+<ul>
+<li><strong>单同态（monomorphism）</strong>：<span class="math-inline">$\phi$</span> 是单射</li>
+<li><strong>满同态（epimorphism）</strong>：<span class="math-inline">$\phi$</span> 是满射</li>
+<li><strong>同构（isomorphism）</strong>：<span class="math-inline">$\phi$</span> 是双射（既单又满）</li>
+<li><strong>自同态（endomorphism）</strong>：<span class="math-inline">$G \to G$</span> 的同态</li>
+<li><strong>自同构（automorphism）</strong>：<span class="math-inline">$G \to G$</span> 的同构</li>
+</ul>
+<p>记 <span class="math-inline">$G \cong H$</span> 表示同构。</p>
+<h1 id="同态的基本性质">同态的基本性质</h1>
+<h2 id="定理同态的基本性质">定理：同态的基本性质</h2>
+<p>设 <span class="math-inline">$\phi: G \to H$</span> 是同态，则：</p>
+<ol>
+<li><span class="math-inline">$\phi(e_G) = e_H$</span>（单位元映射到单位元）</li>
+<li><span class="math-inline">$\phi(a^{-1}) = \phi(a)^{-1}$</span>（逆元映射到逆元）</li>
+<li><span class="math-inline">$\phi(a^n) = \phi(a)^n$</span>（<span class="math-inline">$n$</span> 次幂对应）</li>
+</ol>
+<aside data-title="证明" class="editorial-aside"><ol>
+<li>
+<p>取任意 <span class="math-inline">$a \in G$</span>，有 <span class="math-inline">$\phi(e_G)a = \phi(e_Ga) = \phi(a) = e_H\phi(a)$</span>，由消去律得 <span class="math-inline">$\phi(e_G) = e_H$</span>。</p>
+</li>
+<li>
+<p><span class="math-inline">$\phi(a)\phi(a^{-1}) = \phi(aa^{-1}) = \phi(e_G) = e_H$</span>，故 <span class="math-inline">$\phi(a^{-1}) = \phi(a)^{-1}$</span>。</p>
+</li>
+<li>
+<p>由归纳法可直接得证。</p>
+</li>
+</ol>
+</aside>
+<h1 id="核与像">核与像</h1>
+<h2 id="定义-2">定义</h2>
+<p>设 <span class="math-inline">$\phi: G \to H$</span> 是同态。</p>
+<ul>
+<li><strong>核</strong>（kernel）：<span class="math-inline">$\ker(\phi) = \{g \in G \mid \phi(g) = e_H\}$</span></li>
+<li><strong>像</strong>（image）：<span class="math-inline">$\text{Im}(\phi) = \{\phi(g) \mid g \in G\}$</span></li>
+</ul>
+<h2 id="定理核与单射">定理：核与单射</h2>
+<p><span class="math-inline">$\phi$</span> 是单射当且仅当 <span class="math-inline">$\ker(\phi) = \{e_G\}$</span>。</p>
+<aside data-title="证明" class="editorial-aside"><p>（<span class="math-inline">$\Rightarrow$</span>）若 <span class="math-inline">$\phi$</span> 单射，<span class="math-inline">$e_G$</span> 的原像只有 <span class="math-inline">$e_G$</span> 本身，故 <span class="math-inline">$\ker(\phi) = \{e_G\}$</span>。</p>
+<p>（<span class="math-inline">$\Leftarrow$</span>）若 <span class="math-inline">$\ker(\phi) = \{e_G\}$</span>，设 <span class="math-inline">$\phi(a) = \phi(b)$</span>，则 <span class="math-inline">$\phi(ab^{-1}) = \phi(a)\phi(b)^{-1} = e_H$</span>，故 <span class="math-inline">$ab^{-1} \in \ker(\phi) = \{e_G\}$</span>，于是 <span class="math-inline">$ab^{-1} = e_G$</span>，即 <span class="math-inline">$a = b$</span>。故单射。</p>
+</aside>
+<h2 id="定理核与像都是子群">定理：核与像都是子群</h2>
+<ul>
+<li><span class="math-inline">$\ker(\phi) \leq G$</span></li>
+<li><span class="math-inline">$\text{Im}(\phi) \leq H$</span></li>
+</ul>
+<aside data-title="证明" class="editorial-aside"><p>验证核：<span class="math-inline">$e_G \in \ker(\phi)$</span>；若 <span class="math-inline">$a, b \in \ker(\phi)$</span>，则 <span class="math-inline">$\phi(ab^{-1}) = \phi(a)\phi(b)^{-1} = e_H e_H^{-1} = e_H$</span>，故 <span class="math-inline">$ab^{-1} \in \ker(\phi)$</span>。由子群判定法，<span class="math-inline">$\ker(\phi) \leq G$</span>。</p>
+<p>像：类似可证 <span class="math-inline">$\text{Im}(\phi) \leq H$</span>。</p>
+</aside>
+<h1 id="同构定理">同构定理</h1>
+<h2 id="定理第一同构定理群同构基本定理">定理：第一同构定理（群同构基本定理）</h2>
+<p>设 <span class="math-inline">$\phi: G \to H$</span> 是同态，则：</p>
+<div class="math-display">$$G / \ker(\phi) \cong \text{Im}(\phi)$$</div>
+<aside data-title="证明" class="editorial-aside"><p>令 <span class="math-inline">$K = \ker(\phi)$</span>。定义映射 <span class="math-inline">$\bar{\phi}: G/K \to \text{Im}(\phi)$</span>，<span class="math-inline">$aK \mapsto \phi(a)$</span>。</p>
+<p>需要验证这是<strong>良定义</strong>的：若 <span class="math-inline">$aK = bK$</span>，则 <span class="math-inline">$b^{-1}a \in K$</span>，于是 <span class="math-inline">$\phi(b^{-1}a) = e_H$</span>，故 <span class="math-inline">$\phi(b)^{-1}\phi(a) = e_H$</span>，即 <span class="math-inline">$\phi(a) = \phi(b)$</span>。</p>
+<p><span class="math-inline">$\bar{\phi}$</span> 是：</p>
+<ul>
+<li><strong>同态</strong>：<span class="math-inline">$\bar{\phi}(aK \cdot bK) = \bar{\phi}(abK) = \phi(ab) = \phi(a)\phi(b) = \bar{\phi}(aK)\bar{\phi}(bK)$</span></li>
+<li><strong>满射</strong>：对任意 <span class="math-inline">$h \in \text{Im}(\phi)$</span>，存在 <span class="math-inline">$a \in G$</span> 使 <span class="math-inline">$\phi(a) = h$</span>，故 <span class="math-inline">$\bar{\phi}(aK) = h$</span></li>
+<li><strong>单射</strong>：若 <span class="math-inline">$\bar{\phi}(aK) = e_H$</span>，则 <span class="math-inline">$\phi(a) = e_H$</span>，故 <span class="math-inline">$a \in K$</span>，即 <span class="math-inline">$aK = K$</span></li>
+</ul>
+<p>故为同构。</p>
+</aside>
+<p>第一同构定理是群论中最重要的定理之一。它的核心思想可以用一句话概括：<strong>把&quot;看不到差别&quot;的元素合并之后，剩下的结构就是像的结构。</strong></p>
+<p>打个比方：假设你有一台&quot;翻译机&quot;（同态 <span class="math-inline">$\phi$</span>），它把中文句子翻译成英文句子。有些不同的中文句子翻译出来是同一个英文句子（比如&quot;我喜欢猫&quot;和&quot;猫被我喜欢&quot;都翻译成 &quot;I like cats&quot;）。核 <span class="math-inline">$\ker(\phi)$</span> 就是那些被翻译成&quot;空话&quot;（单位元）的句子。如果我们把&quot;翻译结果相同&quot;的中文句子合并成一组（即商群 <span class="math-inline">$G/\ker(\phi)$</span>），那么这些&quot;组&quot;就和翻译输出的英文句子（像 <span class="math-inline">$\text{Im}(\phi)$</span>）一一对应。</p>
+<p>换句话说：<strong>同态的&quot;模糊度&quot;（核）被商掉之后，映射就变得&quot;清晰&quot;（同构）了。</strong></p>
+<h3 id="例子">例子</h3>
+<p>取 <span class="math-inline">$\phi: \mathbb{Z} \to \mathbb{Z}_6$</span>，定义 <span class="math-inline">$\phi(n) = n \bmod 6$</span>。</p>
+<ul>
+<li><span class="math-inline">$\phi$</span> 是满同态（每个 <span class="math-inline">$\bar{0}, \bar{1}, \ldots, \bar{5}$</span> 都能被映到）</li>
+<li><span class="math-inline">$\ker(\phi) = 6\mathbb{Z} = \{\ldots, -12, -6, 0, 6, 12, \ldots\}$</span>（被映到 <span class="math-inline">$\bar{0}$</span> 的整数恰好是 6 的倍数）</li>
+<li>商群 <span class="math-inline">$\mathbb{Z}/6\mathbb{Z}$</span> 的元素是 <span class="math-inline">$\{0+6\mathbb{Z},\ 1+6\mathbb{Z},\ \ldots,\ 5+6\mathbb{Z}\}$</span></li>
+</ul>
+<p>由第一同构定理：</p>
+<div class="math-display">$$\mathbb{Z} / 6\mathbb{Z} \cong \mathbb{Z}_6$$</div>
+<p>这正印证了我们之前学过的事实——<span class="math-inline">$\mathbb{Z}_6$</span> 本质上就是整数按&quot;模 6 余数&quot;分组后得到的群。</p>
+<h2 id="定理第二同构定理">定理：第二同构定理</h2>
+<p>设 <span class="math-inline">$H \leq G$</span>，<span class="math-inline">$N \leq G$</span> 且 <span class="math-inline">$N \unlhd G$</span>（<span class="math-inline">$N$</span> 是 <span class="math-inline">$G$</span> 的正规子群），则：</p>
+<div class="math-display">$$HN / N \cong H / (H \cap N)$$</div>
+<aside data-title="证明" class="editorial-aside"><p>定义 <span class="math-inline">$\phi: H \to HN/N$</span>，<span class="math-inline">$h \mapsto hN$</span>。</p>
+<ul>
+<li><span class="math-inline">$\phi$</span> 是同态：<span class="math-inline">$\phi(h_1 h_2) = h_1 h_2 N = (h_1 N)(h_2 N) = \phi(h_1)\phi(h_2)$</span></li>
+<li><span class="math-inline">$\ker(\phi) = \{h \in H \mid hN = N\} = H \cap N$</span></li>
+<li><span class="math-inline">$\text{Im}(\phi) = \{hN \mid h \in H\} = HN/N$</span></li>
+</ul>
+<p>由第一同构定理：<span class="math-inline">$H / (H \cap N) \cong HN/N$</span>。</p>
+</aside>
+<h3 id="通俗理解">通俗理解</h3>
+<p>第二同构定理也叫<strong>&quot;菱形定理&quot;</strong>（因为画出 <span class="math-inline">$G$</span>、<span class="math-inline">$H$</span>、<span class="math-inline">$N$</span>、<span class="math-inline">$H \cap N$</span>、<span class="math-inline">$HN$</span> 之间的子群关系图，恰好形成一个菱形）。</p>
+<p>它的直觉是这样的：假设你有一个班级（<span class="math-inline">$G$</span>），里面有一个兴趣小组 <span class="math-inline">$H$</span>（比如数学社）和一个&quot;被允许忽略&quot;的标准 <span class="math-inline">$N$</span>（比如按宿舍楼分的组，是正规子群）。</p>
+<ul>
+<li><span class="math-inline">$HN$</span> 是&quot;数学社成员加上和他们同宿舍楼的人&quot;构成的大团体</li>
+<li><span class="math-inline">$HN/N$</span> 是&quot;大团体里按宿舍楼分组&quot;后的商群</li>
+<li><span class="math-inline">$H \cap N$</span> 是&quot;既在数学社又在同一宿舍楼标准组&quot;里的人</li>
+<li><span class="math-inline">$H/(H \cap N)$</span> 是&quot;数学社内部按宿舍楼分组&quot;后的商群</li>
+</ul>
+<p>第二同构定理说：<strong>从外面（<span class="math-inline">$HN$</span>）看&quot;数学社按宿舍楼分组&quot;和从内部（<span class="math-inline">$H$</span>）看&quot;数学社按宿舍楼分组&quot;，结果是一样的</strong>——两种视角得到同构的群。</p>
+<h3 id="例子-2">例子</h3>
+<p>取 <span class="math-inline">$G = \mathbb{Z}_{12}$</span>，<span class="math-inline">$H = \langle 2 \rangle = \{0, 2, 4, 6, 8, 10\}$</span>，<span class="math-inline">$N = \langle 3 \rangle = \{0, 3, 6, 9\}$</span>。</p>
+<ul>
+<li><span class="math-inline">$HN = \mathbb{Z}_{12}$</span>（因为 <span class="math-inline">$\gcd(2,3) = 1$</span>，<span class="math-inline">$H$</span> 和 <span class="math-inline">$N$</span> 一起生成整个群）</li>
+<li><span class="math-inline">$H \cap N = \langle 6 \rangle = \{0, 6\}$</span>（既是 2 的倍数又是 3 的倍数，即 6 的倍数）</li>
+</ul>
+<p>由第二同构定理：</p>
+<div class="math-display">$$HN/N = \mathbb{Z}_{12}/\langle 3 \rangle \cong H/(H \cap N) = \langle 2 \rangle / \langle 6 \rangle$$</div>
+<p>左边：<span class="math-inline">$\mathbb{Z}_{12}/\langle 3 \rangle = \{\{0,3,6,9\},\ \{1,4,7,10\},\ \{2,5,8,11\}\} \cong \mathbb{Z}_3$</span>。</p>
+<p>右边：<span class="math-inline">$\langle 2 \rangle / \langle 6 \rangle = \{\{0,6\},\ \{2,8\},\ \{4,10\}\} \cong \mathbb{Z}_3$</span>。</p>
+<p>两边都是 <span class="math-inline">$\mathbb{Z}_3$</span>，同构成立。</p>
+<h2 id="定理第三同构定理">定理：第三同构定理</h2>
+<p>设 <span class="math-inline">$N \leq K \leq G$</span>，且 <span class="math-inline">$N \unlhd G$</span>，则：</p>
+<div class="math-display">$$G/K \cong (G/N)/(K/N)$$</div>
+<aside data-title="证明" class="editorial-aside"><p>定义 <span class="math-inline">$\phi: G/N \to G/K$</span>，<span class="math-inline">$gN \mapsto gK$</span>。</p>
+<ul>
+<li><span class="math-inline">$\phi$</span> 是良定义的同态</li>
+<li><span class="math-inline">$\ker(\phi) = K/N$</span></li>
+<li><span class="math-inline">$\text{Im}(\phi) = G/K$</span></li>
+</ul>
+<p>由第一同构定理：<span class="math-inline">$(G/N)/(K/N) \cong G/K$</span>。</p>
+</aside>
+<h3 id="通俗理解-2">通俗理解</h3>
+<p>第三同构定理说的是：<strong>商了之后再商，等于一步到位直接商。</strong></p>
+<p>用公司组织架构来打比方。假设一家公司 <span class="math-inline">$G$</span> 有部门结构 <span class="math-inline">$K$</span>（比如&quot;技术部&quot;），技术部里面还有小组 <span class="math-inline">$N$</span>（比如&quot;前端组&quot;）。</p>
+<ul>
+<li><span class="math-inline">$G/N$</span>：把公司按&quot;前端组&quot;分组——每个人只看他和&quot;前端组&quot;成员的关系</li>
+<li><span class="math-inline">$K/N$</span>：在技术部内部，按&quot;前端组&quot;分组</li>
+<li><span class="math-inline">$(G/N)/(K/N)$</span>：先按前端组分，再按技术部分——相当于&quot;分了两层&quot;</li>
+</ul>
+<p>第三同构定理告诉我们：<strong>分两步（先按小组分，再按部门分）和分一步（直接按部门分）得到的结果一样。</strong>这就像化简分数 <span class="math-inline">$\frac{a/b}{c/b} = \frac{a}{c}$</span>——公共的 <span class="math-inline">$N$</span> 可以&quot;约掉&quot;。</p>
+<h3 id="例子-3">例子</h3>
+<p>取 <span class="math-inline">$G = \mathbb{Z}$</span>，<span class="math-inline">$K = 2\mathbb{Z}$</span>，<span class="math-inline">$N = 6\mathbb{Z}$</span>。此时 <span class="math-inline">$N \leq K \leq G$</span>（<span class="math-inline">$6\mathbb{Z} \subseteq 2\mathbb{Z} \subseteq \mathbb{Z}$</span>），且 <span class="math-inline">$N \unlhd G$</span>（<span class="math-inline">$\mathbb{Z}$</span> 是阿贝尔群）。</p>
+<p>左边：<span class="math-inline">$G/K = \mathbb{Z}/2\mathbb{Z} \cong \mathbb{Z}_2$</span>。</p>
+<p>右边分两步：</p>
+<ul>
+<li><span class="math-inline">$G/N = \mathbb{Z}/6\mathbb{Z} \cong \mathbb{Z}_6 = \{\bar{0}, \bar{1}, \bar{2}, \bar{3}, \bar{4}, \bar{5}\}$</span></li>
+<li><span class="math-inline">$K/N = 2\mathbb{Z}/6\mathbb{Z} = \{\bar{0}, \bar{2}, \bar{4}\} \cong \mathbb{Z}_3$</span></li>
+<li><span class="math-inline">$(G/N)/(K/N) = \mathbb{Z}_6 / \{\bar{0}, \bar{2}, \bar{4}\}$</span>，商群有 <span class="math-inline">$6/3 = 2$</span> 个元素，即 <span class="math-inline">$\cong \mathbb{Z}_2$</span></li>
+</ul>
+<p>由第三同构定理：<span class="math-inline">$(G/N)/(K/N) \cong \mathbb{Z}_2 \cong G/K$</span>，验证成立。</p>
+<p>直觉上：整数先按&quot;模 6&quot;分成 6 组，再把这 6 组按&quot;奇偶&quot;合并成 2 组，效果等同于整数直接按&quot;奇偶&quot;分成 2 组。</p>
+<h1 id="例子-4">例子</h1>
+<h2 id="例1行列式映射">例1：行列式映射</h2>
+<p><span class="math-inline">$\det: GL_n(\mathbb{R}) \to \mathbb{R}^\times$</span> 是满同态，核是 <span class="math-inline">$SL_n(\mathbb{R})$</span>。</p>
+<p>由第一同构定理：<span class="math-inline">$GL_n(\mathbb{R}) / SL_n(\mathbb{R}) \cong \mathbb{R}^\times$</span>。</p>
+<h2 id="例2自然同态">例2：自然同态</h2>
+<p>对任意群 <span class="math-inline">$G$</span> 和正规子群 <span class="math-inline">$N \unlhd G$</span>，自然映射 <span class="math-inline">$\pi: G \to G/N$</span>，<span class="math-inline">$g \mapsto gN$</span> 是满同态，<span class="math-inline">$\ker(\pi) = N$</span>。</p>
+<h2 id="例3符号映射">例3：符号映射</h2>
+<p><span class="math-inline">$\text{sgn}: S_n \to \{\pm 1\}$</span> 是满同态，核是 <span class="math-inline">$A_n$</span>。</p>
+<p>由第一同构定理：<span class="math-inline">$S_n / A_n \cong \{\pm 1\}$</span>，故 <span class="math-inline">$|S_n : A_n| = 2$</span>。</p>
+<h1 id="自同构群">自同构群</h1>
+<h2 id="定义-3">定义</h2>
+<p>群 <span class="math-inline">$G$</span> 的所有自同构（<span class="math-inline">$G \to G$</span> 的同构）构成的群称为 <strong>自同构群</strong>，记作 <span class="math-inline">$\text{Aut}(G)$</span>。</p>
+<h2 id="例子-5">例子</h2>
+<ul>
+<li><span class="math-inline">$\text{Aut}(\mathbb{Z}_n) \cong (\mathbb{Z}_n)^\times$</span>（因为生成元映射到生成元）</li>
+<li><span class="math-inline">$\text{Aut}(S_3) \cong S_3$</span>（共轭变换都是自同构）</li>
+<li><span class="math-inline">$\text{Aut}(\mathbb{Z}) \cong \{\pm 1\} \cong \mathbb{Z}_2$</span></li>
+</ul>
+<h1 id="小结">小结</h1>
+<ul>
+<li>同态是保持运算结构的映射</li>
+<li>核 <span class="math-inline">$\ker(\phi)$</span> 是正规子群，像是子群</li>
+<li>第一同构定理：<span class="math-inline">$G/\ker(\phi) \cong \text{Im}(\phi)$</span></li>
+<li>第二、第三同构定理处理子群和商群的关系</li>
+<li>同构是&quot;本质上相同&quot;的关系</li>
+</ul>
+<p>同态和同构是研究群结构的核心工具。掌握这三个同构定理，将为后续学习商群、直积、伽罗瓦理论打下坚实基础。</p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%95%B0%E5%AD%A6/">#数学</a><a class="tag-inline" href="/tags/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/">#抽象代数</a><a class="tag-inline" href="/tags/%E7%BE%A4%E8%AE%BA/">#群论</a><a class="tag-inline" href="/tags/%E5%90%8C%E6%80%81/">#同态</a><a class="tag-inline" href="/tags/%E5%90%8C%E6%9E%84/">#同构</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2026/04/09/computer/AI-Coding/2026-04-09-%E6%96%B0%E9%A1%B9%E7%9B%AE%E5%BB%BA%E7%AB%8BHarnessEngineering/"><span class="pager-dir">← 上一篇</span><span class="pager-title">新项目建立 Harness Engineering</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2026/04/10/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-10-%E7%8E%AF%E4%B8%8E%E5%9F%9F/"><span class="pager-dir">下一篇 →</span><span class="pager-title">环与域：两个运算的世界</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E7%BE%A4/">
+          <span class="related-date">2026.03.26</span>
+          <span class="related-title">群 - 从具体到抽象</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/index/">
+          <span class="related-date">2026.03.25</span>
+          <span class="related-title">抽象代数概览</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/27/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-27-%E5%BE%AA%E7%8E%AF%E7%BE%A4%E4%B8%8E%E7%94%9F%E6%88%90%E5%85%83/">
+          <span class="related-date">2026.03.27</span>
+          <span class="related-title">循环群与生成元：最&quot;简单&quot;的群</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-26-%E5%AD%90%E7%BE%A4%E4%B8%8E%E9%99%AA%E9%9B%86/">
+          <span class="related-date">2026.03.26</span>
+          <span class="related-title">子群与陪集：群的内部结构</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-25-%E9%9B%86%E5%90%88/">
+          <span class="related-date">2026.03.25</span>
+          <span class="related-title">集合论 - 映射与运算</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/04/08/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-08-%E6%AD%A3%E8%A7%84%E5%AD%90%E7%BE%A4%E4%B8%8E%E5%95%86%E7%BE%A4/">
+          <span class="related-date">2026.04.08</span>
+          <span class="related-title">正规子群与商群：陪集的代数结构</span>
+          <span class="related-cat">Math</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2026/04/09/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-04-09-%E7%BE%A4%E5%90%8C%E6%80%81%E4%B8%8E%E5%90%8C%E6%9E%84/" data-page-id="2026/04/09/math/数学漫步/抽象代数/2026-04-09-群同态与同构/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 26</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#同态的定义">同态的定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义">定义</a></li>
+<li class="toc-item toc-depth-0"><a href="#同态的类型">同态的类型</a></li>
+<li class="toc-item toc-depth-0"><a href="#同态的基本性质">同态的基本性质</a></li>
+<li class="toc-item toc-depth-1"><a href="#定理同态的基本性质">定理：同态的基本性质</a></li>
+<li class="toc-item toc-depth-0"><a href="#核与像">核与像</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义-2">定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#定理核与单射">定理：核与单射</a></li>
+<li class="toc-item toc-depth-1"><a href="#定理核与像都是子群">定理：核与像都是子群</a></li>
+<li class="toc-item toc-depth-0"><a href="#同构定理">同构定理</a></li>
+<li class="toc-item toc-depth-1"><a href="#定理第一同构定理群同构基本定理">定理：第一同构定理（群同构基本定理）</a></li>
+<li class="toc-item toc-depth-2"><a href="#例子">例子</a></li>
+<li class="toc-item toc-depth-1"><a href="#定理第二同构定理">定理：第二同构定理</a></li>
+<li class="toc-item toc-depth-2"><a href="#通俗理解">通俗理解</a></li>
+<li class="toc-item toc-depth-2"><a href="#例子-2">例子</a></li>
+<li class="toc-item toc-depth-1"><a href="#定理第三同构定理">定理：第三同构定理</a></li>
+<li class="toc-item toc-depth-2"><a href="#通俗理解-2">通俗理解</a></li>
+<li class="toc-item toc-depth-2"><a href="#例子-3">例子</a></li>
+<li class="toc-item toc-depth-0"><a href="#例子-4">例子</a></li>
+<li class="toc-item toc-depth-1"><a href="#例1行列式映射">例1：行列式映射</a></li>
+<li class="toc-item toc-depth-1"><a href="#例2自然同态">例2：自然同态</a></li>
+<li class="toc-item toc-depth-1"><a href="#例3符号映射">例3：符号映射</a></li>
+<li class="toc-item toc-depth-0"><a href="#自同构群">自同构群</a></li>
+<li class="toc-item toc-depth-1"><a href="#定义-3">定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#例子-5">例子</a></li>
+<li class="toc-item toc-depth-0"><a href="#小结">小结</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

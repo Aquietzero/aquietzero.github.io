@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gallery — NullSpace</title>
+  <meta name="description" content="Photographs from travels, models, and life — NullSpace." />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/gallery/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="Gallery — NullSpace" />
+  <meta property="og:description" content="Photographs from travels, models, and life — NullSpace." />
+  <meta property="og:url" content="https://aquietzero.github.io/gallery/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="website" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-gallery">
+  
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link is-active" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <section class="page-head">
+    <div class="page-kicker">PHOTOGRAPHS &amp; MODELS</div>
+    <h1 class="page-title">Gallery <span class="page-title-count" id="gallery-visible-count">149</span></h1>
+  </section>
+
+  <div class="archive-filter-bar gallery-filter-bar" role="tablist" aria-label="Filter gallery by group">
+    <button class="filter-tab is-active" type="button" data-gallery-filter="all">All <span class="tab-count">18</span></button>
+      <button class="filter-tab" type="button" data-gallery-filter="旅行">旅行 <span class="tab-count">5</span></button>
+      <button class="filter-tab" type="button" data-gallery-filter="模型">模型 <span class="tab-count">6</span></button>
+      <button class="filter-tab" type="button" data-gallery-filter="生活">生活 <span class="tab-count">7</span></button>
+  </div>
+
+  <nav class="gallery-album-nav" id="gallery-album-nav" aria-label="Select post album">
+    
+      <button
+        class="gallery-album-pill is-active"
+        type="button"
+        data-album-pick="0"
+        data-album-group="旅行"
+      >
+        <span class="gap-title">东京之行</span>
+        <span class="gap-count">9</span>
+      </button>
+      <button
+        class="gallery-album-pill"
+        type="button"
+        data-album-pick="1"
+        data-album-group="旅行"
+      >
+        <span class="gap-title">巴塞罗那之行</span>
+        <span class="gap-count">12</span>
+      </button>
+      <button
+        class="gallery-album-pill"
+        type="button"
+        data-album-pick="2"
+        data-album-group="模型"
+      >
+        <span class="gap-title">机甲之城柯西</span>
+        <span class="gap-count">5</span>
+      </button>
+      <button
+        class="gallery-album-pill"
+        type="button"
+        data-album-pick="3"
+        data-album-group="旅行"
+      >
+        <span class="gap-title">上海之行</span>
+        <span class="gap-count">8</span>
+      </button>
+      <button
+        class="gallery-album-pill"
+        type="button"
+        data-album-pick="4"
+        data-album-group="生活"
+      >
+        <span class="gap-title">随想</span>
+        <span class="gap-count">5</span>
+      </button>
+      <button
+        class="gallery-album-pill"
+        type="button"
+        data-album-pick="5"
+        data-album-group="生活"
+      >
+        <span class="gap-title">随想</span>
+        <span class="gap-count">3</span>
+      </button>
+      <button
+        class="gallery-album-pill"
+        type="button"
+        data-album-pick="6"
+        data-album-group="模型"
+      >
+        <span class="gap-title">模型系列</span>
+        <span class="gap-count">2</span>
+      </button>
+      <button
+        class="gallery-album-pill"
+        type="button"
+        data-album-pick="7"
+        data-album-group="模型"
+      >
+        <span class="gap-title">强袭自由 mgex</span>
+        <span class="gap-count">7</span>
+      </button>
+      <button
+        class="gallery-album-pill"
+        type="button"
+        data-album-pick="8"
+        data-album-group="模型"
+      >
+        <span class="gap-title">元祖 PGU 2.0</span>
+        <span class="gap-count">10</span>
+      </button>
+      <button
+        class="gallery-album-pill"
+        type="button"
+        data-album-pick="9"
+        data-album-group="模型"
+      >
+        <span class="gap-title">利扎得</span>
+        <span class="gap-count">4</span>
+      </button>
+      <button
+        class="gallery-album-pill"
+        type="button"
+        data-album-pick="10"
+        data-album-group="生活"
+      >
+        <span class="gap-title">随想</span>
+        <span class="gap-count">3</span>
+      </button>
+      <button
+        class="gallery-album-pill"
+        type="button"
+        data-album-pick="11"
+        data-album-group="模型"
+      >
+        <span class="gap-title">白雪姬</span>
+        <span class="gap-count">4</span>
+      </button>
+      <button
+        class="gallery-album-pill"
+        type="button"
+        data-album-pick="12"
+        data-album-group="旅行"
+      >
+        <span class="gap-title">北九州之行</span>
+        <span class="gap-count">25</span>
+      </button>
+      <button
+        class="gallery-album-pill"
+        type="button"
+        data-album-pick="13"
+        data-album-group="生活"
+      >
+        <span class="gap-title">随想</span>
+        <span class="gap-count">1</span>
+      </button>
+      <button
+        class="gallery-album-pill"
+        type="button"
+        data-album-pick="14"
+        data-album-group="生活"
+      >
+        <span class="gap-title">装修记录 - 问题</span>
+        <span class="gap-count">7</span>
+      </button>
+      <button
+        class="gallery-album-pill"
+        type="button"
+        data-album-pick="15"
+        data-album-group="生活"
+      >
+        <span class="gap-title">装修记录 - 选材</span>
+        <span class="gap-count">7</span>
+      </button>
+      <button
+        class="gallery-album-pill"
+        type="button"
+        data-album-pick="16"
+        data-album-group="生活"
+      >
+        <span class="gap-title">装修记录 - 设计</span>
+        <span class="gap-count">27</span>
+      </button>
+      <button
+        class="gallery-album-pill"
+        type="button"
+        data-album-pick="17"
+        data-album-group="旅行"
+      >
+        <span class="gap-title">澳门之行</span>
+        <span class="gap-count">10</span>
+      </button>
+  </nav>
+
+  <section class="gallery-stage" id="gallery-stage" data-eager-count="6">
+    
+        <div class="gallery-stage-head">
+          <div class="gallery-stage-info">
+            <a class="gallery-stage-title" href="/2026/10/01/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2026-10-01-%E4%B8%9C%E4%BA%AC%E4%B9%8B%E8%A1%8C/">东京之行 - 2026/10/01</a>
+            <div class="gallery-stage-meta">
+              <span>旅行</span>
+              <span class="meta-sep" aria-hidden="true">·</span>
+              <span>2026.10.01</span>
+              <span class="meta-sep" aria-hidden="true">·</span>
+              <span>9 张</span>
+              <span class="meta-sep" aria-hidden="true">·</span>
+              <a class="gallery-stage-read" href="/2026/10/01/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2026-10-01-%E4%B8%9C%E4%BA%AC%E4%B9%8B%E8%A1%8C/">阅读原文 →</a>
+            </div>
+          </div>
+          <div class="gallery-stage-pager">
+            <button class="gallery-step-btn" type="button" data-album-step="-1" disabled aria-label="Previous album">← 上一组</button>
+            <button class="gallery-step-btn" type="button" data-album-step="1" aria-label="Next album">下一组 →</button>
+          </div>
+        </div>
+        <div class="gallery-grid" id="gallery-grid">
+          
+            <figure class="gallery-tile">
+              <img
+                src="/assets/thumbs/75c5b05a1adb5b.webp"
+                alt="清澄庭院"
+                loading="lazy"
+                decoding="async"
+                class="is-loaded"
+                data-gallery-stage-img="0"
+              />
+            </figure>
+            <figure class="gallery-tile">
+              <img
+                src="/assets/thumbs/6436d659d5ec16.webp"
+                alt="刺身饭"
+                loading="lazy"
+                decoding="async"
+                class="is-loaded"
+                data-gallery-stage-img="1"
+              />
+            </figure>
+            <figure class="gallery-tile">
+              <img
+                src="/assets/thumbs/c9823f6dffaff3.webp"
+                alt="烟花1"
+                loading="lazy"
+                decoding="async"
+                class="is-loaded"
+                data-gallery-stage-img="2"
+              />
+            </figure>
+            <figure class="gallery-tile">
+              <img
+                src="/assets/thumbs/681e231e914930.webp"
+                alt="烟花2"
+                loading="lazy"
+                decoding="async"
+                class="is-loaded"
+                data-gallery-stage-img="3"
+              />
+            </figure>
+            <figure class="gallery-tile">
+              <img
+                src="/assets/thumbs/ba019ea11f9cdf.webp"
+                alt="烟花3"
+                loading="lazy"
+                decoding="async"
+                class="is-loaded"
+                data-gallery-stage-img="4"
+              />
+            </figure>
+            <figure class="gallery-tile">
+              <img
+                src="/assets/thumbs/2c640e93de9ead.webp"
+                alt="横滨"
+                loading="lazy"
+                decoding="async"
+                class="is-loaded"
+                data-gallery-stage-img="5"
+              />
+            </figure>
+            <figure class="gallery-tile">
+              <img
+                data-lazy-src="/assets/thumbs/495a8db6d4768b.webp"
+                alt="中华街甜品"
+                loading="lazy"
+                decoding="async"
+                class="is-lazy"
+                data-gallery-stage-img="6"
+              />
+            </figure>
+            <figure class="gallery-tile">
+              <img
+                data-lazy-src="/assets/thumbs/d6dec5e59f891d.webp"
+                alt="书1"
+                loading="lazy"
+                decoding="async"
+                class="is-lazy"
+                data-gallery-stage-img="7"
+              />
+            </figure>
+            <figure class="gallery-tile">
+              <img
+                data-lazy-src="/assets/thumbs/1977447d673218.webp"
+                alt="书2"
+                loading="lazy"
+                decoding="async"
+                class="is-lazy"
+                data-gallery-stage-img="8"
+              />
+            </figure>
+        </div>
+  </section>
+
+  <script id="gallery-data" type="application/json">[{"id":0,"title":"东京之行 - 2026/10/01","shortTitle":"东京之行","date":"2026.10.01","url":"/2026/10/01/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2026-10-01-%E4%B8%9C%E4%BA%AC%E4%B9%8B%E8%A1%8C/","group":"旅行","images":[{"src":"/assets/images/2026-10-01-%E4%B8%9C%E4%BA%AC%E4%B9%8B%E8%A1%8C/%E6%B8%85%E6%BE%84%E5%BA%AD%E9%99%A2.jpeg","thumb":"/assets/thumbs/75c5b05a1adb5b.webp","caption":"清澄庭院"},{"src":"/assets/images/2026-10-01-%E4%B8%9C%E4%BA%AC%E4%B9%8B%E8%A1%8C/%E5%88%BA%E8%BA%AB%E9%A5%AD.jpeg","thumb":"/assets/thumbs/6436d659d5ec16.webp","caption":"刺身饭"},{"src":"/assets/images/2026-10-01-%E4%B8%9C%E4%BA%AC%E4%B9%8B%E8%A1%8C/%E7%83%9F%E8%8A%B11.jpeg","thumb":"/assets/thumbs/c9823f6dffaff3.webp","caption":"烟花1"},{"src":"/assets/images/2026-10-01-%E4%B8%9C%E4%BA%AC%E4%B9%8B%E8%A1%8C/%E7%83%9F%E8%8A%B12.jpeg","thumb":"/assets/thumbs/681e231e914930.webp","caption":"烟花2"},{"src":"/assets/images/2026-10-01-%E4%B8%9C%E4%BA%AC%E4%B9%8B%E8%A1%8C/%E7%83%9F%E8%8A%B13.jpeg","thumb":"/assets/thumbs/ba019ea11f9cdf.webp","caption":"烟花3"},{"src":"/assets/images/2026-10-01-%E4%B8%9C%E4%BA%AC%E4%B9%8B%E8%A1%8C/%E6%A8%AA%E6%BB%A8.jpeg","thumb":"/assets/thumbs/2c640e93de9ead.webp","caption":"横滨"},{"src":"/assets/images/2026-10-01-%E4%B8%9C%E4%BA%AC%E4%B9%8B%E8%A1%8C/%E4%B8%AD%E5%8D%8E%E8%A1%97%E7%94%9C%E5%93%81.jpeg","thumb":"/assets/thumbs/495a8db6d4768b.webp","caption":"中华街甜品"},{"src":"/assets/images/2026-10-01-%E4%B8%9C%E4%BA%AC%E4%B9%8B%E8%A1%8C/%E4%B9%A61.jpeg","thumb":"/assets/thumbs/d6dec5e59f891d.webp","caption":"书1"},{"src":"/assets/images/2026-10-01-%E4%B8%9C%E4%BA%AC%E4%B9%8B%E8%A1%8C/%E4%B9%A62.jpeg","thumb":"/assets/thumbs/1977447d673218.webp","caption":"书2"}]},{"id":1,"title":"巴塞罗那之行 - 2026/07/23","shortTitle":"巴塞罗那之行","date":"2026.07.23","url":"/2026/07/23/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2026-07-23-%E5%B7%B4%E5%A1%9E%E7%BD%97%E9%82%A3%E4%B9%8B%E8%A1%8C/","group":"旅行","images":[{"src":"/assets/images/2026-07-23-%E8%A5%BF%E7%8F%AD%E7%89%99%E4%B9%8B%E8%A1%8C-%E5%B7%B4%E5%A1%9E%E7%BD%97%E9%82%A3/%E5%B7%B4%E5%A1%9E%E8%80%81%E5%9F%8E1.jpeg","thumb":"/assets/thumbs/8c2ce035af9065.webp","caption":"巴塞老城1"},{"src":"/assets/images/2026-07-23-%E8%A5%BF%E7%8F%AD%E7%89%99%E4%B9%8B%E8%A1%8C-%E5%B7%B4%E5%A1%9E%E7%BD%97%E9%82%A3/%E8%80%81%E5%9F%8E%E6%95%99%E5%A0%82.jpeg","thumb":"/assets/thumbs/5b6d7b6b51cb99.webp","caption":"老城教堂"},{"src":"/assets/images/2026-07-23-%E8%A5%BF%E7%8F%AD%E7%89%99%E4%B9%8B%E8%A1%8C-%E5%B7%B4%E5%A1%9E%E7%BD%97%E9%82%A3/%E6%95%99%E5%A0%82%E7%9A%84%E9%B9%85.jpeg","thumb":"/assets/thumbs/749b9324542e5f.webp","caption":"教堂的鹅"},{"src":"/assets/images/2026-07-23-%E8%A5%BF%E7%8F%AD%E7%89%99%E4%B9%8B%E8%A1%8C-%E5%B7%B4%E5%A1%9E%E7%BD%97%E9%82%A3/%E8%B7%AF%E8%BE%B9%E6%B6%82%E9%B8%A6.jpeg","thumb":"/assets/thumbs/ca09d2fdb68a64.webp","caption":"路边涂鸦"},{"src":"/assets/images/2026-07-23-%E8%A5%BF%E7%8F%AD%E7%89%99%E4%B9%8B%E8%A1%8C-%E5%B7%B4%E5%A1%9E%E7%BD%97%E9%82%A3/%E9%85%92%E5%90%A7%E7%88%B5%E5%A3%AB.jpeg","thumb":"/assets/thumbs/fe4e14a8648635.webp","caption":"酒吧爵士"},{"src":"/assets/images/2026-07-23-%E8%A5%BF%E7%8F%AD%E7%89%99%E4%B9%8B%E8%A1%8C-%E5%B7%B4%E5%A1%9E%E7%BD%97%E9%82%A3/%E5%93%A5%E7%89%B9%E5%8C%BA%E8%A1%97%E9%81%93.jpeg","thumb":"/assets/thumbs/48b320c9a6948d.webp","caption":"哥特区街道"},{"src":"/assets/images/2026-07-23-%E8%A5%BF%E7%8F%AD%E7%89%99%E4%B9%8B%E8%A1%8C-%E5%B7%B4%E5%A1%9E%E7%BD%97%E9%82%A3/%E4%B9%A6%E5%BA%97%E4%B8%80%E8%A7%92.jpeg","thumb":"/assets/thumbs/6ddbfc85196453.webp","caption":"书店一角"},{"src":"/assets/images/2026-07-23-%E8%A5%BF%E7%8F%AD%E7%89%99%E4%B9%8B%E8%A1%8C-%E5%B7%B4%E5%A1%9E%E7%BD%97%E9%82%A3/%E8%B4%9D%E5%A4%9A%E8%8A%AC%E4%B9%8B%E5%AE%B6.jpeg","thumb":"/assets/thumbs/7b2938c87607b0.webp","caption":"贝多芬之家"},{"src":"/assets/images/2026-07-23-%E8%A5%BF%E7%8F%AD%E7%89%99%E4%B9%8B%E8%A1%8C-%E5%B7%B4%E5%A1%9E%E7%BD%97%E9%82%A3/%E5%9C%A3%E5%AE%B6%E5%A0%82%E6%9F%B1%E5%AD%90.jpeg","thumb":"/assets/thumbs/0fb4c9be88219a.webp","caption":"圣家堂柱子"},{"src":"/assets/images/2026-07-23-%E8%A5%BF%E7%8F%AD%E7%89%99%E4%B9%8B%E8%A1%8C-%E5%B7%B4%E5%A1%9E%E7%BD%97%E9%82%A3/%E5%9C%A3%E5%AE%B6%E5%A0%82%E6%B5%81%E5%85%89%E6%BA%A2%E5%BD%A9.jpeg","thumb":"/assets/thumbs/961f260462b822.webp","caption":"圣家堂流光溢彩"},{"src":"/assets/images/2026-07-23-%E8%A5%BF%E7%8F%AD%E7%89%99%E4%B9%8B%E8%A1%8C-%E5%B7%B4%E5%A1%9E%E7%BD%97%E9%82%A3/%E5%9C%A3%E5%AE%B6%E5%A0%82%E7%BB%93%E6%9E%84.jpeg","thumb":"/assets/thumbs/d9875ad20813df.webp","caption":"圣家堂结构"},{"src":"/assets/images/2026-07-23-%E8%A5%BF%E7%8F%AD%E7%89%99%E4%B9%8B%E8%A1%8C-%E5%B7%B4%E5%A1%9E%E7%BD%97%E9%82%A3/%E7%84%A6%E7%B3%96%E5%B1%B1%E8%BF%9C%E6%99%AF.jpeg","thumb":"/assets/thumbs/be2e13ca2f9cc7.webp","caption":"焦糖山远景"}]},{"id":2,"title":"机甲之城柯西","shortTitle":"机甲之城柯西","date":"2026.04.27","url":"/2026/04/27/life/%E6%A8%A1%E5%9E%8B%E7%B3%BB%E5%88%97/2026-04-27-%E6%9C%BA%E7%94%B2%E4%B9%8B%E5%9F%8E%E6%9F%AF%E8%A5%BF/","group":"模型","images":[{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E6%9F%AF%E8%A5%BF%E6%95%A3%E4%BB%B61.jpeg","thumb":"/assets/thumbs/5280d18051ec94.webp","caption":"柯西散件1"},{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E6%9F%AF%E8%A5%BF%E6%95%A3%E4%BB%B62.jpeg","thumb":"/assets/thumbs/785a8d2342d6b5.webp","caption":"柯西散件2"},{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E6%9F%AF%E8%A5%BF%E6%AD%A6%E5%99%A8.jpeg","thumb":"/assets/thumbs/c1f2a957a42895.webp","caption":"柯西武器"},{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E6%9F%AF%E8%A5%BF%E5%AE%9A%E5%A6%861.jpeg","thumb":"/assets/thumbs/9d677ed7c9918b.webp","caption":"柯西定妆1"},{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E6%9F%AF%E8%A5%BF%E5%AE%9A%E5%A6%862.jpeg","thumb":"/assets/thumbs/49eb9dbd2c7223.webp","caption":"柯西定妆2"}]},{"id":3,"title":"上海之行 - 2026/04/06","shortTitle":"上海之行","date":"2026.04.06","url":"/2026/04/06/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2026-04-06-%E4%B8%8A%E6%B5%B7%E4%B9%8B%E8%A1%8C/","group":"旅行","images":[{"src":"/assets/images/2026-04-06-%E4%B8%8A%E6%B5%B7%E4%B9%8B%E8%A1%8C/%E9%9D%99%E5%AE%89%E5%AF%BA.jpeg","thumb":"/assets/thumbs/c48a70df548a4c.webp","caption":"静安寺"},{"src":"/assets/images/2026-04-06-%E4%B8%8A%E6%B5%B7%E4%B9%8B%E8%A1%8C/%E8%8A%B1.jpeg","thumb":"/assets/thumbs/ff6488bdacb79b.webp","caption":"花"},{"src":"/assets/images/2026-04-06-%E4%B8%8A%E6%B5%B7%E4%B9%8B%E8%A1%8C/%E8%A1%97%E9%81%93.jpeg","thumb":"/assets/thumbs/7c5479b6b9dd5c.webp","caption":"街道"},{"src":"/assets/images/2026-04-06-%E4%B8%8A%E6%B5%B7%E4%B9%8B%E8%A1%8C/%E5%8D%9A%E7%89%A9%E9%A6%86.jpeg","thumb":"/assets/thumbs/70853c62d6956d.webp","caption":"博物馆"},{"src":"/assets/images/2026-04-06-%E4%B8%8A%E6%B5%B7%E4%B9%8B%E8%A1%8C/%E5%8D%83%E5%AD%97%E6%96%87.jpeg","thumb":"/assets/thumbs/ddc566f88516f6.webp","caption":"千字文"},{"src":"/assets/images/2026-04-06-%E4%B8%8A%E6%B5%B7%E4%B9%8B%E8%A1%8C/%E4%B8%8D%E7%9C%A0%E4%B9%8B%E5%A4%9C.jpeg","thumb":"/assets/thumbs/22727f5b984a0a.webp","caption":"不眠之夜"},{"src":"/assets/images/2026-04-06-%E4%B8%8A%E6%B5%B7%E4%B9%8B%E8%A1%8C/%E6%AF%95%E5%8A%A0%E7%B4%A2.jpeg","thumb":"/assets/thumbs/a50b5d8594943c.webp","caption":"毕加索"},{"src":"/assets/images/2026-04-06-%E4%B8%8A%E6%B5%B7%E4%B9%8B%E8%A1%8C/%E8%87%AA%E7%84%B6%E5%8D%9A%E7%89%A9%E9%A6%86.jpeg","thumb":"/assets/thumbs/9277153d86634e.webp","caption":"自然博物馆"}]},{"id":4,"title":"随想 - 2026/02/03","shortTitle":"随想","date":"2026.02.03","url":"/2026/02/03/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2026-02-03-%E9%9A%8F%E6%83%B3/","group":"生活","images":[{"src":"/assets/images/2026-02-03-%E9%9A%8F%E6%83%B3/%E4%B9%90%E9%98%9F.jpeg","thumb":"/assets/thumbs/e147cf512b83f6.webp","caption":"乐队"},{"src":"/assets/images/2026-02-03-%E9%9A%8F%E6%83%B3/%E6%88%91.jpeg","thumb":"/assets/thumbs/9b3d0a89e30b12.webp","caption":"我"},{"src":"/assets/images/2026-02-03-%E9%9A%8F%E6%83%B3/%E4%BC%81%E9%B9%85.jpeg","thumb":"/assets/thumbs/ab84c4461e0278.webp","caption":"企鹅"},{"src":"/assets/images/2026-02-03-%E9%9A%8F%E6%83%B3/%E5%8F%B0%E7%90%83.jpeg","thumb":"/assets/thumbs/204081bc012536.webp","caption":"台球"},{"src":"/assets/images/2026-02-03-%E9%9A%8F%E6%83%B3/%E6%A8%A1%E5%9E%8B.jpeg","thumb":"/assets/thumbs/64ab115a12dc51.webp","caption":"模型"}]},{"id":5,"title":"随想 - 2026/01/22","shortTitle":"随想","date":"2026.01.22","url":"/2026/01/22/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2026-01-22-%E9%9A%8F%E6%83%B3/","group":"生活","images":[{"src":"/assets/images/2026-01-22-%E9%9A%8F%E6%83%B3/%E6%96%B0%E5%B7%A5%E4%BD%8D.jpeg","thumb":"/assets/thumbs/0b0413de8d6741.webp","caption":"新工位"},{"src":"/assets/images/2026-01-22-%E9%9A%8F%E6%83%B3/%E5%A4%B1%E8%B4%A5%E7%9A%84mgsd.jpeg","thumb":"/assets/thumbs/c5319d283f8b37.webp","caption":"失败的mgsd"},{"src":"/assets/images/2026-01-22-%E9%9A%8F%E6%83%B3/%E8%A7%A3%E5%8E%8B%E7%9A%84%E6%A8%A1%E5%9E%8B.jpeg","thumb":"/assets/thumbs/e6368e2d888ddf.webp","caption":"解压的模型"}]},{"id":6,"title":"模型系列","shortTitle":"模型系列","date":"2025.12.10","url":"/2025/12/10/life/%E6%A8%A1%E5%9E%8B%E7%B3%BB%E5%88%97/2025-12-10-%E6%A8%A1%E5%9E%8B%E7%B3%BB%E5%88%97/","group":"模型","images":[{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E5%A0%86%E7%A7%AF1.jpeg","thumb":"/assets/thumbs/91db7885a2254a.webp","caption":"堆积1"},{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E5%A0%86%E7%A7%AF2.jpeg","thumb":"/assets/thumbs/bc83ab804a4a12.webp","caption":"堆积2"}]},{"id":7,"title":"强袭自由 mgex","shortTitle":"强袭自由 mgex","date":"2025.12.05","url":"/2025/12/05/life/%E6%A8%A1%E5%9E%8B%E7%B3%BB%E5%88%97/2025-12-05-%E5%BC%BA%E8%A2%AD%E8%87%AA%E7%94%B1mgex/","group":"模型","images":[{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E5%BC%BA%E8%A2%AD%E8%87%AA%E7%94%B1mgex-%E9%AA%A8%E6%9E%B6.jpeg","thumb":"/assets/thumbs/8749df801bb7c6.webp","caption":"强袭自由mgex 骨架"},{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E5%BC%BA%E8%A2%AD%E8%87%AA%E7%94%B1mgex-%E5%88%86%E4%BB%B6%E6%B6%88%E5%85%89.jpeg","thumb":"/assets/thumbs/d7bfe1870024ca.webp","caption":"强袭自由mgex 分件消光"},{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E5%BC%BA%E8%A2%AD%E8%87%AA%E7%94%B1mgex-%E5%88%86%E4%BB%B6%E6%B6%88%E5%85%892.jpeg","thumb":"/assets/thumbs/ee76dbe3e6698d.webp","caption":"强袭自由mgex 分件消光2"},{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E5%BC%BA%E8%A2%AD%E8%87%AA%E7%94%B1mgex-1.jpeg","thumb":"/assets/thumbs/7dbefd50e7a22c.webp","caption":"强袭自由mgex 1"},{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E5%BC%BA%E8%A2%AD%E8%87%AA%E7%94%B1mgex-2.jpeg","thumb":"/assets/thumbs/cf27bb791e2e8f.webp","caption":"强袭自由mgex 2"},{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E5%BC%BA%E8%A2%AD%E8%87%AA%E7%94%B1mgex-3.jpeg","thumb":"/assets/thumbs/0e90030bc6f5ae.webp","caption":"强袭自由mgex 3"},{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E5%BC%BA%E8%A2%AD%E8%87%AA%E7%94%B1mgex-4.jpeg","thumb":"/assets/thumbs/c09dcfdb592b37.webp","caption":"强袭自由mgex 4"}]},{"id":8,"title":"元祖 PGU 2.0","shortTitle":"元祖 PGU 2.0","date":"2025.11.27","url":"/2025/11/27/life/%E6%A8%A1%E5%9E%8B%E7%B3%BB%E5%88%97/2025-11-27-%E5%85%83%E7%A5%96pgu/","group":"模型","images":[{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E5%85%83%E7%A5%96pgu-%E9%AA%A8%E6%9E%B6.jpeg","thumb":"/assets/thumbs/987371b787c835.webp","caption":"元祖pgu 骨架"},{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E5%85%83%E7%A5%96pgu-%E5%A4%A7%E8%85%BF%E9%AA%A8%E6%9E%B6.jpeg","thumb":"/assets/thumbs/3207ee8edfba68.webp","caption":"元祖pgu 大腿骨架"},{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E5%85%83%E7%A5%96pgu-%E9%92%BB%E5%AD%94.jpeg","thumb":"/assets/thumbs/d545987c5358bf.webp","caption":"元祖pgu 钻孔"},{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E5%85%83%E7%A5%96pgu-%E9%92%BB%E5%AD%942.jpeg","thumb":"/assets/thumbs/962ce97eff5d52.webp","caption":"元祖pgu 钻孔2"},{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E5%85%83%E7%A5%96pgu-%E8%85%BF%E9%83%A8.jpeg","thumb":"/assets/thumbs/44af6e1f7c5f2f.webp","caption":"元祖pgu 腿部"},{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E5%85%83%E7%A5%96pgu-%E5%B0%8F%E4%BA%BA.jpeg","thumb":"/assets/thumbs/73bfa7d0bc85af.webp","caption":"元祖pgu 小人"},{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E5%85%83%E7%A5%96pgu-1.jpeg","thumb":"/assets/thumbs/3b38a4bfa8c7bb.webp","caption":"元祖pgu 1"},{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E5%85%83%E7%A5%96pgu-2.jpeg","thumb":"/assets/thumbs/2ba43800484c8a.webp","caption":"元祖pgu 2"},{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E5%85%83%E7%A5%96pgu-3.jpeg","thumb":"/assets/thumbs/31e9f4b7c83a31.webp","caption":"元祖pgu 3"},{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E5%85%83%E7%A5%96pgu-4.jpeg","thumb":"/assets/thumbs/c72112d6206598.webp","caption":"元祖pgu 4"}]},{"id":9,"title":"利扎得","shortTitle":"利扎得","date":"2025.11.16","url":"/2025/11/16/life/%E6%A8%A1%E5%9E%8B%E7%B3%BB%E5%88%97/2025-11-16-%E5%88%A9%E6%89%8E%E5%BE%97/","group":"模型","images":[{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E5%88%A9%E6%89%8E%E5%BE%97-%E9%AA%A8%E6%9E%B6.jpeg","thumb":"/assets/thumbs/b7285413e31875.webp","caption":"利扎得 骨架"},{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E5%88%A9%E6%89%8E%E5%BE%97-%E5%BC%B9%E8%8D%AF%E5%B8%A6.jpeg","thumb":"/assets/thumbs/3d334442a8858a.webp","caption":"利扎得 弹药带"},{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E5%88%A9%E6%89%8E%E5%BE%97-%E6%AD%A6%E5%99%A8.jpeg","thumb":"/assets/thumbs/b1b82a8479fbd8.webp","caption":"利扎得 武器"},{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E5%88%A9%E6%89%8E%E5%BE%97.jpeg","thumb":"/assets/thumbs/9ac2ccb236430f.webp","caption":"利扎得"}]},{"id":10,"title":"随想 - 2025/10/30","shortTitle":"随想","date":"2025.10.30","url":"/2025/10/30/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2025-10-30-%E9%9A%8F%E6%83%B3/","group":"生活","images":[{"src":"/assets/images/2025-10-30-%E9%9A%8F%E6%83%B3/%E6%97%A7%E5%B7%A5%E4%BD%8D.jpeg","thumb":"/assets/thumbs/e3a3a1a89b2e11.webp","caption":"旧工位"},{"src":"/assets/images/2025-10-30-%E9%9A%8F%E6%83%B3/%E6%96%B0%E5%B7%A5%E4%BD%8D.jpeg","thumb":"/assets/thumbs/61c15dc4597708.webp","caption":"新工位"},{"src":"/assets/images/2025-10-30-%E9%9A%8F%E6%83%B3/%E7%99%BD%E9%9B%AA%E5%A7%AC.jpeg","thumb":"/assets/thumbs/a5609404533d4e.webp","caption":"白雪姬"}]},{"id":11,"title":"白雪姬","shortTitle":"白雪姬","date":"2025.10.22","url":"/2025/10/22/life/%E6%A8%A1%E5%9E%8B%E7%B3%BB%E5%88%97/2025-10-22-%E7%99%BD%E9%9B%AA%E5%A7%AC/","group":"模型","images":[{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E6%9C%80%E5%88%9D%E7%9A%84%E5%B7%A5%E4%BD%9C%E5%8F%B0.jpeg","thumb":"/assets/thumbs/749d7d05060b7d.webp","caption":"最初的工作台"},{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E7%99%BD%E9%9B%AA%E5%A7%AC-1.jpeg","thumb":"/assets/thumbs/590c78d3af163f.webp","caption":"白雪姬 1"},{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E7%99%BD%E9%9B%AA%E5%A7%AC-2.jpeg","thumb":"/assets/thumbs/520f2e63c5bbd7.webp","caption":"白雪姬 2"},{"src":"/assets/images/%E6%A8%A1%E5%9E%8B/%E7%99%BD%E9%9B%AA%E5%A7%AC-3.jpeg","thumb":"/assets/thumbs/deaee854d6945b.webp","caption":"白雪姬 3"}]},{"id":12,"title":"北九州之行 - 2025/10/04","shortTitle":"北九州之行","date":"2025.10.04","url":"/2025/10/04/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/","group":"旅行","images":[{"src":"/assets/images/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/%E9%AB%98%E5%8D%83%E7%A9%971.jpeg","thumb":"/assets/thumbs/3ba7f774c3c897.webp","caption":"高千穗1"},{"src":"/assets/images/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/%E9%AB%98%E5%8D%83%E7%A9%972.jpeg","thumb":"/assets/thumbs/b1db59b3ac514d.webp","caption":"高千穗2"},{"src":"/assets/images/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/%E7%A5%9E%E7%A4%BE1.jpeg","thumb":"/assets/thumbs/66a544b37d7821.webp","caption":"神社1"},{"src":"/assets/images/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/%E7%A5%9E%E7%A4%BE2.jpeg","thumb":"/assets/thumbs/d0356e0c7abdfb.webp","caption":"神社2"},{"src":"/assets/images/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/%E7%A5%9E%E7%A4%BE3.jpeg","thumb":"/assets/thumbs/2057388cdf1124.webp","caption":"神社3"},{"src":"/assets/images/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/%E7%86%8A%E6%9C%AC%E8%BD%A6%E7%AB%991.jpeg","thumb":"/assets/thumbs/252db1ff84874d.webp","caption":"熊本车站1"},{"src":"/assets/images/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/%E7%86%8A%E6%9C%AC%E7%94%B5%E8%BD%A6.jpeg","thumb":"/assets/thumbs/6ab0b350ada6d2.webp","caption":"熊本电车"},{"src":"/assets/images/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/%E9%85%92%E5%BA%97%E5%A4%A7%E5%A0%82.jpeg","thumb":"/assets/thumbs/e2b1abfc570041.webp","caption":"酒店大堂"},{"src":"/assets/images/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/%E7%86%8A%E6%9C%AC%E5%9F%8E.jpeg","thumb":"/assets/thumbs/db883190c54467.webp","caption":"熊本城"},{"src":"/assets/images/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/%E6%B0%B4%E5%89%8D%E5%AF%BA%E5%85%AC%E5%9B%AD.jpeg","thumb":"/assets/thumbs/ac4c1b366c2e27.webp","caption":"水前寺公园"},{"src":"/assets/images/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/%E4%B9%85%E7%95%99%E7%B1%B3%E7%AB%99.jpeg","thumb":"/assets/thumbs/b395afdbab2299.webp","caption":"久留米站"},{"src":"/assets/images/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/%E4%B9%85%E7%95%99%E7%B1%B3%E6%B2%B3%E8%BE%B9.jpeg","thumb":"/assets/thumbs/61b0d3193be25c.webp","caption":"久留米河边"},{"src":"/assets/images/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/%E5%B0%8F%E7%81%AB%E8%BD%A6.jpeg","thumb":"/assets/thumbs/53cbd1b0e02134.webp","caption":"小火车"},{"src":"/assets/images/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/%E7%94%B1%E5%B8%83%E9%99%A2.jpeg","thumb":"/assets/thumbs/ceddc59ab84991.webp","caption":"由布院"},{"src":"/assets/images/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/%E5%88%AB%E5%BA%9C%E8%A1%97%E9%81%93.jpeg","thumb":"/assets/thumbs/2827b5de514288.webp","caption":"别府街道"},{"src":"/assets/images/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/%E8%A1%80%E6%B1%A0%E5%9C%B0%E7%8B%B1.jpeg","thumb":"/assets/thumbs/a3b2013aea7d44.webp","caption":"血池地狱"},{"src":"/assets/images/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/%E8%8D%B7%E8%8A%B1%E6%B1%A0.jpeg","thumb":"/assets/thumbs/9d6df66bf4f757.webp","caption":"荷花池"},{"src":"/assets/images/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/%E7%A6%8F%E5%86%88%E5%9F%8E.jpeg","thumb":"/assets/thumbs/d054bb6b1b170f.webp","caption":"福冈城"},{"src":"/assets/images/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/%E4%BD%9B%E5%83%8F.jpeg","thumb":"/assets/thumbs/627c36d94cc9ad.webp","caption":"佛像"},{"src":"/assets/images/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/%E4%B9%A6%E5%BA%97%E6%94%B6%E8%8E%B7.jpeg","thumb":"/assets/thumbs/b30f1c17eb86d1.webp","caption":"书店收获"},{"src":"/assets/images/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/%E5%B0%8F%E7%95%91%E5%81%A5%E7%9A%84%E7%94%BB%E9%A3%8E.jpeg","thumb":"/assets/thumbs/012de77825b683.webp","caption":"小畑健的画风"},{"src":"/assets/images/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/%E7%A6%8F%E5%86%88%E6%97%A5%E6%99%AF.jpeg","thumb":"/assets/thumbs/95080b3876f8bf.webp","caption":"福冈日景"},{"src":"/assets/images/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/%E7%A6%8F%E5%86%88%E5%A4%9C%E6%99%AF.jpeg","thumb":"/assets/thumbs/9ba184bf9d9b22.webp","caption":"福冈夜景"},{"src":"/assets/images/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/%E9%AB%98%E8%BE%BE1.jpeg","thumb":"/assets/thumbs/bcdfa8ac9b99d5.webp","caption":"高达1"},{"src":"/assets/images/2025-10-04-%E5%8C%97%E4%B9%9D%E5%B7%9E%E4%B9%8B%E8%A1%8C/%E9%AB%98%E8%BE%BE2.jpeg","thumb":"/assets/thumbs/b0f5b13a81cd78.webp","caption":"高达2"}]},{"id":13,"title":"随想 - 2025/03/16","shortTitle":"随想","date":"2025.03.16","url":"/2025/03/16/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2025-03-16-%E9%9A%8F%E6%83%B3/","group":"生活","images":[{"src":"/assets/images/2025-03-16-%E9%9A%8F%E6%83%B3/%E8%A7%A6%E5%8A%A8%E7%A5%9E%E7%BB%8F%E7%9A%84%E5%AF%86%E7%A0%81.jpeg","thumb":"/assets/thumbs/f4acd89493ec77.webp","caption":"触动神经的密码"}]},{"id":14,"title":"装修记录 - 问题","shortTitle":"装修记录 - 问题","date":"2025.03.02","url":"/2025/03/02/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E9%97%AE%E9%A2%98/","group":"生活","images":[{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E9%97%AE%E9%A2%98/%E5%B7%A8%E5%A4%A7%E7%9A%84%E6%A8%AA%E6%A2%81%E6%A8%AA%E5%9C%A8%E4%BA%86%E6%88%91%E7%9A%84%E5%BF%83%E4%B8%8A.png","thumb":"/assets/thumbs/acfc8c99ccdc31.webp","caption":"巨大的横梁横在了我的心上"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E9%97%AE%E9%A2%98/%E5%8F%AA%E8%83%BD%E8%AF%B4%E6%95%88%E6%9E%9C%E8%BF%98%E5%8F%AF%E4%BB%A5.png","thumb":"/assets/thumbs/f993221fa9c16f.webp","caption":"只能说效果还可以"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E9%97%AE%E9%A2%98/%E7%87%83%E6%B0%94%E6%94%B9%E7%AE%A1%E6%96%B9%E6%A1%88.png","thumb":"/assets/thumbs/07531d33f46ed9.webp","caption":"燃气改管方案"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E9%97%AE%E9%A2%98/%E8%B5%A0%E9%80%81%E5%8C%BA%E5%9F%9F%E9%98%B3%E5%8F%B0%E5%B0%81%E7%AA%97.jpeg","thumb":"/assets/thumbs/7f32fced05f421.webp","caption":"赠送区域阳台封窗"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E9%97%AE%E9%A2%98/%E5%B0%81%E7%AA%97%E6%95%88%E6%9E%9C.jpeg","thumb":"/assets/thumbs/8350b85ccf917a.webp","caption":"封窗效果"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E9%97%AE%E9%A2%98/%E8%AE%BE%E8%AE%A1%E6%80%9D%E8%B7%AF-%E7%83%9F%E9%81%93%E9%97%AE%E9%A2%98.png","thumb":"/assets/thumbs/d56e9b2a67abab.webp","caption":"烟道问题"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E9%97%AE%E9%A2%98/%E9%92%BB%E5%AD%94.jpeg","thumb":"/assets/thumbs/524fe511fe5655.webp","caption":"钻孔那天专门请假"}]},{"id":15,"title":"装修记录 - 选材","shortTitle":"装修记录 - 选材","date":"2025.03.02","url":"/2025/03/02/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E9%80%89%E6%9D%90/","group":"生活","images":[{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E9%80%89%E6%9D%90/%E6%9C%A8%E5%9C%B0%E6%9D%BF%E9%80%9A%E9%93%BA%E6%95%88%E6%9E%9C.jpeg","thumb":"/assets/thumbs/9e32cbe5646143.webp","caption":"木地板通铺效果"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E9%80%89%E6%9D%90/%E4%B8%AD%E5%A4%AE%E7%A9%BA%E8%B0%83%E8%B5%B0%E7%AE%A11.jpeg","thumb":"/assets/thumbs/668f8a28be4717.webp","caption":"布满全屋的蓝色中央空调走管"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E9%80%89%E6%9D%90/%E4%B8%AD%E5%A4%AE%E7%A9%BA%E8%B0%83%E8%B5%B0%E7%AE%A12.jpeg","thumb":"/assets/thumbs/400a879de30813.webp","caption":"小小卧室空调的管也非常多"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E9%80%89%E6%9D%90/%E6%8E%A8%E6%8B%89%E9%97%A8.jpeg","thumb":"/assets/thumbs/569a09b72e05de.webp","caption":"极窄边框联动推拉门"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E9%80%89%E6%9D%90/%E8%89%BA%E6%9C%AF%E6%BC%86%E6%9C%BA%E7%90%86.jpeg","thumb":"/assets/thumbs/34d898183e1472.webp","caption":"艺术漆机理 - 1"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E9%80%89%E6%9D%90/%E8%89%BA%E6%9C%AF%E6%BC%86%E6%9C%BA%E7%90%862.jpeg","thumb":"/assets/thumbs/a485a611c79455.webp","caption":"艺术漆机理 - 2"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E9%80%89%E6%9D%90/%E8%B8%A2%E8%84%9A%E7%BA%BF%E6%95%88%E6%9E%9C.jpeg","thumb":"/assets/thumbs/b000ea5659db1a.webp","caption":"踢脚线效果"}]},{"id":16,"title":"装修记录 - 设计","shortTitle":"装修记录 - 设计","date":"2025.03.02","url":"/2025/03/02/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/","group":"生活","images":[{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/%E5%8E%9F%E5%A7%8B%E5%B8%83%E5%B1%80%E5%9B%BE.png","thumb":"/assets/thumbs/c4491480b5de11.webp","caption":"原始结构图"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/%E8%AE%BE%E8%AE%A1%E6%80%9D%E8%B7%AF.png","thumb":"/assets/thumbs/674af60206703a.webp","caption":"初步设计思路"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/%E5%8A%A8%E9%9D%99%E5%88%86%E5%8C%BA.png","thumb":"/assets/thumbs/98017b5afa167f.webp","caption":"动静分区"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/%E6%A5%BC%E6%A2%AF%E8%AE%BE%E8%AE%A1.png","thumb":"/assets/thumbs/c1c1c252e81bb0.webp","caption":"楼梯设计"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/%E6%9F%90%E5%A4%A9%E6%99%9A%E4%B8%8A%E7%9A%84%E5%B7%A5%E5%9C%B0.jpeg","thumb":"/assets/thumbs/a40fe435bf7f3a.webp","caption":"某天晚上的工地"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/%E6%9F%90%E5%A4%A9%E6%97%A9%E4%B8%8A%E7%9A%84%E5%B7%A5%E5%9C%B0.jpeg","thumb":"/assets/thumbs/e0c6c009c76945.webp","caption":"某天早上的工地"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/%E5%AE%B6%E6%94%BF%E5%8C%BA%E8%AE%BE%E8%AE%A1.png","thumb":"/assets/thumbs/19fe0e66c486bd.webp","caption":"家政区设计"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/%E8%AE%BE%E8%AE%A1%E6%80%9D%E8%B7%AF-%E9%98%B3%E5%8F%B0%E5%A2%99%E7%A7%BB%E4%BD%8D%E5%89%8D.png","thumb":"/assets/thumbs/53fa0cae72dfc3.webp","caption":"生活阳台优化 - 前"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/%E8%AE%BE%E8%AE%A1%E6%80%9D%E8%B7%AF-%E9%98%B3%E5%8F%B0%E5%A2%99%E7%A7%BB%E4%BD%8D%E5%90%8E.png","thumb":"/assets/thumbs/b6065474e9b419.webp","caption":"生活阳台优化 - 后"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/%E8%AE%BE%E8%AE%A1%E6%80%9D%E8%B7%AF-%E4%B8%BB%E5%8D%A7%E4%BC%98%E5%8C%96%E5%89%8D.png","thumb":"/assets/thumbs/4804c7c9703711.webp","caption":"主卧优化前"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/%E8%AE%BE%E8%AE%A1%E6%80%9D%E8%B7%AF-%E4%B8%BB%E5%8D%A7%E4%BC%98%E5%8C%96%E5%90%8E.png","thumb":"/assets/thumbs/d1f40b7dffd081.webp","caption":"主卧优化后"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/%E8%AE%BE%E8%AE%A1%E6%80%9D%E8%B7%AF-%E5%90%8A%E9%A1%B6%E8%AE%BE%E8%AE%A1.png","thumb":"/assets/thumbs/8fb69329578b31.webp","caption":"综合吊顶图"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/%E7%BB%BC%E5%90%88%E5%A4%A9%E8%8A%B1%E5%9B%BE.png","thumb":"/assets/thumbs/a5ea78c34d4544.webp","caption":"综合吊顶图 - 详细"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/%E5%AE%B6%E6%94%BF%E5%8C%BA%E5%90%8A%E9%A1%B6%E5%8E%9F%E5%9B%A0.jpeg","thumb":"/assets/thumbs/9ab82f48866f03.webp","caption":"家政区原天花，梁的高度都不太一致"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/%E6%B0%B4%E7%94%B51.jpeg","thumb":"/assets/thumbs/2cb65c0ef8778c.webp","caption":"客厅区域水电"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/%E6%B0%B4%E7%94%B52.jpeg","thumb":"/assets/thumbs/11495f46afb66f.webp","caption":"厨房区域水电"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/%E6%B0%B4%E7%94%B53.jpeg","thumb":"/assets/thumbs/b3558c222b33be.webp","caption":"家政区域水电"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/%E6%B0%B4%E7%94%B54.jpeg","thumb":"/assets/thumbs/ddeac5b658679d.webp","caption":"主卧水电"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/%E8%AE%BE%E8%AE%A1%E6%80%9D%E8%B7%AF-%E6%94%B6%E7%BA%B3%E8%AE%BE%E8%AE%A1.png","thumb":"/assets/thumbs/fbe4c7e775d67e.webp","caption":"收纳设计"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/%E5%B9%B3%E9%9D%A2%E5%B8%83%E7%BD%AE%E5%9B%BE.png","thumb":"/assets/thumbs/3efb7399836fb9.webp","caption":"最终平面布置图"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/%E7%99%BD%E6%A8%A11.png","thumb":"/assets/thumbs/7d0498eed1e515.webp","caption":"白模效果图 - 1"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/%E7%99%BD%E6%A8%A12.png","thumb":"/assets/thumbs/b1fed41fd83e97.webp","caption":"白模效果图 - 2"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/blender1.png","thumb":"/assets/thumbs/d7ac1b5f50924c.webp","caption":"blender 效果图 - 1"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/blender2.png","thumb":"/assets/thumbs/02062906a93ce3.webp","caption":"blender 效果图 - 2"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/%E6%95%88%E6%9E%9C%E5%9B%BE-%E5%85%A5%E6%88%B7.png","thumb":"/assets/thumbs/6165f1e98ef8ca.webp","caption":"入户效果图"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/%E6%95%88%E6%9E%9C%E5%9B%BE-%E5%AE%A2%E5%8E%85.png","thumb":"/assets/thumbs/e2a89d29645c8d.webp","caption":"客厅效果图"},{"src":"/assets/images/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E8%AE%BE%E8%AE%A1/%E6%95%88%E6%9E%9C%E5%9B%BE-%E9%A4%90%E5%8E%85.png","thumb":"/assets/thumbs/178e6c39a61853.webp","caption":"餐厅效果图"}]},{"id":17,"title":"澳门之行","shortTitle":"澳门之行","date":"2012.11.10","url":"/2012/11/10/life/2012-11-10-%E6%BE%B3%E9%97%A8%E4%B9%8B%E8%A1%8C/","group":"旅行","images":[{"src":"/assets/images/2012-11-10-%E6%BE%B3%E9%97%A8%E4%B9%8B%E8%A1%8C/1.png","thumb":"/assets/thumbs/412924ca1379f5.webp","caption":""},{"src":"/assets/images/2012-11-10-%E6%BE%B3%E9%97%A8%E4%B9%8B%E8%A1%8C/2.png","thumb":"/assets/thumbs/27317bd33c24ae.webp","caption":""},{"src":"/assets/images/2012-11-10-%E6%BE%B3%E9%97%A8%E4%B9%8B%E8%A1%8C/3.png","thumb":"/assets/thumbs/7b576d03543bc3.webp","caption":""},{"src":"/assets/images/2012-11-10-%E6%BE%B3%E9%97%A8%E4%B9%8B%E8%A1%8C/4.png","thumb":"/assets/thumbs/73b082173159c9.webp","caption":""},{"src":"/assets/images/2012-11-10-%E6%BE%B3%E9%97%A8%E4%B9%8B%E8%A1%8C/5.png","thumb":"/assets/thumbs/f5cbbeabb029b3.webp","caption":""},{"src":"/assets/images/2012-11-10-%E6%BE%B3%E9%97%A8%E4%B9%8B%E8%A1%8C/6.png","thumb":"/assets/thumbs/9e33948cddef91.webp","caption":""},{"src":"/assets/images/2012-11-10-%E6%BE%B3%E9%97%A8%E4%B9%8B%E8%A1%8C/7.png","thumb":"/assets/thumbs/7dc9ef1e07269b.webp","caption":""},{"src":"/assets/images/2012-11-10-%E6%BE%B3%E9%97%A8%E4%B9%8B%E8%A1%8C/9.png","thumb":"/assets/thumbs/67dbce381eb929.webp","caption":""},{"src":"/assets/images/2012-11-10-%E6%BE%B3%E9%97%A8%E4%B9%8B%E8%A1%8C/8.png","thumb":"/assets/thumbs/4313dd8fb12f8c.webp","caption":""},{"src":"/assets/images/2012-11-10-%E6%BE%B3%E9%97%A8%E4%B9%8B%E8%A1%8C/10.png","thumb":"/assets/thumbs/4b0da8614bae40.webp","caption":""}]}]</script>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

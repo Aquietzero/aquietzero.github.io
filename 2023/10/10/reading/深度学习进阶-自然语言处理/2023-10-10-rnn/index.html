@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RNN — NullSpace</title>
+  <meta name="description" content="概率和语言模型 语言模型 语言模型（language model） 给出了单词序列发生的概率。考虑由 m 个单词 w 1, \dots, w m 构成的句子，将单词按 w 1, \dots, w m 的顺序出现的概率记为 P(w 1, \dots, w m)。使用后验概率可以将这个联合概率分解为 这个模型有时候也称为 条件语言模型（conditional language model） 。 语言模…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2023/10/10/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-10-10-rnn/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="RNN — NullSpace" />
+  <meta property="og:description" content="概率和语言模型 语言模型 语言模型（language model） 给出了单词序列发生的概率。考虑由 m 个单词 w 1, \dots, w m 构成的句子，将单词按 w 1, \dots, w m 的顺序出现的概率记为 P(w 1, \dots, w m)。使用后验概率可以将这个联合概率分解为 这个模型有时候也称为 条件语言模型（conditional language model） 。 语言模…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2023/10/10/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-10-10-rnn/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Reading/">Reading</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2023-10-10T00:00:00.000Z">2023.10.10</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.9k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 6 分钟</span>
+      </div>
+      <h1 class="article-title">RNN</h1>
+    </header>
+
+    <div class="prose post-body">
+      <h1 id="概率和语言模型">概率和语言模型</h1>
+<h2 id="语言模型">语言模型</h2>
+<p><strong>语言模型（language model）</strong>给出了单词序列发生的概率。考虑由 <span class="math-inline">$m$</span> 个单词 <span class="math-inline">$w_1, \dots, w_m$</span> 构成的句子，将单词按 <span class="math-inline">$w_1, \dots, w_m$</span> 的顺序出现的概率记为 <span class="math-inline">$P(w_1, \dots, w_m)$</span>。使用后验概率可以将这个联合概率分解为</p>
+<div class="math-display">$$
+p(w_1, \dots, w_m) = \prod^m_{t = 1} P(w_t | w_1, \dots, w_{t - 1})
+$$</div>
+<p>这个模型有时候也称为<strong>条件语言模型（conditional language model）</strong>。</p>
+<p><img src="/assets/images/2023-10-10-RNN/%E6%9D%A1%E4%BB%B6%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B.png" alt="语言模型中的后验概率:若以第 t 个单词为目标词，则第 t 个单词左侧的全部单词 构成上下文(条件)" loading="lazy"></p>
+<p>语言模型中的后验概率:若以第 t 个单词为目标词，则第 t 个单词左侧的全部单词 构成上下文(条件)</p>
+<h1 id="rnn">RNN</h1>
+<p><strong>RNN（Recurrent Neural Network）</strong>为循环神经网络。与 CBOW 的最大区别在于，CBOW 会受到上下文大小的限制，如果窗口大小无法覆盖上下文，将无法进行正确的推理。但是通过 RNN 可以做到这点。</p>
+<h2 id="rnn-的循环结构">RNN 的循环结构</h2>
+<p>RNN 的特征就在于拥有一个环路，这个环路可以使数据不断循环。通过数据的循环，RNN 一边记住过去的数据，一边更新到最新的数据。</p>
+<p><img src="/assets/images/2023-10-10-RNN/%E7%A4%BA%E6%84%8F%E5%9B%BE%E6%96%B9%E5%BC%8F%E6%94%B9%E5%8F%98.png" alt="将层从左向右的方向改为从下往上" loading="lazy"></p>
+<p>将层从左向右的方向改为从下往上</p>
+<p><img src="/assets/images/2023-10-10-RNN/%E5%BE%AA%E7%8E%AF%E5%B1%82%E5%B1%95%E5%BC%80.png" alt="" loading="lazy"></p>
+<p>将循环层展开。虽然展开为多个独立的单元，但是这些单元组成一个整体的层。上面的计算可以表示为</p>
+<div class="math-display">$$
+\textbf{h}_t = \tanh(\textbf{h}_{t - 1} \textbf{W}_h + \textbf{x}_t \textbf{W}_x + \textbf{b})
+$$</div>
+<p>其中，<span class="math-inline">$\textbf{W}_x$</span> 将输入 <span class="math-inline">$\textbf{x}$</span> 转化为输出 <span class="math-inline">$\textbf{h}$</span>，而 <span class="math-inline">$\textbf{W}_h$</span> 将前一个 RNN 层的输出转化为当前时刻的输出。RNN 的 <span class="math-inline">$\textbf{h}$</span> 存储状态，时间每前进一步，它就以上式被更新。有时候这个状态被称为<strong>隐藏状态（hidden state）</strong>。</p>
+<h2 id="rnn-的反向传播">RNN 的反向传播</h2>
+<p>将 RNN 展开后，就可以看成是普通 的神经网络，因此常规的反向传播也能在 RNN 内进行。因为这是基于时间的，所以有时候被称为<strong>基于时间的反向传播（Backpropagation Through Time，BPTT）</strong>。</p>
+<p><img src="/assets/images/2023-10-10-RNN/%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD.png" alt="" loading="lazy"></p>
+<aside class="editorial-aside"><p>💡 要基于 BPTT 求梯度，必须在内存中保存各个时刻的 RNN 层的中间数据。因此，随着时序数据变长，计算机的内存使用量(不仅仅是计算量)也会增加。</p>
+</aside>
+<p>在处理长时序数据时，通常的做法是将网络连接截成适当的长度。具体来说，就是将时间轴方向上过长的网络在合适的位置进行截断，从而创建多个小型网络，然后对截出来的小型网络执行误差反向传播，这个方法称为<strong>截断 BPTT（Truncated BPTT）</strong>。</p>
+<p>需要注意的是，虽然反向传播的链接被截断，但是正向传播的链接不会。</p>
+<p><img src="/assets/images/2023-10-10-RNN/bptt.png" alt="" loading="lazy"></p>
+<p>在适当位置截断反向传播的连接。这里，将反向传播的连接中的某一段 RNN 层 称为“块”(块的背景为灰色)</p>
+<p><img src="/assets/images/2023-10-10-RNN/bptt%E5%AD%A6%E4%B9%A0%E9%A1%BA%E5%BA%8F.png" alt="" loading="lazy"></p>
+<p>可以注意到，即使分成了区块，正向传播的时候还是需要前一个区块的输出作为输入的，即 <span class="math-inline">$\textbf{h}_9$</span> 和 <span class="math-inline">$\textbf{h}_{19}$</span>，也就是说正向传播是不会截断的，但是对于反向传播来说，只会单纯在块内进行。</p>
+<h2 id="truncated-bptt-的-mini-batch-学习">Truncated BPTT 的 mini-batch 学习</h2>
+<p>假设有长度为 1000 的时序数据，以时间长度为 10 为单位进行截断，如果要进行批次为 2 的学习，则需要平移批次数据。第一批由第 1 笔样本开始按顺序输入，第二批由第 501 笔数据开始顺序输入。</p>
+<p><img src="/assets/images/2023-10-10-RNN/bptt-mini-batch.png" alt="在进行 mini-batch 学习时，在各批次(各样本)中平移输入数据的开始位置" loading="lazy"></p>
+<p>在进行 mini-batch 学习时，在各批次(各样本)中平移输入数据的开始位置</p>
+<h1 id="rnn-的实现">RNN 的实现</h1>
+<p>考虑到 Truncated BPTT，只需要创建一个在水平方向上长度固定的网络序列即可，RNN 的展开图如下所示。</p>
+<p><img src="/assets/images/2023-10-10-RNN/rnn-%E5%B1%95%E5%BC%80%E5%9B%BE.png" alt="" loading="lazy"></p>
+<p>其中长度为 <span class="math-inline">$T$</span>，也就是隐藏状态有 <span class="math-inline">$T$</span> 个。将其整合为一个层，有</p>
+<p><img src="/assets/images/2023-10-10-RNN/rnn%E5%B1%82.png" alt="" loading="lazy"></p>
+<p>其中处理单步的层称为 <strong>RNN 层</strong>，一次处理 <span class="math-inline">$T$</span> 步的层称为 <strong>Time RNN 层</strong>。</p>
+<h2 id="rnn-层">RNN 层</h2>
+<p>单步处理的正向传播表达式为</p>
+<div class="math-display">$$
+\textbf{h}_t = \tanh(\textbf{h}_{t - 1} \textbf{W}_h + \textbf{x}_t \textbf{W}_x + \textbf{b})
+$$</div>
+<p>数据以 mini-batch 的形式流入，因此，<span class="math-inline">$\textbf{x}_t$</span> 和 <span class="math-inline">$\textbf{h}_t$</span> 在行方向上保存各样本数据。假设批大小为 <span class="math-inline">$N$</span>，输入向量的维数为 <span class="math-inline">$D$</span>，隐藏向量的维数是 <span class="math-inline">$H$</span>，则矩阵形状关系如下</p>
+<p><img src="/assets/images/2023-10-10-RNN/rnn%E5%BD%A2%E7%8A%B6%E6%A3%80%E6%9F%A5.png" alt="" loading="lazy"></p>
+<p>上图省略了偏置。RNN 层的反向传播如下图所示</p>
+<p><img src="/assets/images/2023-10-10-RNN/rnn%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD.png" alt="" loading="lazy"></p>
+<p>RNN 层的实现如下</p>
+<div class="code-block" data-lang="python"><div class="code-block-header"><span class="code-lang">python</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-python"><span class="hljs-keyword">class</span> <span class="hljs-title class_">RNN</span>:
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self, Wx, Wh, b</span>):
+        <span class="hljs-variable language_">self</span>.<span class="hljs-property">params</span> = [Wx, Wh, b]
+        <span class="hljs-variable language_">self</span>.<span class="hljs-property">grads</span> = [np.<span class="hljs-title function_ invoke__">zeros_like</span>(Wx), np.<span class="hljs-title function_ invoke__">zeros_like</span>(Wh), np.<span class="hljs-title function_ invoke__">zeros_like</span>(b)]
+        <span class="hljs-variable language_">self</span>.<span class="hljs-property">cache</span> = <span class="hljs-literal">None</span>
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">forward</span>(<span class="hljs-params">self, x, h_prev</span>):
+        Wx, Wh, b = <span class="hljs-variable language_">self</span>.<span class="hljs-property">params</span>
+        t = np.<span class="hljs-title function_ invoke__">dot</span>(h_prev, Wh) + np.<span class="hljs-title function_ invoke__">dot</span>(x, Wx) + b
+        h_next = np.<span class="hljs-title function_ invoke__">tanh</span>(t)
+
+        <span class="hljs-variable language_">self</span>.<span class="hljs-property">cache</span> = (x, h_prev, h_next)
+        <span class="hljs-keyword">return</span> h_next
+
+        <span class="hljs-keyword">def</span> <span class="hljs-title function_">backward</span>(<span class="hljs-params">self, dh_next</span>):
+            Wx, Wh, b = <span class="hljs-variable language_">self</span>.<span class="hljs-property">params</span>
+            x, h_prev, h_next = <span class="hljs-variable language_">self</span>.<span class="hljs-property">cache</span>
+
+            dt = dh_next * (<span class="hljs-number">1</span> - h_next ** <span class="hljs-number">2</span>)
+            db = np.<span class="hljs-title function_ invoke__">sum</span>(dt, axis=<span class="hljs-number">0</span>)
+            dWh = np.<span class="hljs-title function_ invoke__">dot</span>(h_prev.<span class="hljs-property">T</span>, dt)
+            dh_prev = np.<span class="hljs-title function_ invoke__">dot</span>(dt, Wh.<span class="hljs-property">T</span>)
+            dWx = np.<span class="hljs-title function_ invoke__">dot</span>(x.<span class="hljs-property">T</span>, dt)
+            dx = np.<span class="hljs-title function_ invoke__">dot</span>(dt, Wx.<span class="hljs-property">T</span>)
+
+            <span class="hljs-variable language_">self</span>.<span class="hljs-property">grad</span>s[<span class="hljs-number">0</span>][...] = dWx
+            <span class="hljs-variable language_">self</span>.<span class="hljs-property">grad</span>s[<span class="hljs-number">1</span>][...] = dWh
+            <span class="hljs-variable language_">self</span>.<span class="hljs-property">grad</span>s[<span class="hljs-number">2</span>][...] = db
+
+            <span class="hljs-keyword">return</span> dx, dh_prev
+</code></pre></div>
+<h2 id="time-rnn-层">Time RNN 层</h2>
+<p>Time RNN 层由 <span class="math-inline">$T$</span> 个 RNN 层链接起来，RNN 层的隐藏状态 <span class="math-inline">$\textbf{h}$</span> 保存在成员变量中。</p>
+<p><img src="/assets/images/2023-10-10-RNN/time-rnn.png" alt="" loading="lazy"></p>
+<p>Time RNN 层分有状态和无状态，有状态表示维持 Time RNN 层的隐藏状态，也就是说，无论时序数据多长，Time RNN 层的正向传播都可以不中断地进行。而当其为无状态时，每次调用 Time RNN 的 <code>forward</code>，都会将第一个 RNN 层的隐藏状态初始化为零矩阵。</p>
+<p>Time RNN 层的反向传播如下所示</p>
+<p><img src="/assets/images/2023-10-10-RNN/time-rnn-%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD.png" alt="" loading="lazy"></p>
+<p>第 <span class="math-inline">$t$</span> 个 RNN 层的反向传播</p>
+<p><img src="/assets/images/2023-10-10-RNN/t-trnn-%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD.png" alt="" loading="lazy"></p>
+<h2 id="time-rnn-层的实现">Time RNN 层的实现</h2>
+<p>Time RNN 层由多个 RNN 层堆叠而成。Time RNN 层会将最后一个 RNN 层的输出作为隐藏状态记录下来。如果 Time RNN 层被设置为无状态，则每次向前传播的时候，这个隐藏状态都会重置为 0，否则则会一直保存这个隐藏状态。</p>
+<div class="code-block" data-lang="python"><div class="code-block-header"><span class="code-lang">python</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-python"><span class="hljs-keyword">class</span> <span class="hljs-title class_">TimeRNN</span>:
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self, Wx, Wh, b, stateful=<span class="hljs-literal">False</span></span>):
+        <span class="hljs-variable language_">self</span>.<span class="hljs-property">params</span> = [Wx, Wh, b]
+        <span class="hljs-variable language_">self</span>.<span class="hljs-property">grads</span> = [
+            np.<span class="hljs-title function_ invoke__">zeros_like</span>(Wx),
+            np.<span class="hljs-title function_ invoke__">zeros_like</span>(Wh),
+            np.<span class="hljs-title function_ invoke__">zeros_like</span>(b),
+        ]
+        <span class="hljs-comment"># save internal RNN layers</span>
+        <span class="hljs-variable language_">self</span>.<span class="hljs-property">layers</span> = <span class="hljs-literal">None</span>
+        <span class="hljs-comment"># h is the hidden state of the last RNN layer</span>
+        <span class="hljs-variable language_">self</span>.<span class="hljs-property">h</span>, <span class="hljs-variable language_">self</span>.<span class="hljs-property">dh</span> = <span class="hljs-literal">None</span>, <span class="hljs-literal">None</span>
+        <span class="hljs-variable language_">self</span>.<span class="hljs-property">stateful</span> = stateful
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">set_state</span>(<span class="hljs-params">self, h</span>):
+        <span class="hljs-variable language_">self</span>.<span class="hljs-property">h</span> = h
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">reset_state</span>(<span class="hljs-params">self</span>):
+        <span class="hljs-variable language_">self</span>.<span class="hljs-property">h</span> = <span class="hljs-literal">None</span>
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">forward</span>(<span class="hljs-params">self, xs</span>):
+        Wx, Wh, b = <span class="hljs-variable language_">self</span>.<span class="hljs-property">params</span>
+        N, T, D = xs.<span class="hljs-property">shape</span>
+        D, H = Wx.<span class="hljs-property">shape</span>
+
+        <span class="hljs-variable language_">self</span>.<span class="hljs-property">layers</span> = []
+        hs = np.<span class="hljs-title function_ invoke__">empty</span>((N, T, H), dtype=<span class="hljs-string">&#x27;f&#x27;</span>)
+
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> <span class="hljs-variable language_">self</span>.<span class="hljs-property">stateful</span> <span class="hljs-keyword">or</span> <span class="hljs-variable language_">self</span>.<span class="hljs-property">h</span> <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span>:
+            <span class="hljs-variable language_">self</span>.<span class="hljs-property">h</span> = np.<span class="hljs-title function_ invoke__">zeros</span>((N, H), dtype=<span class="hljs-string">&#x27;f&#x27;</span>)
+
+        <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(T):
+            layer = RNN(*<span class="hljs-variable language_">self</span>.<span class="hljs-property">params</span>)
+            <span class="hljs-variable language_">self</span>.<span class="hljs-property">h</span> = layer.<span class="hljs-title function_ invoke__">forward</span>(xs[:, t, :], <span class="hljs-variable language_">self</span>.<span class="hljs-property">h</span>)
+            hs[:, t, :] = <span class="hljs-variable language_">self</span>.<span class="hljs-property">h</span>
+            <span class="hljs-variable language_">self</span>.<span class="hljs-property">layers</span>.<span class="hljs-title function_ invoke__">append</span>(layer)
+
+        <span class="hljs-keyword">return</span> hs
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">backward</span>(<span class="hljs-params">self, dhs</span>):
+        Wx, Wh, b = <span class="hljs-variable language_">self</span>.<span class="hljs-property">params</span>
+        N, T, H = dhs.<span class="hljs-property">shape</span>
+        D, H = Wx.<span class="hljs-property">shape</span>
+
+        dxs = np.<span class="hljs-title function_ invoke__">empty</span>((N, T, D), dtype=<span class="hljs-string">&#x27;f&#x27;</span>)
+        dh = <span class="hljs-number">0</span>
+        grads = [<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>]
+
+        <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> <span class="hljs-built_in">reversed</span>(<span class="hljs-built_in">range</span>(T)):
+            layer = <span class="hljs-variable language_">self</span>.<span class="hljs-property">layer</span>s[t]
+            <span class="hljs-comment"># 求和后的梯度 dxs[:, t, :] = dx</span>
+            dx, dh = layer.<span class="hljs-title function_ invoke__">backward</span>(dhs[:, t, :] + dh)
+            <span class="hljs-keyword">for</span> i, grad <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(layer.<span class="hljs-property">grads</span>):
+                grads[i] += grad
+
+        <span class="hljs-keyword">for</span> i, grad <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(grads):
+            <span class="hljs-variable language_">self</span>.<span class="hljs-property">grad</span>s[i][...] = grad
+        
+        <span class="hljs-variable language_">self</span>.<span class="hljs-property">dh</span> = dh
+        <span class="hljs-keyword">return</span> dxs
+</code></pre></div>
+<h1 id="处理时序数据的层">处理时序数据的层</h1>
+<p>根据已经实现的 RNN 层和整体处理时序数据的 Time RNN 层，可以实现基于 RNN 的语言模型。基于 RNN 的语言模型称为 <strong>RNNLM</strong>。</p>
+<h2 id="rnnlm-全貌图">RNNLM 全貌图</h2>
+<p>左图为 RNNLM 的层结构，右图是基于时间轴的展开网络。</p>
+<p><img src="/assets/images/2023-10-10-RNN/rnnlm.png" alt="" loading="lazy"></p>
+<p>向上面的网络输入“you say goodbye and i say hello”，可以得到</p>
+<p><img src="/assets/images/2023-10-10-RNN/rnnlm-example.png" alt="" loading="lazy"></p>
+<p>通过实现各个层的 Time 版本，可以组合为整体的时序神经网络。</p>
+<p><img src="/assets/images/2023-10-10-RNN/%E6%95%B4%E5%90%88%E6%95%B4%E4%BD%93rnn.png" alt="" loading="lazy"></p>
+<h2 id="time-层的实现">Time 层的实现</h2>
+<h1 id="rnnlm-的学习和评价">RNNLM 的学习和评价</h1>
+<p>RNNLM 的架构如右图所示，主要是将上面提到的各个层转化为支持时序数据的实现然后堆叠起来。</p>
+<p>其中 <code>TimeEmbedding</code> 学习单词的分布式权重，<code>TimeRNN</code> 学习输入的时序特征，<code>TimeAffine</code> 则将输出整合，方便最后的 <code>TimeSoftmax</code> 计算概率以及误差。</p>
+<p>语言模型基于给定的已经出现的单词输出将要出现的单词的概率分布。<strong>困惑度（perplexity）</strong>常被用作评价语言模型的预测性能的指标。</p>
+<p>简单地说，困惑度是概率的倒数，困惑度越低越好。由于概率最高为 1，所以困惑度最低就是 1 了。这个值可以看成是<strong>分叉度</strong>。当困惑度为 1 的时候，分叉度就是 1，意味着下一个可能出现的单词的候选个数位 1。如果概率是 0.25，就意味着困惑度为 4，意味着候选单词有 4 个了。</p>
+<img style="display: float; width: 50%" src="/assets/images/2023-10-10-RNN/time-rnn-学习评价.png">
+<aside class="editorial-aside"><p>💡 好的模型困惑度小，能够以高概率预测正确的单词。</p>
+</aside>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">#深度学习</a><a class="tag-inline" href="/tags/%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/">#自然语言处理</a><a class="tag-inline" href="/tags/RNN/">#RNN</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2023/09/25/reading/grokking-deep-reinforcement-learning/2023-09-25-more-stable-value-based-methods/"><span class="pager-dir">← 上一篇</span><span class="pager-title">More stable value-based methods</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2023/10/10/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-10-12-gated-rnn/"><span class="pager-dir">下一篇 →</span><span class="pager-title">Gated RNN</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2023/08/05/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/index/">
+          <span class="related-date">2023.08.05</span>
+          <span class="related-title">深度学习进阶-自然语言处理</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/08/05/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-08-05-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E4%B8%8E%E5%8D%95%E8%AF%8D%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E8%A1%A8%E7%A4%BA/">
+          <span class="related-date">2023.08.05</span>
+          <span class="related-title">自然语言与单词的分布式表示</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/08/07/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-08-07-word2vec/">
+          <span class="related-date">2023.08.07</span>
+          <span class="related-title">word2vec</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/10/10/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-10-12-gated-rnn/">
+          <span class="related-date">2023.10.10</span>
+          <span class="related-title">Gated RNN</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/10/12/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-10-12-attention/">
+          <span class="related-date">2023.10.12</span>
+          <span class="related-title">Attention</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2025/03/25/computer/AI%E5%AD%A6%E4%B9%A0/%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B/">
+          <span class="related-date">2025.03.25</span>
+          <span class="related-title">AI学习时间 02 - 大语言模型</span>
+          <span class="related-cat">AI</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2023/10/10/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-10-10-rnn/" data-page-id="2023/10/10/reading/深度学习进阶-自然语言处理/2023-10-10-rnn/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 14</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#概率和语言模型">概率和语言模型</a></li>
+<li class="toc-item toc-depth-1"><a href="#语言模型">语言模型</a></li>
+<li class="toc-item toc-depth-0"><a href="#rnn">RNN</a></li>
+<li class="toc-item toc-depth-1"><a href="#rnn-的循环结构">RNN 的循环结构</a></li>
+<li class="toc-item toc-depth-1"><a href="#rnn-的反向传播">RNN 的反向传播</a></li>
+<li class="toc-item toc-depth-1"><a href="#truncated-bptt-的-mini-batch-学习">Truncated BPTT 的 mini-batch 学习</a></li>
+<li class="toc-item toc-depth-0"><a href="#rnn-的实现">RNN 的实现</a></li>
+<li class="toc-item toc-depth-1"><a href="#rnn-层">RNN 层</a></li>
+<li class="toc-item toc-depth-1"><a href="#time-rnn-层">Time RNN 层</a></li>
+<li class="toc-item toc-depth-1"><a href="#time-rnn-层的实现">Time RNN 层的实现</a></li>
+<li class="toc-item toc-depth-0"><a href="#处理时序数据的层">处理时序数据的层</a></li>
+<li class="toc-item toc-depth-1"><a href="#rnnlm-全貌图">RNNLM 全貌图</a></li>
+<li class="toc-item toc-depth-1"><a href="#time-层的实现">Time 层的实现</a></li>
+<li class="toc-item toc-depth-0"><a href="#rnnlm-的学习和评价">RNNLM 的学习和评价</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

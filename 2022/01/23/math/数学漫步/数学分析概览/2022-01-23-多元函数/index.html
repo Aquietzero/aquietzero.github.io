@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>多元函数 — NullSpace</title>
+  <meta name="description" content="这部分对一元函数的各定理进行推广重述。并加入多元函数的集合基础，以及推广时候需要注意的地方。 基本概念 集合相关概念 下面简略给出集合相关的定义，更严格的定义在拓扑方面的总结里给出。 邻域 在不同上下文里，对邻域的概念定义可能会有所不同，直观上来说，对于 n 维空间中的某个点 M(x 1, x 2, \cdots, x n)，其邻域就是其附近的区域，这样的区域可以是不规则的，比如： 也可以是规则的…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2022/01/23/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2022-01-23-%E5%A4%9A%E5%85%83%E5%87%BD%E6%95%B0/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="多元函数 — NullSpace" />
+  <meta property="og:description" content="这部分对一元函数的各定理进行推广重述。并加入多元函数的集合基础，以及推广时候需要注意的地方。 基本概念 集合相关概念 下面简略给出集合相关的定义，更严格的定义在拓扑方面的总结里给出。 邻域 在不同上下文里，对邻域的概念定义可能会有所不同，直观上来说，对于 n 维空间中的某个点 M(x 1, x 2, \cdots, x n)，其邻域就是其附近的区域，这样的区域可以是不规则的，比如： 也可以是规则的…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2022/01/23/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2022-01-23-%E5%A4%9A%E5%85%83%E5%87%BD%E6%95%B0/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Math/">Math</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2022-01-23T00:00:00.000Z">2022.01.23</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.3k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 4 分钟</span>
+      </div>
+      <h1 class="article-title">多元函数</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>这部分对一元函数的各定理进行推广重述。并加入多元函数的集合基础，以及推广时候需要注意的地方。</p>
+<p><img src="/assets/images/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/%E5%A4%9A%E5%85%83%E5%87%BD%E6%95%B0/%E5%A4%9A%E5%85%83%E5%87%BD%E6%95%B0%E6%A6%82%E5%BF%B5.png" alt="" loading="lazy"></p>
+<h1 id="基本概念">基本概念</h1>
+<h2 id="集合相关概念">集合相关概念</h2>
+<p>下面简略给出集合相关的定义，更严格的定义在拓扑方面的总结里给出。</p>
+<h3 id="邻域">邻域</h3>
+<p>在不同上下文里，对邻域的概念定义可能会有所不同，直观上来说，对于 n 维空间中的某个点 <span class="math-inline">$M(x_1, x_2, \cdots, x_n)$</span>，其邻域就是其附近的区域，这样的区域可以是不规则的，比如：</p>
+<div class="math-display">$$
+\{ M&#39;(x&#39;_1, x&#39;_2, \cdots, x&#39;_n) | x&#39;_i \in (x_i - \delta_i, x_i + \delta_i), i \in [1, n], \delta_i \in \mathbb{R} \}
+$$</div>
+<p>也可以是规则的立方体，</p>
+<div class="math-display">$$
+\{ M&#39;(x&#39;_1, x&#39;_2, \cdots, x&#39;_n) | x&#39;_i \in (x_i - \delta, x_i + \delta), i \in [1, n], \delta \in \mathbb{R} \}
+$$</div>
+<p>或者球体</p>
+<div class="math-display">$$
+\{ M&#39;(x&#39;_1, x&#39;_2, \cdots, x&#39;_n) | \sqrt{\sum_{i = 1}^n(x&#39;_i - x_i)^2} &lt; r, i \in [1, n], r \in \mathbb{R} \}
+$$</div>
+<h3 id="内点">内点</h3>
+<p>若点 <span class="math-inline">$M(x_1, x_2, \cdots, x_n)$</span> 连同它充分小的邻域都属于（n 维空间内的）集 <span class="math-inline">$\mathcal{M}$</span>，则称点 <span class="math-inline">$M$</span> 为集 <span class="math-inline">$\mathcal{M}$</span> 的内点。</p>
+<h3 id="聚点">聚点</h3>
+<p>若在点 <span class="math-inline">$M_0$</span> 的任一邻域（不论什么类型）内总包含集 <span class="math-inline">$\mathcal{M}$</span> 中的至少一个异于 <span class="math-inline">$M_0$</span> 的点，则点 <span class="math-inline">$M_0$</span> 为集 <span class="math-inline">$\mathcal{M}$</span> 的聚点。（注意，<span class="math-inline">$M_0$</span> 不一定需要在 <span class="math-inline">$\mathcal{M}$</span> 里的）</p>
+<h3 id="开域">开域</h3>
+<p>完全由内点组成的集称为开域。</p>
+<h3 id="界">界</h3>
+<p>开域的聚点而不属于这个域的点称为其界。</p>
+<h3 id="闭域">闭域</h3>
+<p>开域连同其界称为闭域。</p>
+<p>内点和界点都是聚点，而不属于开集的聚点为边界，开集加边界为闭集。</p>
+<p>注意到，内点存在能完全在开集内的邻域，而非内点不行，界点不可能存在完全包含于开集里的邻域。（可以通过一维闭区间的端点来想象）</p>
+<p><img src="/assets/images/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/%E5%A4%9A%E5%85%83%E5%87%BD%E6%95%B0/%E8%81%9A%E7%82%B9.png" alt="" loading="lazy"></p>
+<h3 id="有界点集">有界点集</h3>
+<p>如果点集 <span class="math-inline">$\mathcal{M}$</span> 全部包含于一个有限邻域内，则称为有界。</p>
+<h3 id="连通域">连通域</h3>
+<p>如果域中的任意两点，可以通过一些连续的折线来连接（而这些折线也在域内），则这个域就称为连通域。</p>
+<h2 id="多元函数定义">多元函数定义</h2>
+<p>设有 <span class="math-inline">$n$</span> 个变量 <span class="math-inline">$x_1, x_2, \cdots, x_n$</span>，它们的协同值可以从 <span class="math-inline">$n$</span> 维空间中的某一点集 <span class="math-inline">$\mathcal{M}$</span> 任意选取，这些变量称为自变量。若用 <span class="math-inline">$M$</span> 表示点 <span class="math-inline">$(x_1, x_2, \cdots, x_n)$</span>，则这些变量的函数 <span class="math-inline">$u = f(M) = f(x_1, x_2, \cdots, x_n)$</span> 称为多元函数。</p>
+<h2 id="多元函数极限">多元函数极限</h2>
+<p>假定函数 <span class="math-inline">$f(x_1, x_2, \cdots, x_n)$</span> 是在具有聚点 <span class="math-inline">$M_0(a_1, a_2, \cdots, a_n)$</span> 的某一点集 <span class="math-inline">$\mathcal{M}$</span> 内定义的。当变量 <span class="math-inline">$x_1, x_2, \cdots, x_n$</span> 依次趋向 <span class="math-inline">$a_1, a_2, \cdots, a_n$</span> 的时候，如果对于任一数 <span class="math-inline">$\varepsilon &gt; 0$</span>，能找到对应的 <span class="math-inline">$\delta &gt; 0$</span>，使得1q</p>
+<div class="math-display">$$
+|x_1 - a_1| &lt; \delta, \cdots, |x_n - a_n| &lt; \delta,
+$$</div>
+<p>就能使</p>
+<div class="math-display">$$
+|f(x_1, x_2, \cdots, x_n) - A| &lt; \varepsilon
+$$</div>
+<p>就称函数 <span class="math-inline">$f$</span> 在点 <span class="math-inline">$M_0$</span> 处以 <span class="math-inline">$A$</span> 为极限。并记作，</p>
+<div class="math-display">$$
+A = \lim_{\scriptsize
+\begin{aligned}
+x_1 &amp;\to a_1 \\
+&amp;\cdots \\
+x_n &amp;\to a_n \\
+\end{aligned}
+} f(x_1, x_2, \cdots, x_n)
+$$</div>
+<p>使用整序变量的语言，考察 <span class="math-inline">$n$</span> 维空间中的点列</p>
+<div class="math-display">$$
+\{M_k(x_1^{(k)}, x_2^{(k)}, \cdots, x_n^{(k)})\}, k \in \mathbb{Z}^+
+$$</div>
+<p>若当 <span class="math-inline">$k \to +\infty$</span> 时距离</p>
+<div class="math-display">$$
+\over{M_0M_k} \to 0
+$$</div>
+<p>则点列收敛于极限点 <span class="math-inline">$M_0(a_1, a_2, \cdots, a_n)$</span>。另外，也可以令 <span class="math-inline">$x_i^{(k)} \to a_i$</span> 来达到同一效果。</p>
+<h3 id="n-重极限">n 重极限</h3>
+<p>上述极限在个变元同时趋向各自的极限时得出的，称为 <span class="math-inline">$n$</span> 重极限。</p>
+<h3 id="累次极限">累次极限</h3>
+<p>如果各变元依次趋向极限，则称为累次极限。</p>
+<h3 id="两种极限的关系">两种极限的关系</h3>
+<p>下面用二重极限来叙述这种关系。如果二重极限</p>
+<div class="math-display">$$
+A = \lim_{\scriptsize
+\begin{aligned}
+x &amp;\to a \\
+y &amp;\to b \\
+\end{aligned}
+} f(x, y)
+$$</div>
+<p>存在，并且对于 <span class="math-inline">$\mathcal{Y}$</span> 内的任一 <span class="math-inline">$y$</span> 有依 <span class="math-inline">$x$</span> 的（有限的）单重极限</p>
+<div class="math-display">$$
+\varphi(y) = \lim_{x \to 0} f(x, y)
+$$</div>
+<p>存在，则累次极限</p>
+<div class="math-display">$$
+\lim_{y \to b} \varphi(y) = \lim_{y \to b}\lim_{x \to a} f(x, y)
+$$</div>
+<p>存在，并且等于二重极限。</p>
+<h1 id="连续函数">连续函数</h1>
+<p>多元函数的连续与间断为一元函数的推广。设函数 <span class="math-inline">$f(x_1, x_2, \cdots, x_n)$</span> 定义于 <span class="math-inline">$n$</span> 维空间的某一点集 <span class="math-inline">$\mathcal{M}$</span>，又设 <span class="math-inline">$M&#39;(x&#39;_1, \cdots, x&#39;_n)$</span> 是这集的聚点并且属于这集（也就是内点）。若</p>
+<div class="math-display">$$
+\lim_{\scriptsize
+\begin{aligned}
+x_1 &amp;\to x&#39;_1 \\
+&amp;\cdots \\
+x_n &amp;\to x&#39;_n \\
+\end{aligned}
+} f(x_1, x_2, \cdots, x_n) = f(x&#39;_1, x&#39;_2, \cdots, x&#39;_n)
+$$</div>
+<p>成立，就说函数 <span class="math-inline">$f(x_1, x_2, \cdots, x_n)$</span> 在点 <span class="math-inline">$M&#39;(x&#39;_1, x&#39;_2, \cdots, x&#39;_n)$</span> 处是连续的，否则，就说函数在点 <span class="math-inline">$M&#39;$</span> 处有间断。</p>
+<aside class="editorial-aside"><p>💡 通过考察累次极限得到连续性，但实质为间断这样的现象并不奇怪，因为考察累次极限的时候，是沿着坐标轴进行的，但实际上，函数趋向于某一点的时候，是有无穷多的方向的。</p>
+</aside>
+<p>下面将一元函数的各定理转述为多元函数的版本。</p>
+<h2 id="零值定理">零值定理</h2>
+<p><strong>布尔查诺 - 柯西第一定理</strong> 设函数 <span class="math-inline">$f(M)$</span> 是在连通域 <span class="math-inline">$\mathcal{D}$</span> 中连续，若在这域中有两点 <span class="math-inline">$M_1$</span> 以及 <span class="math-inline">$M_2$</span> 的函数值异号，不失一般性，有</p>
+<div class="math-display">$$
+f(M_1) &lt; 0, f(M_2) &gt; 0
+$$</div>
+<p>则在域中定能找到一点 <span class="math-inline">$M$</span>，有 <span class="math-inline">$f(M) = 0$</span>。</p>
+<p><img src="/assets/images/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/%E5%A4%9A%E5%85%83%E5%87%BD%E6%95%B0/%E9%9B%B6%E5%80%BC%E5%AE%9A%E7%90%86.png" alt="" loading="lazy"></p>
+<h2 id="介值定理">介值定理</h2>
+<p><strong>布尔查诺 - 柯西第二定理</strong> 设函数 <span class="math-inline">$f(M)$</span> 是在连通域 <span class="math-inline">$\mathcal{D}$</span> 中连续，若在这域中有两点 <span class="math-inline">$M_1$</span> 以及 <span class="math-inline">$M_2$</span> 处有不同的函数值，不失一般性，有</p>
+<div class="math-display">$$
+f(M_1) = a, f(M_2) = b
+$$</div>
+<p>则在域中定能找到一点 <span class="math-inline">$M$</span>，有 <span class="math-inline">$f(M) = c$</span>，其中 <span class="math-inline">$a &lt; c &lt; b$</span>。</p>
+<h2 id="布尔查诺-魏尔斯特拉斯引理">布尔查诺 - 魏尔斯特拉斯引理</h2>
+<p>这是套区间引理的多元函数版本。由任一有界点列</p>
+<div class="math-display">$$
+M_1, M_2, \cdots, M_n, \cdots
+$$</div>
+<p>中恒能选出收敛于极限点的部分点列</p>
+<div class="math-display">$$
+M_{n_1}, M_{n_2}, \cdots, M_{n_k}, \cdots (n_1 &lt; n_2 &lt; \cdots &lt; n_k \to +\infty)
+$$</div>
+<h2 id="闭区间有界性">闭区间有界性</h2>
+<p><strong>魏尔斯特拉斯第一定理</strong> 若函数 <span class="math-inline">$f(M)$</span> 是定义在有界闭域 <span class="math-inline">$\mathcal{D}$</span> 中并且是连续的，则它必是有界的，即必存在着有限的常数 <span class="math-inline">$a$</span> 以及 <span class="math-inline">$b$</span>，使当 <span class="math-inline">$M \in \mathcal{D}$</span> 时，有 <span class="math-inline">$a \leq f(M) \leq b$</span>。</p>
+<p><strong>魏尔斯特拉斯第二定理</strong> 若函数 <span class="math-inline">$f(M)$</span> 是定义在有界闭域 <span class="math-inline">$\mathcal{D}$</span> 中并且是连续的，则它在这区间内必能达到自己的上确界以及下确界。</p>
+<h1 id="一致连续">一致连续</h1>
+<p>设函数 <span class="math-inline">$f(M)$</span> 在整个集 <span class="math-inline">$\mathcal{M}$</span> 内连续，对于任意的 <span class="math-inline">$\varepsilon &gt; 0$</span>，以及任意的 <span class="math-inline">$M \in \mathcal{M}$</span>，存在 <span class="math-inline">$\delta &gt; 0$</span>，对于 <span class="math-inline">$M&#39; \neq M$</span>，使得只要 <span class="math-inline">$|M - M&#39;| &lt; \delta$</span>，就有 <span class="math-inline">$|f(M) - f(M&#39;)| &lt; \varepsilon$</span>。这就称函数 <span class="math-inline">$f(M)$</span> 在 <span class="math-inline">$\mathcal{M}$</span> 内一致连续。</p>
+<h2 id="康托定理">康托定理</h2>
+<p>若函数 <span class="math-inline">$f(x, y)$</span> 在有界闭区域 <span class="math-inline">$\mathcal{D}$</span> 中连续，则它在 <span class="math-inline">$\mathcal{D}$</span> 中也是必为一致连续的。</p>
+<h2 id="博雷尔引理">博雷尔引理</h2>
+<p>设平面上有若干个开域 <span class="math-inline">$\sigma$</span> 所成的系 <span class="math-inline">$\Sigma$</span>，若集 <span class="math-inline">$\mathcal{M}$</span> 内的每一点至少被其中一个 <span class="math-inline">$\sigma$</span> 所包含着，则说系 <span class="math-inline">$\Sigma$</span> <strong>覆盖</strong>集 <span class="math-inline">$\mathcal{M}$</span>。若平面上的点的有界闭集 <span class="math-inline">$\mathcal{M}$</span> 能被开域 <span class="math-inline">$\sigma$</span> 的无穷系 <span class="math-inline">$\Sigma = \{ \sigma \}$</span> 所覆盖，则恒能从中选出有限子系</p>
+<div class="math-display">$$
+\Sigma^* = \{ \sigma_1, \sigma_2, \cdots, \sigma_n \}
+$$</div>
+<p>它也能覆盖全部集 <span class="math-inline">$\mathcal{M}$</span>。</p>
+<h1 id="导数与微分">导数与微分</h1>
+<p>不失一般性，下面以三元函数来表述。</p>
+<h2 id="偏导数">偏导数</h2>
+<p>设某一区域 <span class="math-inline">$\mathcal{D}$</span> 中有函数 <span class="math-inline">$u = f(x, y, z)$</span>；在这区域中取一点 <span class="math-inline">$M_0(x_0, y_0, z_0)$</span>。若我们给 <span class="math-inline">$y$</span> 以及 <span class="math-inline">$z$</span> 以常数值 <span class="math-inline">$y_0$</span> 以及 <span class="math-inline">$z_0$</span> 而让 <span class="math-inline">$x$</span> 变动，则 <span class="math-inline">$u$</span> 变成一个变元 <span class="math-inline">$x$</span> 的函数（在 <span class="math-inline">$x_0$</span> 的邻域内），给数值 <span class="math-inline">$x_0$</span> 以增量 <span class="math-inline">$\Delta x$</span>，则函数就得到增量</p>
+<div class="math-display">$$
+\Delta_x u = \Delta_x f(x_0, y_0, z_0) = f(x_0 + \Delta x, y_0, z_0) - f(x_0, y_0, z_0)
+$$</div>
+<p>因为 <span class="math-inline">$\Delta_x u$</span> 是仅由于一个变元的数值变动而产生的，故它可以称为函数（关于 <span class="math-inline">$x$</span>）的<strong>偏增量</strong>，导数</p>
+<div class="math-display">$$
+\lim_{\Delta x \to 0} \frac{\Delta_x u}{\Delta x} = \lim_{\Delta x \to 0} \frac{f(x_0 + \Delta x, y_0, z_0) - f(x_0, y_0, z_0)}{\Delta x} 
+$$</div>
+<p>就称为函数 <span class="math-inline">$f(x, y, z)$</span> 在点 <span class="math-inline">$f(x_0, y_0, z_0)$</span> 处关于 <span class="math-inline">$x$</span> 的<strong>偏导数</strong>，有时候也记作下面的形式</p>
+<div class="math-display">$$
+\frac{\partial u}{\partial x},\ \ 
+\frac{\partial f(x_0, y_0, z_0)}{\partial x},\ \ 
+u&#39;_x, \ \ f&#39;_x(x_0, y_0, z_0)
+
+$$</div>
+<h2 id="偏微分">偏微分</h2>
+<p>偏导数 <span class="math-inline">$\partial u / \partial x$</span>  乘以任意增量 <span class="math-inline">$\Delta x$</span> 的积称为函数 <span class="math-inline">$u$</span> 关于 <span class="math-inline">$x$</span> 的偏微分，用记号</p>
+<div class="math-display">$$
+d_x u = \frac{\partial u}{\partial x} \cdot \Delta x
+$$</div>
+<p>表示。用 <span class="math-inline">$dx$</span> 表示增量也可以。</p>
+<h2 id="全增量">全增量</h2>
+<p>若从自变量的值 <span class="math-inline">$x_0, y_0, z_0$</span> 出发，依次给三者增量 <span class="math-inline">$\Delta x, \Delta y, \Delta z$</span>，则函数 <span class="math-inline">$u = f(x, y,z )$</span> 的增量</p>
+<div class="math-display">$$
+\Delta u = \Delta f(x_0, y_0, z_0) = f(x_0 + \Delta x, y_0 + \Delta y, z_0 + \Delta z) - f(x_0, y_0, z_0)
+$$</div>
+<p>称为函数的<strong>全增量</strong>。</p>
+<p>若偏导数 <span class="math-inline">$f&#39;_x(x, y, z), f&#39;_y(x, y, z), f&#39;_z(x, y, z)$</span> 不仅在点 <span class="math-inline">$(x_0, y_0, z_0)$</span> 处存在，并在它的某一邻域内也存在，此外，它们（作为 <span class="math-inline">$x, y, z$</span> 的函数）在这点为连续，则下式成立</p>
+<div class="math-display">$$
+\begin{aligned}
+\Delta u &amp;= \Delta f(x_0, y_0, z_0) \\
+&amp;= f&#39;_x(x_0, y_0, z_0) \cdot \Delta x + f&#39;_y(x_0, y_0, z_0) \cdot \Delta y + f&#39;_z(x_0, y_0, z_0) \cdot \Delta z + \\ &amp;\ \ \ \ \ \ \alpha \cdot \Delta x + \beta \cdot \Delta y + \gamma \cdot \Delta z
+\end{aligned}
+$$</div>
+<h2 id="复合函数的导数">复合函数的导数</h2>
+<p>设函数 <span class="math-inline">$u = f(x, y, z)$</span> 定义于区域 <span class="math-inline">$\mathcal{D}$</span> 内，而且每一变元 <span class="math-inline">$x, y, z$</span> 又各为变动于某一区间内的变量 <span class="math-inline">$t$</span> 的函数：</p>
+<div class="math-display">$$
+x = \varphi(t), \ \ y = \psi(t), \ \ z = \chi(t)
+$$</div>
+<p>此外，再设当 <span class="math-inline">$t$</span> 变动时点 <span class="math-inline">$(x, y, z)$</span> 不超出 <span class="math-inline">$\mathcal{D}$</span> 的变动范围，把 <span class="math-inline">$x, y, z$</span> 代入得复合函数</p>
+<div class="math-display">$$
+u = f(\varphi(t), \psi(t), \chi(t))
+$$</div>
+<p>假定 <span class="math-inline">$u$</span> 有关于 <span class="math-inline">$x, y, z$</span> 的连续偏导数 <span class="math-inline">$u&#39;_x, u&#39;_y, u&#39;_z$</span>，且 <span class="math-inline">$x&#39;_t, y&#39;_t, z&#39;_t$</span> 都存在，那时就可以证明复合函数的导数必须存在，同时可以将其算出。</p>
+<div class="math-display">$$
+\frac{\partial u}{\partial t} = 
+\frac{\partial u}{\partial x} \cdot \frac{\partial x}{\partial t} +
+\frac{\partial u}{\partial y} \cdot \frac{\partial y}{\partial t} +
+\frac{\partial u}{\partial z} \cdot \frac{\partial z}{\partial t} 
+$$</div>
+<h2 id="高阶导数">高阶导数</h2>
+<p>若函数 <span class="math-inline">$u = f(x, y, z)$</span> 在某一区域 <span class="math-inline">$\mathcal{D}$</span> 中有关于其中一个变元的偏导数，则这偏导数本身仍是 <span class="math-inline">$x, y, z$</span> 的函数，故仍能在某一点 <span class="math-inline">$(x_0, y_0, z_0)$</span> 有关于同一变元或另一变元的偏导数，这些后来得到的导数，对于原来的函数 <span class="math-inline">$u$</span> 而言，就是二阶偏导数。例如，若一阶导数是关于 <span class="math-inline">$x$</span> 取的，则其关于 <span class="math-inline">$x, y, z$</span> 的二阶导数便记为</p>
+<div class="math-display">$$
+\begin{aligned}
+\frac{\partial^2 u}{\partial x^2} &amp;= \frac{\partial^2 f(x_0, y_0, z_0)}{\partial x^2} \\
+\frac{\partial^2 u}{\partial x \partial y} &amp;= \frac{\partial^2 f(x_0, y_0, z_0)}{\partial x \partial y} \\
+\frac{\partial^2 u}{\partial y \partial z} &amp;= \frac{\partial^2 f(x_0, y_0, z_0)}{\partial y \partial z}
+\end{aligned}
+$$</div>
+<p><strong>关于混合导数顺序的定理</strong> 假定函数 <span class="math-inline">$f(x, y)$</span> 定义域区域 <span class="math-inline">$\mathcal{D}$</span> 中，在区域中存在着一阶导数 <span class="math-inline">$f&#39;_x, f&#39;_y$</span> 及二阶混合导数 <span class="math-inline">$f&#39;&#39;_{xy}$</span> 及 <span class="math-inline">$f&#39;&#39;_{yx}$</span>，而且这些二阶导数作为 <span class="math-inline">$x, y$</span> 的函数，它们在 <span class="math-inline">$\mathcal{D}$</span> 中的某一点 <span class="math-inline">$f(x_0, y_0)$</span> 连续，那么，在这点</p>
+<div class="math-display">$$
+f&#39;&#39;_{xy}(x_0, y_0) = f&#39;&#39;_{yx}(x_0, y_0)
+$$</div>
+<p><strong>推广到一般情形</strong> 设 <span class="math-inline">$n$</span> 元函数 <span class="math-inline">$u = f(x_1, x_2, \cdots, x_n)$</span> 定义于 <span class="math-inline">$n$</span> 维域 <span class="math-inline">$\mathcal{D}$</span> 中，且在这区域中有至 <span class="math-inline">$(k - 1)$</span> 阶为止的一切可能的偏导数以及一切 <span class="math-inline">$k$</span> 阶混合导数，而且所有这些导数在 <span class="math-inline">$\mathcal{D}$</span> 中都为连续，在这些条件下，任一 <span class="math-inline">$k$</span> 阶混合导数的数值就与进行逐次微分的次序无关。</p>
+<h1 id="极值与最值">极值与最值</h1>
+<p>设函数 <span class="math-inline">$u = f(x_1, x_2, \cdots, x_n)$</span> 定义于区域 <span class="math-inline">$\mathcal{D}$</span> 内，且 <span class="math-inline">$(x^0_1, x^0_2, \cdots, x^0_n)$</span> 为内点。若在邻域</p>
+<div class="math-display">$$
+(x^0_1 - \delta, x^0_1 + \delta;
+x^0_2 - \delta, x^0_2 + \delta; \cdots;
+x^0_n - \delta, x^0_n + \delta;)
+$$</div>
+<p>中的一切点都有</p>
+<div class="math-display">$$
+f(x_1, x_2, \cdots, x_n) \leq f(x^0_1, x^0_2, \cdots, x^0_n)
+$$</div>
+<p>就说函数在该点处有<strong>极大值</strong>（或极小值）。</p>
+<h2 id="必要条件">必要条件</h2>
+<p>在考察点 <span class="math-inline">$(x^0_1, x^0_2, \cdots, x^0_n)$</span> 处如果存在有限偏导数，则一切的偏导数必须为 <span class="math-inline">$0$</span>，也就是</p>
+<div class="math-display">$$
+f&#39;_{x_1}(x^0_1, x^0_2, \cdots, x^0_n), \cdots, f&#39;_{x_n}(x^0_1, x^0_2, \cdots, x^0_n)
+$$</div>
+<p>均为 <span class="math-inline">$0$</span>。这是该点处存在极值的必要条件。</p>
+<p>联立偏导数为 <span class="math-inline">$0$</span> 的方程组可以求出那些怀疑有极值的<strong>静止点</strong>。</p>
+<div class="math-display">$$
+\begin{cases}
+f&#39;_{x_1}(x^0_1, x^0_2, \cdots, x^0_n) = 0, \\
+f&#39;_{x_2}(x^0_1, x^0_2, \cdots, x^0_n) = 0, \\
+\cdots \\
+f&#39;_{x_n}(x^0_1, x^0_2, \cdots, x^0_n) = 0
+\end{cases}
+$$</div>
+<h2 id="充要条件">充要条件</h2>
+<p>充要条件与二次型性质相关。</p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%95%B0%E5%AD%A6/">#数学</a><a class="tag-inline" href="/tags/%E9%AB%98%E7%AD%89%E6%95%B0%E5%AD%A6/">#高等数学</a><a class="tag-inline" href="/tags/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90/">#数学分析</a><a class="tag-inline" href="/tags/%E6%80%BB%E7%BB%93/">#总结</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2021/07/20/languages/2021-07-20-%E8%A5%BF%E8%AF%AD%E5%AD%A6%E4%B9%A0-%E6%89%80%E6%9C%89%E6%97%B6%E6%80%81/"><span class="pager-dir">← 上一篇</span><span class="pager-title">西语学习-所有时态</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2022/02/17/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-02-17-%E6%A6%82%E8%BF%B0/"><span class="pager-dir">下一篇 →</span><span class="pager-title">概述</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2021/03/04/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/index/">
+          <span class="related-date">2021.03.04</span>
+          <span class="related-title">数学分析概览</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2021/03/01/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2021-03-01-%E5%87%BD%E6%95%B0/">
+          <span class="related-date">2021.03.01</span>
+          <span class="related-title">函数</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2021/06/06/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2021-06-06-%E5%AF%BC%E6%95%B0%E4%B8%8E%E5%BE%AE%E5%88%86/">
+          <span class="related-date">2021.06.06</span>
+          <span class="related-title">导数与微分</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2021/03/01/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2021-03-01-%E6%9E%81%E9%99%90/">
+          <span class="related-date">2021.03.01</span>
+          <span class="related-title">极限</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2021/02/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2021-02-26-%E5%AE%9E%E6%95%B0/">
+          <span class="related-date">2021.02.26</span>
+          <span class="related-title">实数</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/2026-03-25-%E9%9B%86%E5%90%88/">
+          <span class="related-date">2026.03.25</span>
+          <span class="related-title">集合论 - 映射与运算</span>
+          <span class="related-cat">Math</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2022/01/23/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2022-01-23-%E5%A4%9A%E5%85%83%E5%87%BD%E6%95%B0/" data-page-id="2022/01/23/math/数学漫步/数学分析概览/2022-01-23-多元函数/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 32</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#基本概念">基本概念</a></li>
+<li class="toc-item toc-depth-1"><a href="#集合相关概念">集合相关概念</a></li>
+<li class="toc-item toc-depth-2"><a href="#邻域">邻域</a></li>
+<li class="toc-item toc-depth-2"><a href="#内点">内点</a></li>
+<li class="toc-item toc-depth-2"><a href="#聚点">聚点</a></li>
+<li class="toc-item toc-depth-2"><a href="#开域">开域</a></li>
+<li class="toc-item toc-depth-2"><a href="#界">界</a></li>
+<li class="toc-item toc-depth-2"><a href="#闭域">闭域</a></li>
+<li class="toc-item toc-depth-2"><a href="#有界点集">有界点集</a></li>
+<li class="toc-item toc-depth-2"><a href="#连通域">连通域</a></li>
+<li class="toc-item toc-depth-1"><a href="#多元函数定义">多元函数定义</a></li>
+<li class="toc-item toc-depth-1"><a href="#多元函数极限">多元函数极限</a></li>
+<li class="toc-item toc-depth-2"><a href="#n-重极限">n 重极限</a></li>
+<li class="toc-item toc-depth-2"><a href="#累次极限">累次极限</a></li>
+<li class="toc-item toc-depth-2"><a href="#两种极限的关系">两种极限的关系</a></li>
+<li class="toc-item toc-depth-0"><a href="#连续函数">连续函数</a></li>
+<li class="toc-item toc-depth-1"><a href="#零值定理">零值定理</a></li>
+<li class="toc-item toc-depth-1"><a href="#介值定理">介值定理</a></li>
+<li class="toc-item toc-depth-1"><a href="#布尔查诺-魏尔斯特拉斯引理">布尔查诺 - 魏尔斯特拉斯引理</a></li>
+<li class="toc-item toc-depth-1"><a href="#闭区间有界性">闭区间有界性</a></li>
+<li class="toc-item toc-depth-0"><a href="#一致连续">一致连续</a></li>
+<li class="toc-item toc-depth-1"><a href="#康托定理">康托定理</a></li>
+<li class="toc-item toc-depth-1"><a href="#博雷尔引理">博雷尔引理</a></li>
+<li class="toc-item toc-depth-0"><a href="#导数与微分">导数与微分</a></li>
+<li class="toc-item toc-depth-1"><a href="#偏导数">偏导数</a></li>
+<li class="toc-item toc-depth-1"><a href="#偏微分">偏微分</a></li>
+<li class="toc-item toc-depth-1"><a href="#全增量">全增量</a></li>
+<li class="toc-item toc-depth-1"><a href="#复合函数的导数">复合函数的导数</a></li>
+<li class="toc-item toc-depth-1"><a href="#高阶导数">高阶导数</a></li>
+<li class="toc-item toc-depth-0"><a href="#极值与最值">极值与最值</a></li>
+<li class="toc-item toc-depth-1"><a href="#必要条件">必要条件</a></li>
+<li class="toc-item toc-depth-1"><a href="#充要条件">充要条件</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

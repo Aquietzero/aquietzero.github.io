@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quantifying Uncertainty — NullSpace</title>
+  <meta name="description" content="Acting under Uncertainty The rational decision —— depends on both the relative importance of various goals and the likelihood that, and degree to which, they will be achieved. Summarizing Uncertainty…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2023/06/13/reading/ai-a-modern-approach/2023-06-13-quantifying-uncertainty/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="Quantifying Uncertainty — NullSpace" />
+  <meta property="og:description" content="Acting under Uncertainty The rational decision —— depends on both the relative importance of various goals and the likelihood that, and degree to which, they will be achieved. Summarizing Uncertainty…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2023/06/13/reading/ai-a-modern-approach/2023-06-13-quantifying-uncertainty/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Reading/">Reading</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2023-06-13T00:00:00.000Z">2023.06.13</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.2k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 5 分钟</span>
+      </div>
+      <h1 class="article-title">Quantifying Uncertainty</h1>
+    </header>
+
+    <div class="prose post-body">
+      <h1 id="acting-under-uncertainty">Acting under Uncertainty</h1>
+<p>The rational decision —— depends on both the relative importance of various goals and the likelihood that, and degree to which, they will be achieved.</p>
+<h2 id="summarizing-uncertainty">Summarizing Uncertainty</h2>
+<h2 id="uncertainty-and-rational-decisions">Uncertainty and Rational Decisions</h2>
+<p>An agent must have <strong>preferences</strong> among the different possible <strong>outcomes</strong> of the various plans. An outcome is a completely specified state. We use <strong>utility theory</strong> to represent preferences and reason quantitatively with them.</p>
+<p>Preferences, as expressed by utilities, are combined with probabilities in the general theory of rational decisions called decision theory:</p>
+<div class="math-display">$$
+\text{decision theory} = \text{probability theory} + \text{utility theory}
+$$</div>
+<p>The fundamental idea of decision theory is that an agent is rational if and only if it chooses the action that yields the highest expected utility, averaged over all the possible outcomes of the action. This is called the principle of <strong>maximum expected utility (MEU)</strong>.</p>
+<div class="code-block" data-lang="typescript"><div class="code-block-header"><span class="code-lang">typescript</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-typescript"><span class="hljs-comment">// A decision-theoretic agent</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">DT_Agent</span>(<span class="hljs-params"><span class="hljs-attr">percept</span>: <span class="hljs-title class_">Percept</span></span>): <span class="hljs-title class_">Action</span> {
+    <span class="hljs-comment">// probabilistic beliefs about the current state of the world</span>
+    <span class="hljs-keyword">const</span> beliefState
+    <span class="hljs-comment">// the agent&#x27;s action</span>
+    <span class="hljs-keyword">const</span> action
+
+    beliefState.<span class="hljs-title function_">update</span>(action, percept)
+    <span class="hljs-keyword">const</span> probabilities = <span class="hljs-title class_">CalculateProbabilities</span>(
+        <span class="hljs-title class_">ActionDescriptions</span>,
+        beliefState.<span class="hljs-property">current</span>
+    )
+    action = <span class="hljs-title class_">SelectAction</span>(
+        probabilities,
+        utilityInformation
+    )
+
+    <span class="hljs-keyword">return</span> action
+}
+</code></pre></div>
+<h1 id="basic-probability-notation">Basic Probability Notation</h1>
+<h2 id="probabilities">Probabilities</h2>
+<p>The set of all possible worlds is called the <strong>sample space</strong>. The possible worlds are mutually exclusive and exhaustive. <span class="math-inline">$\Omega$</span> is used to refer to the sample space, and <span class="math-inline">$\omega$</span> refers to elements of the space.</p>
+<p>A fully specified probability model associates a numerical probability <span class="math-inline">$P(\omega)$</span> with each possible world.</p>
+<div class="math-display">$$
+0 \leq P(\omega) \leq 1 \text{ for every } \omega \text{ and } \sum_{\omega \in \Omega} P(\omega) = 1
+$$</div>
+<p>Probabilistic assertions and queries are not usually about particular possible worlds, but about sets of them. In probability theory, these sets are called <strong>events</strong>. In logic, a set of worlds corresponds to a <strong>proposition</strong> in a formal language. The probability associated with a proposition is defined to be the sum of the probabilities of the worlds in which it holds</p>
+<div class="math-display">$$
+\text{For any proposition } \phi, P(\phi) = \sum_{\omega \in \phi} P(\omega)
+$$</div>
+<p><strong>Unconditional probabilities</strong> are called <strong>prior probabilities</strong>, they refer to degrees of belief in propositions in the absence of any other information. <strong>Conditional probabilities</strong> are called <strong>posterior probabilities</strong>, which is defined as</p>
+<div class="math-display">$$
+P(a|b) = \frac{P(a \land b)}{P(b)}
+$$</div>
+<h2 id="the-language-of-propositions-in-probability-assertions">The Language of Propositions in Probability Assertions</h2>
+<p>Variables in probability theory are called <strong>random variables</strong>. Every random variable is a function that maps from the domain of possible worlds <span class="math-inline">$\Omega$</span> to some range —— the set of possible values it can take on.</p>
+<p>Variables can have infinitive ranges, either discrete or continuous.</p>
+<p>For example, “the probability that the patient has a cavity, given that she is a teenager with no toothache, is 0.1” can be expressed as follows:</p>
+<div class="math-display">$$
+P(cavity | \lnot toothache \land teen) = 0.1
+$$</div>
+<h2 id="probability-axioms-and-their-reasonableness">Probability Axioms and their Reasonableness</h2>
+<p>The formula for the probability of a disjunction, sometimes called the <strong>inclusion-exclusion principle</strong>.</p>
+<div class="math-display">$$
+P(a \lor b) = P(a) + P(b) - P(a \land b)
+$$</div>
+<p>De Finettis’ theorem is not concerned with choosing the right values for individual probabilities, but with choosing values for the probabilities of logically related propositions.</p>
+<h1 id="inference-using-full-joint-distributions">Inference Using Full Joint Distributions</h1>
+<p>Probabilistic inference, the computation of posterior probabilities for <strong>query</strong> propositions given observed evidence. The full joint distribution is used as a knowledge base from which answers to all questions may be derived.</p>
+<p><strong>Marginalization rule</strong>:</p>
+<div class="math-display">$$
+\textbf{P}(\textbf{Y}) = \sum_\textbf{Z}\textbf{P}(\textbf{Y}, \textbf{Z} = \textbf{z})
+$$</div>
+<p>where <span class="math-inline">$\sum_{\textbf{Z}}$</span> sums over all the possible combinations of values of the set of variables <span class="math-inline">$\textbf{Z}$</span>. Using the product rule, obtaining a rule called <strong>conditioning</strong>.</p>
+<div class="math-display">$$
+\textbf{P}(\textbf{Y}) = \sum_\textbf{Z} \textbf{P}(\textbf{Y}|\textbf{z})P(\textbf{z})
+$$</div>
+<p>General inference procedure. Let the query involve only a single variable, <span class="math-inline">$X$</span>. Let <span class="math-inline">$\textbf{E}$</span> be the list of evidence variables. Let <span class="math-inline">$\textbf{e}$</span> be the list of observed values for them, and let <span class="math-inline">$\textbf{Y}$</span> be the remaining unobserved variables. The query is <span class="math-inline">$\textbf{P}(X | \textbf{e})$</span> and can be evaluated as</p>
+<div class="math-display">$$
+\textbf{P}(X | \textbf{e}) = \alpha \textbf{P}(X, \textbf{e}) = \alpha \sum_\textbf{y} \textbf{P}(X, \textbf{e}, \textbf{y})
+$$</div>
+<aside class="editorial-aside"><p>💡 The full joint distribution in tabular form is seldom a practical tool for building reasoning systems. Instead, it should be viewed as the theoretical foundation on which more effective approaches may be built, just as truth tables formed a theoretical foundation for more practical algorithms like DPLL.</p>
+</aside>
+<h1 id="independence">Independence</h1>
+<p>Independence between propositions <span class="math-inline">$a$</span> and <span class="math-inline">$b$</span> can be written as</p>
+<div class="math-display">$$
+P(a|b) = P(a) \text{ or }
+P(b|a) = P(b) \text{ or }
+P(a\land b) = P(a)P(b)
+$$</div>
+<p><img src="/assets/images/2023-06-13-quantifying-uncertainty/examples-of-factoring-joint-distribution.png" alt="Two examples of factoring a large joint distribution into smaller distributions, using absolute independence. (a) Weather and dental problems are independent. (b) Coin flips are independent." loading="lazy"></p>
+<p>Two examples of factoring a large joint distribution into smaller distributions, using absolute independence. (a) Weather and dental problems are independent. (b) Coin flips are independent.</p>
+<h1 id="bayes-rule-and-its-use">Bayes’ Rule and Its Use</h1>
+<p>Basic version of Bayes’ rule.</p>
+<div class="math-display">$$
+P(b|a) = \frac{P(a|b)P(b)}{P(a)}
+$$</div>
+<p>A more general version of Bayes’ rule.</p>
+<div class="math-display">$$
+\textbf{P}(Y|X) = \frac{\textbf{P}(X|Y)\textbf{P}(Y)}{\textbf{P}(X)}
+$$</div>
+<p>A more general version conditionalized on some background evidence <span class="math-inline">$\textbf{e}$</span>.</p>
+<div class="math-display">$$
+\textbf{P}(Y|X, \textbf{e}) = \frac{\textbf{P}(X|Y, \textbf{e})\textbf{P}(Y|\textbf{e})}{\textbf{P}(X|\textbf{e})}
+$$</div>
+<h2 id="applying-bayes-rule-the-simple-case">Applying Bayes’ Rule: The Simple Case</h2>
+<p>Often, we perceive as evidence the effect of some unkonwn cause and we would like to determine that cause.</p>
+<div class="math-display">$$
+P(\text{cause}|\text{effect}) = \frac{P(\text{effect}|\text{cause})P(\text{cause})}{P(\text{effect})}
+$$</div>
+<p>The conditional probability <span class="math-inline">$P(\text{effect}|\text{cause})$</span> quantifies the relationship in the <strong>causal</strong> direction, whereas <span class="math-inline">$P(\text{cause}|\text{effect})$</span> describes the <strong>diagnostic</strong> direction.</p>
+<p>The general form of Bayes’ rule with normalization is</p>
+<div class="math-display">$$
+\textbf{P}(Y|X) = \alpha \textbf{P}(X|Y) \textbf{P}(Y)
+$$</div>
+<p>where <span class="math-inline">$\alpha$</span> is the normalization constant needed to make the entries in <span class="math-inline">$\textbf{P}(Y|X)$</span> sum to 1.</p>
+<h2 id="using-bayes-rule-combining-evidence">Using Bayes’ Rule: Combining Evidence</h2>
+<p>The general definition of <strong>conditional independence</strong> of two variable <span class="math-inline">$X$</span> and <span class="math-inline">$Y$</span>, given a third variable <span class="math-inline">$Z$</span>, is</p>
+<div class="math-display">$$
+\textbf{P}(X, Y|Z) = \textbf{P}(X|Z)\textbf{P}(Y|Z)
+$$</div>
+<p>As with <strong>absolute independence</strong>, we have</p>
+<div class="math-display">$$
+\textbf{P}(X|Y, Z) = \textbf{P}(X|Z) \text{ and } \textbf{P}(Y|X, Z) = \textbf{P}(Y|Z)
+$$</div>
+<p>Absolute independence assertions allow a decomposition of the full joint distribution into much smaller pieces.</p>
+<h1 id="naive-bayes-models">Naive Bayes Models</h1>
+<p>Suppose the effects are conditionally independent, then the full joint distribution can be written as</p>
+<div class="math-display">$$
+\textbf{P}(\text{Cause}, \text{Effect}_1, \dots, \text{Effect}_n) = \textbf{P}(\text{Cause})\prod_i \textbf{P}(\text{Effect}_i | \text{Cause})
+$$</div>
+<p>Such a probability distribution is called a <strong>naive Bayes model</strong>. “naive” is because it is often used in cases where the “effect” variables are not strictly independent given the cause variable.</p>
+<p>To use the naive Bayes model, call the observed effects <span class="math-inline">$\textbf{E} = \textbf{e}$</span>, while the remaining effect variables <span class="math-inline">$\textbf{Y}$</span> are unobserved. Then the standard method for inference from the joint distribution can be applied:</p>
+<div class="math-display">$$
+\textbf{P}(\text{Cause}|\textbf{e}) = \alpha \sum_\textbf{y} \textbf{P}(\text{Cause}, \textbf{e}, \textbf{y})
+$$</div>
+<p>From the above equation, we then obtain</p>
+<div class="math-display">$$
+\begin{align*}
+\textbf{P}(\text{Cause}|\textbf{e}) &amp;= \alpha \sum_\textbf{y} \textbf{P}(\text{Cause}) \textbf{P}(\textbf{y}|\text{Cause}) \bigg( \prod_j \textbf{P}(e_j | \text{Cause}) \bigg) \\
+&amp;= 
+\alpha \textbf{P}(\text{Cause}) \bigg( \prod_j \textbf{P}(e_j | \text{Cause}) \bigg) \sum_\textbf{y}  \textbf{P}(\textbf{y}|\text{Cause}) \\
+&amp;=
+\alpha \textbf{P}(\text{Cause})\prod_j \textbf{P}(e_j | \text{Cause})
+\end{align*}
+$$</div>
+<p>The run time of this calculation is linear in the number of observed effects and does not depend on the number of unobserved effects.</p>
+<h2 id="text-classification-with-naive-bayes">Text Classification with Naive Bayes</h2>
+<p>The task of <strong>text classification</strong>: given a text, decide which of a predefined set of classes or categories it belongs to. Here the “cause” is the <span class="math-inline">$Category$</span> variable, and the “effect” variables are the presence or absence of certain key words, <span class="math-inline">$HasWord_i$</span>.</p>
+<p>Naive Bayes models are widely used for language determination, document retrieval, spam filtering, and other classification tasks.</p>
+<h1 id="summary">Summary</h1>
+<ul>
+<li>Uncertainty arises because of both laziness and ignorance. It is inescapable in complex, nondeterministic, or partially observable environments.</li>
+<li><strong>Probabilities</strong> express the agent’s inability to reach a definite decision regarding the truth of a sentence. Probabilities summarize the agent’s beliefs relative to the evidence.</li>
+<li><strong>Decision theory</strong> combines the agent’s beliefs and desires, defining the best action asthe one that maximizes expected <strong>utility</strong>.</li>
+<li>Basic probability statements include <strong>prior</strong> or <strong>unconditional probabilities</strong> and <strong>posterior</strong> or <strong>conditional probabilities</strong> over simple and complex propositions.</li>
+<li>The axioms of probability constrain the probabilities of logically related propositions. An agent that violates the axioms must behave irrationally in some cases.</li>
+<li>The <strong>full joint probability distribution</strong> specifies the probability of each complete assignment of values to random variables. It is usually too large to create or use in its explicit form, but when it is available it can be used to answer queries simply by adding up entries for the possible worlds corresponding to the query propositions.</li>
+<li><strong>Absolute independence</strong> between subsets of random variables allows the full joint distribution to be factored into smaller joint distributions, greatly reducing its complexity.</li>
+<li><strong>Bayes’ rule</strong> allows unknown probabilities to be computed from known conditional probabilities, usually in the causal direction. Applying Bayes’ rule with many pieces of evidence runs into the same scaling problems as does the full joint distribution.</li>
+<li><strong>Conditional independence</strong> brought about by direct causal relationships in the domain allows the full joint distribution to be factored into smaller, conditional distributions. The <strong>naive Bayes</strong> model assumes the conditional independence of all effect variables, given a single cause variable; its size grows linearly with the number of effects.</li>
+<li>A wumpus-world agent can calculate probabilities for unobserved aspects of the world, thereby improving on the decisions of a purely logical agent. Conditional independence makes these calculations tractable.</li>
+</ul>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/AI/">#AI</a><a class="tag-inline" href="/tags/%E6%96%B9%E6%B3%95%E8%AE%BA/">#方法论</a><a class="tag-inline" href="/tags/%E9%80%BB%E8%BE%91/">#逻辑</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2023/05/18/reading/ai-a-modern-approach/2023-05-18-inference-in-first-order-logic/"><span class="pager-dir">← 上一篇</span><span class="pager-title">Inference in First-Order Logic</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2023/08/05/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-08-05-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E4%B8%8E%E5%8D%95%E8%AF%8D%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E8%A1%A8%E7%A4%BA/"><span class="pager-dir">下一篇 →</span><span class="pager-title">自然语言与单词的分布式表示</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2023/05/10/reading/ai-a-modern-approach/2023-05-10-logical-agent/">
+          <span class="related-date">2023.05.10</span>
+          <span class="related-title">Logical Agents</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/04/23/reading/ai-a-modern-approach/2023-04-23-first-order-logic/">
+          <span class="related-date">2023.04.23</span>
+          <span class="related-title">First-Order Logic</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/05/18/reading/ai-a-modern-approach/2023-05-18-inference-in-first-order-logic/">
+          <span class="related-date">2023.05.18</span>
+          <span class="related-title">Inference in First-Order Logic</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/03/08/reading/ai-a-modern-approach/index/">
+          <span class="related-date">2023.03.08</span>
+          <span class="related-title">AI: A Modern Approach</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/03/08/reading/ai-a-modern-approach/2023-03-08-intelligent-agents/">
+          <span class="related-date">2023.03.08</span>
+          <span class="related-title">Intelligent Agents</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/03/23/reading/ai-a-modern-approach/2023-03-23-solving-problems-by-searching/">
+          <span class="related-date">2023.03.23</span>
+          <span class="related-title">Solving Problems by Searching</span>
+          <span class="related-cat">Reading</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2023/06/13/reading/ai-a-modern-approach/2023-06-13-quantifying-uncertainty/" data-page-id="2023/06/13/reading/ai-a-modern-approach/2023-06-13-quantifying-uncertainty/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 15</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#acting-under-uncertainty">Acting under Uncertainty</a></li>
+<li class="toc-item toc-depth-1"><a href="#summarizing-uncertainty">Summarizing Uncertainty</a></li>
+<li class="toc-item toc-depth-1"><a href="#uncertainty-and-rational-decisions">Uncertainty and Rational Decisions</a></li>
+<li class="toc-item toc-depth-0"><a href="#basic-probability-notation">Basic Probability Notation</a></li>
+<li class="toc-item toc-depth-1"><a href="#probabilities">Probabilities</a></li>
+<li class="toc-item toc-depth-1"><a href="#the-language-of-propositions-in-probability-assertions">The Language of Propositions in Probability Assertions</a></li>
+<li class="toc-item toc-depth-1"><a href="#probability-axioms-and-their-reasonableness">Probability Axioms and their Reasonableness</a></li>
+<li class="toc-item toc-depth-0"><a href="#inference-using-full-joint-distributions">Inference Using Full Joint Distributions</a></li>
+<li class="toc-item toc-depth-0"><a href="#independence">Independence</a></li>
+<li class="toc-item toc-depth-0"><a href="#bayes-rule-and-its-use">Bayes’ Rule and Its Use</a></li>
+<li class="toc-item toc-depth-1"><a href="#applying-bayes-rule-the-simple-case">Applying Bayes’ Rule: The Simple Case</a></li>
+<li class="toc-item toc-depth-1"><a href="#using-bayes-rule-combining-evidence">Using Bayes’ Rule: Combining Evidence</a></li>
+<li class="toc-item toc-depth-0"><a href="#naive-bayes-models">Naive Bayes Models</a></li>
+<li class="toc-item toc-depth-1"><a href="#text-classification-with-naive-bayes">Text Classification with Naive Bayes</a></li>
+<li class="toc-item toc-depth-0"><a href="#summary">Summary</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

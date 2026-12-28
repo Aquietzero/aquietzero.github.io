@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>材质 — NullSpace</title>
+  <meta name="description" content="慢散射材质 简单的慢散射模型 慢散射物体不会发射光，他们的颜色由自己本身的性质，以及光线散射附近物体的性质所决定。如果一条光线射向两个慢散射物体，那么这个光线会发生一些随机的反射。 以光线与物体的接触点为切点，以该接触点的 单位法向量 作为半径，有一个接触点切球，在这个切球内随机取一点作为反射光线的方向。 从上图可得反射光线可以通过下面的方式计算 下面实现一些随机函数来随机一个单位球内的向量。最简…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2024/10/21/reading/ray-tracing-in-one-weekend/2024-10-21-%E6%9D%90%E8%B4%A8/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="材质 — NullSpace" />
+  <meta property="og:description" content="慢散射材质 简单的慢散射模型 慢散射物体不会发射光，他们的颜色由自己本身的性质，以及光线散射附近物体的性质所决定。如果一条光线射向两个慢散射物体，那么这个光线会发生一些随机的反射。 以光线与物体的接触点为切点，以该接触点的 单位法向量 作为半径，有一个接触点切球，在这个切球内随机取一点作为反射光线的方向。 从上图可得反射光线可以通过下面的方式计算 下面实现一些随机函数来随机一个单位球内的向量。最简…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2024/10/21/reading/ray-tracing-in-one-weekend/2024-10-21-%E6%9D%90%E8%B4%A8/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Reading/">Reading</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2024-10-21T00:00:00.000Z">2024.10.21</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.9k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 6 分钟</span>
+      </div>
+      <h1 class="article-title">材质</h1>
+    </header>
+
+    <div class="prose post-body">
+      <h1 id="慢散射材质">慢散射材质</h1>
+<h2 id="简单的慢散射模型">简单的慢散射模型</h2>
+<p>慢散射物体不会发射光，他们的颜色由自己本身的性质，以及光线散射附近物体的性质所决定。如果一条光线射向两个慢散射物体，那么这个光线会发生一些随机的反射。</p>
+<p><img src="/assets/images/2024-10-21-%E6%9D%90%E8%B4%A8/%E6%85%A2%E6%95%A3%E5%B0%84%E6%A8%A1%E5%9E%8B.png" alt="慢散射模型" loading="lazy"></p>
+<p>以光线与物体的接触点为切点，以该接触点的<strong>单位法向量</strong>作为半径，有一个接触点切球，在这个切球内随机取一点作为反射光线的方向。</p>
+<p><img src="/assets/images/2024-10-21-%E6%9D%90%E8%B4%A8/%E9%9A%8F%E6%9C%BA%E5%8F%8D%E5%B0%84%E5%85%89%E7%BA%BF.png" alt="" loading="lazy"></p>
+<p>从上图可得反射光线可以通过下面的方式计算</p>
+<div class="math-display">$$
+\textbf{r}&#39; = \textbf{r} + \textbf{p} + \textbf{N} + \textbf{s}
+$$</div>
+<p>下面实现一些随机函数来随机一个单位球内的向量。最简单的方法是在立方体内随机一点，然后看这点距离原点的半径是否大于单位球，如果满足就返回，否则就继续随机。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// vec3.h</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Vec3</span> {
+	<span class="hljs-comment">// ...</span>
+	<span class="hljs-function"><span class="hljs-keyword">inline</span> <span class="hljs-type">static</span> Vec3 <span class="hljs-title">random</span><span class="hljs-params">(<span class="hljs-type">double</span> min, <span class="hljs-type">double</span> max)</span> </span>{
+        <span class="hljs-keyword">return</span> <span class="hljs-built_in">Vec3</span>(<span class="hljs-built_in">randomDouble</span>(min, max), <span class="hljs-built_in">randomDouble</span>(min, max), <span class="hljs-built_in">randomDouble</span>(min, max));
+    }
+};
+
+<span class="hljs-function">Vec3 <span class="hljs-title">randomInUnitSphere</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-keyword">while</span> (<span class="hljs-literal">true</span>) {
+        <span class="hljs-keyword">auto</span> p = Vec3::<span class="hljs-built_in">random</span>(<span class="hljs-number">-1</span>, <span class="hljs-number">1</span>);
+        <span class="hljs-keyword">if</span> (p.<span class="hljs-built_in">lengthSquared</span>() &gt;= <span class="hljs-number">1</span>) <span class="hljs-keyword">continue</span>;
+        <span class="hljs-keyword">return</span> p;
+    }
+}
+</code></pre></div>
+<p>然后在 <code>rayColor</code> 里使用上面的公式计算反射光线，然后再递归计算反射光线的颜色。注意到由于是递归，所以要考虑最大深度，如果超过了最大反射深度，就返回黑色（也就是没有光照）。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-function">Color <span class="hljs-title">rayColor</span><span class="hljs-params">(<span class="hljs-type">const</span> Ray&amp; r, <span class="hljs-type">const</span> Hittable&amp; world, <span class="hljs-type">int</span> depth)</span> </span>{
+    <span class="hljs-comment">// if the ray bounce limit is exceeded, no more light is gathered.</span>
+    <span class="hljs-keyword">if</span> (depth &lt;= <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> <span class="hljs-built_in">Color</span>(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>);
+
+    HitRecord rec;
+    <span class="hljs-keyword">if</span> (world.<span class="hljs-built_in">hit</span>(r, <span class="hljs-number">0</span>, INFTY, rec)) {
+        Point3 target = rec.p + rec.normal + <span class="hljs-built_in">randomInUnitSphere</span>();
+        <span class="hljs-keyword">return</span> <span class="hljs-number">0.5</span> * <span class="hljs-built_in">rayColor</span>(<span class="hljs-built_in">Ray</span>(rec.p, target - rec.p), world, depth - <span class="hljs-number">1</span>);
+    }
+    Vec3 unitDirection = <span class="hljs-built_in">unitVector</span>(r.<span class="hljs-built_in">direction</span>());
+    <span class="hljs-keyword">auto</span> t = <span class="hljs-number">0.5</span> * (unitDirection.<span class="hljs-built_in">y</span>() + <span class="hljs-number">1.0</span>);
+    <span class="hljs-keyword">return</span> (<span class="hljs-number">1.0</span>-t) * <span class="hljs-built_in">Color</span>(<span class="hljs-number">1.0</span>, <span class="hljs-number">1.0</span>, <span class="hljs-number">1.0</span>) + t*<span class="hljs-built_in">Color</span>(<span class="hljs-number">0.5</span>, <span class="hljs-number">0.7</span>, <span class="hljs-number">1.0</span>);
+}
+</code></pre></div>
+<p>由此得到下面的结果。</p>
+<p><img src="/assets/images/2024-10-21-%E6%9D%90%E8%B4%A8/%E6%85%A2%E6%95%A3%E5%B0%84%E6%A8%A1%E5%9E%8B%E6%B8%B2%E6%9F%93%E7%BB%93%E6%9E%9C.png" alt="" loading="lazy"></p>
+<h2 id="gamma-校正">Gamma 校正</h2>
+<p>可以看到上面的结果非常暗，这是因为每次反射能量都被削弱了 50%。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-function">Color <span class="hljs-title">rayColor</span><span class="hljs-params">(<span class="hljs-type">const</span> Ray&amp; r, <span class="hljs-type">const</span> Hittable&amp; world, <span class="hljs-type">int</span> depth)</span> </span>{
+    <span class="hljs-comment">// if the ray bounce limit is exceeded, no more light is gathered.</span>
+    <span class="hljs-keyword">if</span> (depth &lt;= <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> <span class="hljs-built_in">Color</span>(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>);
+
+    HitRecord rec;
+    <span class="hljs-keyword">if</span> (world.<span class="hljs-built_in">hit</span>(r, <span class="hljs-number">0</span>, INFTY, rec)) {
+        Point3 target = rec.p + rec.normal + <span class="hljs-built_in">randomInUnitSphere</span>();
+        <span class="hljs-keyword">return</span> <span class="hljs-number">0.5</span> * <span class="hljs-built_in">rayColor</span>(<span class="hljs-built_in">Ray</span>(rec.p, target - rec.p), world, depth - <span class="hljs-number">1</span>);
+    }
+    Vec3 unitDirection = <span class="hljs-built_in">unitVector</span>(r.<span class="hljs-built_in">direction</span>());
+    <span class="hljs-keyword">auto</span> t = <span class="hljs-number">0.5</span> * (unitDirection.<span class="hljs-built_in">y</span>() + <span class="hljs-number">1.0</span>);
+    <span class="hljs-keyword">return</span> (<span class="hljs-number">1.0</span>-t) * <span class="hljs-built_in">Color</span>(<span class="hljs-number">1.0</span>, <span class="hljs-number">1.0</span>, <span class="hljs-number">1.0</span>) + t*<span class="hljs-built_in">Color</span>(<span class="hljs-number">0.5</span>, <span class="hljs-number">0.7</span>, <span class="hljs-number">1.0</span>);
+}
+</code></pre></div>
+<p>所以对于这张图片的所有颜色来说，大部分都集中在更接近 0 的区域，而一张经过 Gamma 校正的图来说，这些颜色应该遵循一定的分布，比如较为均匀地分布在 0 到 1 之间。在这个例子里，我们先采用一种简单的校正方式，也就是令 Gamma = 2。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// color.h</span>
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">writeColor</span><span class="hljs-params">(std::ostream &amp;out, Color pixelColor, <span class="hljs-type">int</span> samplesPerPixel)</span> </span>{
+    <span class="hljs-keyword">auto</span> r = pixelColor.<span class="hljs-built_in">x</span>();
+    <span class="hljs-keyword">auto</span> g = pixelColor.<span class="hljs-built_in">y</span>();
+    <span class="hljs-keyword">auto</span> b = pixelColor.<span class="hljs-built_in">z</span>();
+
+    <span class="hljs-keyword">auto</span> scale = <span class="hljs-number">1.0</span> / samplesPerPixel;
+    <span class="hljs-comment">// gamma-correct for gamma = 2.0</span>
+    r = <span class="hljs-built_in">sqrt</span>(scale * r);
+    g = <span class="hljs-built_in">sqrt</span>(scale * g);
+    b = <span class="hljs-built_in">sqrt</span>(scale * b);
+
+    out &lt;&lt; <span class="hljs-keyword">static_cast</span>&lt;<span class="hljs-type">int</span>&gt;(<span class="hljs-number">256</span> * <span class="hljs-built_in">clamp</span>(r, <span class="hljs-number">0.0</span>, <span class="hljs-number">0.999</span>)) &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span>
+        &lt;&lt; <span class="hljs-keyword">static_cast</span>&lt;<span class="hljs-type">int</span>&gt;(<span class="hljs-number">256</span> * <span class="hljs-built_in">clamp</span>(g, <span class="hljs-number">0.0</span>, <span class="hljs-number">0.999</span>)) &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span>
+        &lt;&lt; <span class="hljs-keyword">static_cast</span>&lt;<span class="hljs-type">int</span>&gt;(<span class="hljs-number">256</span> * <span class="hljs-built_in">clamp</span>(b, <span class="hljs-number">0.0</span>, <span class="hljs-number">0.999</span>)) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+}
+</code></pre></div>
+<p>忽略非常接近 0 的反射，得到下面的结果。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-function">Color <span class="hljs-title">rayColor</span><span class="hljs-params">(<span class="hljs-type">const</span> Ray&amp; r, <span class="hljs-type">const</span> Hittable&amp; world, <span class="hljs-type">int</span> depth)</span> </span>{
+    <span class="hljs-comment">// if the ray bounce limit is exceeded, no more light is gathered.</span>
+    <span class="hljs-keyword">if</span> (depth &lt;= <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> <span class="hljs-built_in">Color</span>(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>);
+
+    HitRecord rec;
+    <span class="hljs-comment">// ignore hits very close to 0.</span>
+    <span class="hljs-keyword">if</span> (world.<span class="hljs-built_in">hit</span>(r, <span class="hljs-number">0.001</span>, INFTY, rec)) {
+        Point3 target = rec.p + rec.normal + <span class="hljs-built_in">randomInUnitSphere</span>();
+        <span class="hljs-keyword">return</span> <span class="hljs-number">0.5</span> * <span class="hljs-built_in">rayColor</span>(<span class="hljs-built_in">Ray</span>(rec.p, target - rec.p), world, depth - <span class="hljs-number">1</span>);
+    }
+    Vec3 unitDirection = <span class="hljs-built_in">unitVector</span>(r.<span class="hljs-built_in">direction</span>());
+    <span class="hljs-keyword">auto</span> t = <span class="hljs-number">0.5</span> * (unitDirection.<span class="hljs-built_in">y</span>() + <span class="hljs-number">1.0</span>);
+    <span class="hljs-keyword">return</span> (<span class="hljs-number">1.0</span>-t) * <span class="hljs-built_in">Color</span>(<span class="hljs-number">1.0</span>, <span class="hljs-number">1.0</span>, <span class="hljs-number">1.0</span>) + t*<span class="hljs-built_in">Color</span>(<span class="hljs-number">0.5</span>, <span class="hljs-number">0.7</span>, <span class="hljs-number">1.0</span>);
+}
+</code></pre></div>
+<p><img src="/assets/images/2024-10-21-%E6%9D%90%E8%B4%A8/7-basic-diffuse-sphere.png" alt="" loading="lazy"></p>
+<h2 id="lambertian-反射">Lambertian 反射</h2>
+<p>在 Lambert 模型里，与上面基础模型唯一的区别是，它使用<strong>随机单位向量</strong>。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// vec3.h</span>
+<span class="hljs-function">Vec3 <span class="hljs-title">randomUnitVector</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">unitVector</span>(<span class="hljs-built_in">randomInUnitSphere</span>());
+}
+</code></pre></div>
+<p>得到的是一个看着差不多的结果。</p>
+<p><img src="/assets/images/2024-10-21-%E6%9D%90%E8%B4%A8/8-lambertian-diffuse-sphere.png" alt="" loading="lazy"></p>
+<p>但可以留意到的是，影子比上面少了。这个可以理解为，因为光线的反射更为“均匀”了，这使得有更多的光线进入相机，从而使得整个画面更为光亮。</p>
+<h1 id="金属材质">金属材质</h1>
+<h2 id="材质的抽象类">材质的抽象类</h2>
+<p>材质需要做两件事情：</p>
+<ol>
+<li>产生一条反射光线（如果有）</li>
+<li>如果反射了，表明光的强度需要衰减多少</li>
+</ol>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// material.h</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Material</span> {
+
+<span class="hljs-keyword">public</span>:
+    <span class="hljs-function"><span class="hljs-keyword">virtual</span> <span class="hljs-type">bool</span> <span class="hljs-title">scatter</span><span class="hljs-params">(
+        <span class="hljs-type">const</span> Ray&amp; rIn, <span class="hljs-type">const</span> HitRecord&amp; rec, Color&amp; attenuation, Ray&amp; scattered
+    )</span> <span class="hljs-type">const</span> </span>= <span class="hljs-number">0</span>;
+};
+</code></pre></div>
+<p>由于光线碰到物体之后发生反射（或者被吸收）这个行为是由材质决定的，所以在击中记录 <code>hitRecord</code> 里应该有材质的信息。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// hittable.h</span>
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">HitRecord</span> {
+    Point3 p;
+    Vec3 normal;
+    <span class="hljs-type">double</span> t;
+    shared_ptr&lt;Material&gt; material;
+    <span class="hljs-type">bool</span> frontFace;
+
+    <span class="hljs-function"><span class="hljs-keyword">inline</span> <span class="hljs-type">void</span> <span class="hljs-title">setFaceNormal</span><span class="hljs-params">(<span class="hljs-type">const</span> Ray&amp; r, <span class="hljs-type">const</span> Vec3&amp; outwardNormal)</span> </span>{
+        frontFace = <span class="hljs-built_in">dot</span>(r.<span class="hljs-built_in">direction</span>(), outwardNormal) &lt; <span class="hljs-number">0</span>;
+        normal = frontFace ? outwardNormal : -outwardNormal;
+    }
+};
+</code></pre></div>
+<p>物体需要有材质信息，这个材质信息会在被光线击中的时候，存放在击中记录里面。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Sphere</span>: <span class="hljs-keyword">public</span> Hittable {
+
+<span class="hljs-keyword">public</span>:
+    Point3 center;
+    <span class="hljs-type">double</span> radius;
+    shared_ptr&lt;Material&gt; material;
+
+<span class="hljs-keyword">public</span>:
+    <span class="hljs-built_in">Sphere</span>() {}
+    <span class="hljs-built_in">Sphere</span>(Point3 c, <span class="hljs-type">double</span> r): <span class="hljs-built_in">center</span>(c), <span class="hljs-built_in">radius</span>(r) {};
+
+    <span class="hljs-function"><span class="hljs-keyword">virtual</span> <span class="hljs-type">bool</span> <span class="hljs-title">hit</span><span class="hljs-params">(<span class="hljs-type">const</span> Ray&amp; r, <span class="hljs-type">double</span> tMin, <span class="hljs-type">double</span> tMax, HitRecord&amp; rec)</span> <span class="hljs-type">const</span> <span class="hljs-keyword">override</span></span>;
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">setMaterial</span><span class="hljs-params">(shared_ptr&lt;Material&gt; m)</span> </span>{
+        material = m;
+    }
+};
+</code></pre></div>
+<h2 id="lambertian-材质">Lambertian 材质</h2>
+<p>之前的慢散射模型可以抽象到 Lambertian 材质里去，接受入射光线，通过法向量与随机向量产成反射光线，颜色衰减等，都能实现在材质的 <code>scatter</code> 函数里。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Lambertian</span>: <span class="hljs-keyword">public</span> Material {
+
+<span class="hljs-keyword">public</span>:
+    Color albedo;
+
+<span class="hljs-keyword">public</span>:
+    <span class="hljs-built_in">Lambertian</span>(<span class="hljs-type">const</span> Color&amp; a): <span class="hljs-built_in">albedo</span>(a) {}
+
+    <span class="hljs-function"><span class="hljs-keyword">virtual</span> <span class="hljs-type">bool</span> <span class="hljs-title">scatter</span><span class="hljs-params">(
+        <span class="hljs-type">const</span> Ray&amp; rIn, <span class="hljs-type">const</span> HitRecord&amp; rec, Color&amp; attenuation, Ray&amp; scattered
+    )</span> <span class="hljs-type">const</span> <span class="hljs-keyword">override</span> </span>{
+        <span class="hljs-keyword">auto</span> scatterDirection = rec.normal + <span class="hljs-built_in">randomUnitVector</span>();
+
+        <span class="hljs-keyword">if</span> (scatterDirection.<span class="hljs-built_in">nearZero</span>()) {
+            scatterDirection = rec.normal;
+        }
+
+        scattered = <span class="hljs-built_in">Ray</span>(rec.p, scatterDirection);
+        attenuation = albedo;
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+    }
+};
+</code></pre></div>
+<p>需要注意的是，如果 <code>randomUnitVector</code> 刚好和 <code>normal</code> 相反，则两者之和有可能产生一个零向量，导致一些未知问题，所以为了避免这个问题，加入 <code>nearZero</code> 检测，对于这种情况就直接使用 <code>normal</code>。</p>
+<h2 id="金属材质与镜面反射">金属材质与镜面反射</h2>
+<p>对于大多数金属来说，对入射光会进行镜面反射。</p>
+<p><img src="/assets/images/2024-10-21-%E6%9D%90%E8%B4%A8/%E9%95%9C%E9%9D%A2%E5%8F%8D%E5%B0%84.png" alt="" loading="lazy"></p>
+<p>从示意图中可以看到，反射光为 <span class="math-inline">$\textbf{v} + 2\textbf{b}$</span>，其中法向量 <span class="math-inline">$\textbf{n}$</span> 为单位向量，<span class="math-inline">$\textbf{b}$</span> 的长度是 <span class="math-inline">$\textbf{v}$</span> 在法向量方向上的投影，但因为 <span class="math-inline">$\textbf{v}$</span> 与 <span class="math-inline">$\textbf{n}$</span> 反向，所以需要先反向再求点积。最后有</p>
+<div class="math-display">$$
+\begin{align*}
+\textbf{r} &amp;= \textbf{v} + 2\textbf{b} \\
+&amp;= \textbf{v} + 2(-\textbf{v} \cdot \textbf{n})\textbf{n} \\
+&amp;= \textbf{v} - 2 (\textbf{v} \cdot \textbf{n}) \textbf{n}
+\end{align*}
+$$</div>
+<p>将这个反射逻辑放入金属材质里得到下面的 <code>Metal</code> 类。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Metal</span>: <span class="hljs-keyword">public</span> Material {
+
+<span class="hljs-keyword">public</span>:
+    Color albedo;
+
+<span class="hljs-keyword">public</span>:
+    <span class="hljs-built_in">Metal</span>(<span class="hljs-type">const</span> Color&amp; a): <span class="hljs-built_in">albedo</span>(a) {}
+
+    <span class="hljs-function"><span class="hljs-keyword">virtual</span> <span class="hljs-type">bool</span> <span class="hljs-title">scatter</span><span class="hljs-params">(
+        <span class="hljs-type">const</span> Ray&amp; rIn, <span class="hljs-type">const</span> HitRecord&amp; rec, Color&amp; attenuation, Ray&amp; scattered
+    )</span> <span class="hljs-type">const</span> <span class="hljs-keyword">override</span> </span>{
+        Vec3 reflected = <span class="hljs-built_in">reflect</span>(<span class="hljs-built_in">unitVector</span>(rIn.<span class="hljs-built_in">direction</span>()), rec.normal);
+        scattered = <span class="hljs-built_in">Ray</span>(rec.p, reflected);
+        attenuation = albedo;
+        <span class="hljs-keyword">return</span> (<span class="hljs-built_in">dot</span>(scattered.<span class="hljs-built_in">direction</span>(), rec.normal) &gt; <span class="hljs-number">0</span>);
+    }
+};
+</code></pre></div>
+<h2 id="三个球的场景">三个球的场景</h2>
+<p>下面的场景有三个球，中间的是 Lambertian 材质，其余两个是金属材质。注意修改 <code>rayColor</code> 的颜色计算代码，因为目前反射光以及颜色都由材质决定了。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;constants.h&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;color.h&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;hittable_list.h&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;sphere.h&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;camera.h&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;material.h&quot;</span></span>
+
+<span class="hljs-function">Color <span class="hljs-title">rayColor</span><span class="hljs-params">(<span class="hljs-type">const</span> Ray&amp; r, <span class="hljs-type">const</span> Hittable&amp; world, <span class="hljs-type">int</span> depth)</span> </span>{
+    <span class="hljs-comment">// if the ray bounce limit is exceeded, no more light is gathered.</span>
+    <span class="hljs-keyword">if</span> (depth &lt;= <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> <span class="hljs-built_in">Color</span>(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>);
+
+    HitRecord rec;
+
+    <span class="hljs-comment">// ignore hits very close to 0.</span>
+    <span class="hljs-keyword">if</span> (world.<span class="hljs-built_in">hit</span>(r, <span class="hljs-number">0.001</span>, INFTY, rec)) {
+        Ray scattered;
+        Color attenuation;
+        <span class="hljs-keyword">if</span> (rec.material-&gt;<span class="hljs-built_in">scatter</span>(r, rec, attenuation, scattered)) {
+            <span class="hljs-keyword">return</span> attenuation * <span class="hljs-built_in">rayColor</span>(scattered, world, depth - <span class="hljs-number">1</span>);
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-built_in">Color</span>(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>);
+    }
+    Vec3 unitDirection = <span class="hljs-built_in">unitVector</span>(r.<span class="hljs-built_in">direction</span>());
+    <span class="hljs-keyword">auto</span> t = <span class="hljs-number">0.5</span> * (unitDirection.<span class="hljs-built_in">y</span>() + <span class="hljs-number">1.0</span>);
+    <span class="hljs-keyword">return</span> (<span class="hljs-number">1.0</span>-t) * <span class="hljs-built_in">Color</span>(<span class="hljs-number">1.0</span>, <span class="hljs-number">1.0</span>, <span class="hljs-number">1.0</span>) + t*<span class="hljs-built_in">Color</span>(<span class="hljs-number">0.5</span>, <span class="hljs-number">0.7</span>, <span class="hljs-number">1.0</span>);
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-comment">// Image</span>
+    <span class="hljs-type">const</span> <span class="hljs-keyword">auto</span> aspectRatio = <span class="hljs-number">16.0</span> /<span class="hljs-number">9.0</span>;
+    <span class="hljs-type">const</span> <span class="hljs-type">int</span> imageWidth = <span class="hljs-number">400</span>;
+    <span class="hljs-type">const</span> <span class="hljs-type">int</span> imageHeight = <span class="hljs-keyword">static_cast</span>&lt;<span class="hljs-type">int</span>&gt;(imageWidth / aspectRatio);
+    <span class="hljs-type">const</span> <span class="hljs-type">int</span> samplesPerPixel = <span class="hljs-number">100</span>;
+    <span class="hljs-type">const</span> <span class="hljs-type">int</span> maxDepth = <span class="hljs-number">50</span>;
+
+    <span class="hljs-comment">// World</span>
+    HittableList world;
+
+    <span class="hljs-keyword">auto</span> materialGround = <span class="hljs-built_in">make_shared</span>&lt;Lambertian&gt;(<span class="hljs-built_in">Color</span>(<span class="hljs-number">0.8</span>, <span class="hljs-number">0.8</span>, <span class="hljs-number">0.0</span>));
+    <span class="hljs-keyword">auto</span> materialCenter = <span class="hljs-built_in">make_shared</span>&lt;Lambertian&gt;(<span class="hljs-built_in">Color</span>(<span class="hljs-number">0.7</span>, <span class="hljs-number">0.3</span>, <span class="hljs-number">0.3</span>));
+    <span class="hljs-keyword">auto</span> materialLeft = <span class="hljs-built_in">make_shared</span>&lt;Metal&gt;(<span class="hljs-built_in">Color</span>(<span class="hljs-number">0.8</span>, <span class="hljs-number">0.8</span>, <span class="hljs-number">0.8</span>));
+    <span class="hljs-keyword">auto</span> materialRight = <span class="hljs-built_in">make_shared</span>&lt;Metal&gt;(<span class="hljs-built_in">Color</span>(<span class="hljs-number">0.8</span>, <span class="hljs-number">0.6</span>, <span class="hljs-number">0.2</span>));
+
+    <span class="hljs-keyword">auto</span> ground = <span class="hljs-built_in">make_shared</span>&lt;Sphere&gt;(<span class="hljs-built_in">Point3</span>(<span class="hljs-number">0</span>, <span class="hljs-number">-100.5</span>, <span class="hljs-number">-1</span>), <span class="hljs-number">100</span>);
+    <span class="hljs-keyword">auto</span> center = <span class="hljs-built_in">make_shared</span>&lt;Sphere&gt;(<span class="hljs-built_in">Point3</span>(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">-1</span>), <span class="hljs-number">0.5</span>);
+    <span class="hljs-keyword">auto</span> left = <span class="hljs-built_in">make_shared</span>&lt;Sphere&gt;(<span class="hljs-built_in">Point3</span>(<span class="hljs-number">-1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">-1</span>), <span class="hljs-number">0.5</span>);
+    <span class="hljs-keyword">auto</span> right = <span class="hljs-built_in">make_shared</span>&lt;Sphere&gt;(<span class="hljs-built_in">Point3</span>(<span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">-1</span>), <span class="hljs-number">0.5</span>);
+
+    ground-&gt;<span class="hljs-built_in">setMaterial</span>(materialGround);
+    center-&gt;<span class="hljs-built_in">setMaterial</span>(materialCenter);
+    left-&gt;<span class="hljs-built_in">setMaterial</span>(materialLeft);
+    right-&gt;<span class="hljs-built_in">setMaterial</span>(materialRight);
+
+    world.<span class="hljs-built_in">add</span>(ground);
+    world.<span class="hljs-built_in">add</span>(center);
+    world.<span class="hljs-built_in">add</span>(left);
+    world.<span class="hljs-built_in">add</span>(right);
+
+    <span class="hljs-comment">// Camera</span>
+    Camera camera;
+
+    <span class="hljs-comment">// Render</span>
+    std::cout &lt;&lt; <span class="hljs-string">&quot;P3\n&quot;</span> &lt;&lt; imageWidth &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span> &lt;&lt; imageHeight &lt;&lt; <span class="hljs-string">&quot;\n255\n&quot;</span>;
+
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> j = imageHeight - <span class="hljs-number">1</span>; j &gt;= <span class="hljs-number">0</span>; --j) {
+        std::cerr &lt;&lt; <span class="hljs-string">&quot;\r9 - Scanlines remaining: &quot;</span> &lt;&lt; j &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span> &lt;&lt; std::flush;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; imageWidth; ++i) {
+            <span class="hljs-function">Color <span class="hljs-title">pixelColor</span><span class="hljs-params">(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>)</span></span>;
+            <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> s = <span class="hljs-number">0</span>; s &lt; samplesPerPixel; ++s) {
+                <span class="hljs-keyword">auto</span> u = (i + <span class="hljs-built_in">randomDouble</span>()) / (imageWidth - <span class="hljs-number">1</span>);
+                <span class="hljs-keyword">auto</span> v = (j + <span class="hljs-built_in">randomDouble</span>()) / (imageHeight - <span class="hljs-number">1</span>);
+                Ray r = camera.<span class="hljs-built_in">getRay</span>(u, v);
+                pixelColor += <span class="hljs-built_in">rayColor</span>(r, world, maxDepth);
+            }
+            <span class="hljs-built_in">writeColor</span>(std::cout, pixelColor, samplesPerPixel);
+        }
+    }
+
+    std::cerr &lt;&lt; <span class="hljs-string">&quot;\nDone.\n&quot;</span>;
+}
+</code></pre></div>
+<p>注意在初始化 <code>world</code> 的部分，先是创建了 4 个物体，三个球和一个“地面”，然后初始化 4 个材质，之后将材质与物体绑定，再把物体添加到世界中。下面是渲染结果。</p>
+<p><img src="/assets/images/2024-10-21-%E6%9D%90%E8%B4%A8/9-metal-spheres.png" alt="" loading="lazy"></p>
+<h2 id="模糊反射">模糊反射</h2>
+<p>对于镜面反射来说，入射角等于反射角，每条光线都一样，但我们可以通过对反射光线进行一个小随机来达到模糊反射的效果。</p>
+<p><img src="/assets/images/2024-10-21-%E6%9D%90%E8%B4%A8/%E6%A8%A1%E7%B3%8A%E5%8F%8D%E5%B0%84.png" alt="" loading="lazy"></p>
+<p>这个对反射光线的随机球半径越大，就越模糊。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// material.h</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Metal</span>: <span class="hljs-keyword">public</span> Material {
+
+<span class="hljs-keyword">public</span>:
+    Color albedo;
+    <span class="hljs-type">double</span> fuzz;
+
+<span class="hljs-keyword">public</span>:
+    <span class="hljs-built_in">Metal</span>(<span class="hljs-type">const</span> Color&amp; a, <span class="hljs-type">double</span> f = <span class="hljs-number">1</span>): <span class="hljs-built_in">albedo</span>(a), <span class="hljs-built_in">fuzz</span>(f &lt; <span class="hljs-number">1</span> ? f : <span class="hljs-number">1</span>) {}
+
+    <span class="hljs-function"><span class="hljs-keyword">virtual</span> <span class="hljs-type">bool</span> <span class="hljs-title">scatter</span><span class="hljs-params">(
+        <span class="hljs-type">const</span> Ray&amp; rIn, <span class="hljs-type">const</span> HitRecord&amp; rec, Color&amp; attenuation, Ray&amp; scattered
+    )</span> <span class="hljs-type">const</span> <span class="hljs-keyword">override</span> </span>{
+        Vec3 reflected = <span class="hljs-built_in">reflect</span>(<span class="hljs-built_in">unitVector</span>(rIn.<span class="hljs-built_in">direction</span>()), rec.normal);
+        scattered = <span class="hljs-built_in">Ray</span>(rec.p, reflected + fuzz * <span class="hljs-built_in">randomInUnitSphere</span>());
+        attenuation = albedo;
+        <span class="hljs-keyword">return</span> (<span class="hljs-built_in">dot</span>(scattered.<span class="hljs-built_in">direction</span>(), rec.normal) &gt; <span class="hljs-number">0</span>);
+    }
+};
+</code></pre></div>
+<p>给金属材质增加 <code>fuzz</code> 参数表明随机球的半径，然后在散射的时候加上这个随机值，得到下面的结果，可以与上面的进行对比，会发现金属球上的反射变得模糊了。</p>
+<p><img src="/assets/images/2024-10-21-%E6%9D%90%E8%B4%A8/10-fuzz-metal-spheres.png" alt="" loading="lazy"></p>
+<h1 id="绝缘体">绝缘体</h1>
+<p>一些看上去透明的物体，比如水，玻璃，砖石等，都是绝缘体。当它们被光照射的时候，光线会被<strong>反射</strong>与<strong>折射</strong>。</p>
+<h2 id="snell-定理">Snell 定理</h2>
+<p>Snell 定理也称为折射定理。</p>
+<p><img src="/assets/images/2024-10-21-%E6%9D%90%E8%B4%A8/snell%E5%AE%9A%E7%90%86.png" alt="" loading="lazy"></p>
+<div class="math-display">$$
+\eta \cdot \sin \theta = \eta&#39; \cdot \sin \theta &#39;
+$$</div>
+<p>为了得到折射光线的方向，我们要计算 <span class="math-inline">$\theta&#39;$</span></p>
+<div class="math-display">$$
+\sin \theta&#39; = \frac{\eta}{\eta&#39;} \cdot \sin \theta
+$$</div>
+<p>在折射侧，令折射光线为 <span class="math-inline">$\textbf{R}&#39;$</span>，法向量为 <span class="math-inline">$\textbf{n}&#39;$</span>，它们之间的夹角为 <span class="math-inline">$\theta&#39;$</span>，我们可以在法向量平衡，以及法向量垂直两个方向对 <span class="math-inline">$\textbf{R}&#39;$</span> 进行分解，得到</p>
+<div class="math-display">$$
+\textbf{R}&#39; = \textbf{R}&#39;_{\perp} + \textbf{R}&#39;_{\shortparallel}
+$$</div>
+<p>解一下方程可得</p>
+<div class="math-display">$$
+\begin{align*}
+\textbf{R}&#39;_{\perp} &amp;= \frac{\eta}{\eta&#39;}(\textbf{R} + \cos \theta \textbf{n}) \\
+\textbf{R}&#39;_\shortparallel &amp;= -\sqrt{1 - |\textbf{R}&#39;_\perp|^2 \textbf{n}}
+\end{align*}
+$$</div>
+<p>上式的未知数为 <span class="math-inline">$\cos \theta$</span>，由余弦定理可知 <span class="math-inline">$\textbf{a} \cdot \textbf{b} = |\textbf{a}||\textbf{b}| \cos \theta$</span>，如果两个向量都是单位向量，那么 <span class="math-inline">$\textbf{a} \cdot \textbf{b} = \cos \theta$</span> 。于是可以将 <span class="math-inline">$\textbf{R}&#39;_\perp$</span> 写为</p>
+<div class="math-display">$$
+\textbf{R}&#39;_\perp = \frac{\eta}{\eta&#39;}(\textbf{R} + (-\textbf{R} \cdot \textbf{n}) \textbf{n})
+$$</div>
+<p>由此可以给向量类实现一个折射计算方法。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-function">Vec3 <span class="hljs-title">refract</span><span class="hljs-params">(<span class="hljs-type">const</span> Vec3&amp; uv, <span class="hljs-type">const</span> Vec3&amp; n, <span class="hljs-type">double</span> etaiOverEtat)</span> </span>{
+    <span class="hljs-keyword">auto</span> cosTheta = <span class="hljs-built_in">fmin</span>(<span class="hljs-built_in">dot</span>(-uv, n), <span class="hljs-number">1.0</span>);
+    Vec3 rOutPerp = etaiOverEtat * (uv + cosTheta * n);
+    Vec3 rOutParallel = -<span class="hljs-built_in">sqrt</span>(<span class="hljs-built_in">fabs</span>(<span class="hljs-number">1.0</span> - rOutPerp.<span class="hljs-built_in">lengthSquared</span>())) * n;
+    <span class="hljs-keyword">return</span> rOutPerp + rOutParallel;
+}
+</code></pre></div>
+<p>基于折射实现绝缘体材质。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Dielectric</span>: <span class="hljs-keyword">public</span> Material {
+
+<span class="hljs-keyword">public</span>:
+    <span class="hljs-type">double</span> ir; <span class="hljs-comment">// index of refraction</span>
+
+<span class="hljs-keyword">public</span>:
+    <span class="hljs-built_in">Dielectric</span>(<span class="hljs-type">double</span> indexOfRefraction): <span class="hljs-built_in">ir</span>(indexOfRefraction) {}
+
+    <span class="hljs-function"><span class="hljs-keyword">virtual</span> <span class="hljs-type">bool</span> <span class="hljs-title">scatter</span><span class="hljs-params">(
+        <span class="hljs-type">const</span> Ray&amp; rIn, <span class="hljs-type">const</span> HitRecord&amp; rec, Color&amp; attenuation, Ray&amp; scattered
+    )</span> <span class="hljs-type">const</span> <span class="hljs-keyword">override</span> </span>{
+        attenuation = <span class="hljs-built_in">Color</span>(<span class="hljs-number">1.0</span>, <span class="hljs-number">1.0</span>, <span class="hljs-number">1.0</span>);
+        <span class="hljs-type">double</span> refractionRatio = rec.frontFace ? (<span class="hljs-number">1.0</span>/ir) : ir;
+
+        Vec3 unitDirection = <span class="hljs-built_in">unitVector</span>(rIn.<span class="hljs-built_in">direction</span>());
+        Vec3 refracted = <span class="hljs-built_in">refract</span>(unitDirection, rec.normal, refractionRatio);
+
+        scattered = <span class="hljs-built_in">Ray</span>(rec.p, refracted);
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+    }
+};
+</code></pre></div>
+<p>由此可得下面的结果。</p>
+<p><img src="/assets/images/2024-10-21-%E6%9D%90%E8%B4%A8/11-dielectric-spheres.png" alt="" loading="lazy"></p>
+<h2 id="全反射">全反射</h2>
+<p>观察上面的 Snell 定理</p>
+<div class="math-display">$$
+\sin \theta&#39; = \frac{\eta}{\eta&#39;} \cdot \sin \theta
+$$</div>
+<p>如果光线从光密介质射向光疏介质，达到一定的临界角时，会产生全反射。因为 <span class="math-inline">$\sin \theta \in [0, 1]$</span>，如果 <span class="math-inline">$\eta / \eta&#39; &gt; 1$</span>，并且 <span class="math-inline">$\theta$</span> 达到一定角度使整个 <span class="math-inline">$\eta / \eta&#39; \cdot \sin \theta &gt; 1$</span>，那么就会发生反射。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-keyword">if</span> (refractionRatio * sinTheta &gt; <span class="hljs-number">1.0</span>) {
+    <span class="hljs-comment">// Must Reflect</span>
+    ...
+} <span class="hljs-keyword">else</span> {
+    <span class="hljs-comment">// Can Refract</span>
+    ...
+} 
+</code></pre></div>
+<p>由此判断代码修改如下。</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// material.h - class Dielectric</span>
+<span class="hljs-function"><span class="hljs-keyword">virtual</span> <span class="hljs-type">bool</span> <span class="hljs-title">scatter</span><span class="hljs-params">(
+    <span class="hljs-type">const</span> Ray&amp; rIn, <span class="hljs-type">const</span> HitRecord&amp; rec, Color&amp; attenuation, Ray&amp; scattered
+)</span> <span class="hljs-type">const</span> <span class="hljs-keyword">override</span> </span>{
+    attenuation = <span class="hljs-built_in">Color</span>(<span class="hljs-number">1.0</span>, <span class="hljs-number">1.0</span>, <span class="hljs-number">1.0</span>);
+    <span class="hljs-type">double</span> refractionRatio = rec.frontFace ? (<span class="hljs-number">1.0</span>/ir) : ir;
+
+    Vec3 unitDirection = <span class="hljs-built_in">unitVector</span>(rIn.<span class="hljs-built_in">direction</span>());
+    <span class="hljs-type">double</span> cosTheta = <span class="hljs-built_in">fmin</span>(<span class="hljs-built_in">dot</span>(-unitDirection, rec.normal), <span class="hljs-number">1.0</span>);
+    <span class="hljs-type">double</span> sinTheta = <span class="hljs-built_in">sqrt</span>(<span class="hljs-number">1.0</span> - cosTheta * cosTheta);
+
+    <span class="hljs-type">bool</span> cannotRefract = refractionRatio * sinTheta &gt; <span class="hljs-number">1.0</span>;
+    Vec3 direction;
+
+    <span class="hljs-keyword">if</span> (cannotRefract) {
+        direction = <span class="hljs-built_in">reflect</span>(unitDirection, rec.normal);
+    } <span class="hljs-keyword">else</span> {
+        direction = <span class="hljs-built_in">refract</span>(unitDirection, rec.normal, refractionRatio);
+    }
+
+    scattered = <span class="hljs-built_in">Ray</span>(rec.p, direction);
+    <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+}
+</code></pre></div>
+<p>修改一下三个小球的材质，左边是 <code>Dielectric</code>，中间是 <code>Lambertian</code>，右边是 <code>Metal</code>。得到下面的结果。</p>
+<p><img src="/assets/images/2024-10-21-%E6%9D%90%E8%B4%A8/12-dielectric-sphere-and-shiny-sphere.png" alt="" loading="lazy"></p>
+<h2 id="schlick-近似">Schlick 近似</h2>
+<p>Schlick 近似主要用于计算<strong>菲涅尔方程（Fresnel equations）</strong>中的反射和折射系数。菲涅尔方程描述了光线在介质界面上的反射和折射行为，根据入射角和介质折射率之间的关系来计算反射和折射的强度。</p>
+<p>Schlick 近似通过使用一个简化的公式来近似计算菲涅尔方程，以提高计算效率。它基于入射角和折射率之间的关系，使用一个多项式函数来估计反射和折射的强度。</p>
+<h2 id="模拟一个空心玻璃球">模拟一个空心玻璃球</h2>
+<p>使用负半径的话，可以使得法向量方向相反，所以在左边绝缘球体里面“内嵌”一个负半径的小球，就可以实现空心玻璃球的效果。</p>
+<p><img src="/assets/images/2024-10-21-%E6%9D%90%E8%B4%A8/13-hollow-glass-sphere.png" alt="" loading="lazy"></p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA/">#光线追踪</a><a class="tag-inline" href="/tags/%E6%B8%B8%E6%88%8F/">#游戏</a><a class="tag-inline" href="/tags/%E6%B8%B2%E6%9F%93/">#渲染</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2024/10/13/reading/ray-tracing-in-one-weekend/2024-10-13-%E7%90%83-%E7%89%A9%E4%BD%93-%E6%B3%95%E5%90%91%E9%87%8F-%E6%8A%97%E9%94%AF%E9%BD%BF/"><span class="pager-dir">← 上一篇</span><span class="pager-title">球，物体，法向量，抗锯齿</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2024/10/22/reading/ray-tracing-in-one-weekend/2024-10-22-%E5%8F%AF%E7%A7%BB%E5%8A%A8%E7%9B%B8%E6%9C%BA-%E5%A4%B1%E7%84%A6-%E5%B0%81%E9%9D%A2%E5%9C%BA%E6%99%AF/"><span class="pager-dir">下一篇 →</span><span class="pager-title">可移动相机，失焦，封面场景</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2024/10/13/reading/ray-tracing-in-one-weekend/2024-10-13-%E7%90%83-%E7%89%A9%E4%BD%93-%E6%B3%95%E5%90%91%E9%87%8F-%E6%8A%97%E9%94%AF%E9%BD%BF/">
+          <span class="related-date">2024.10.13</span>
+          <span class="related-title">球，物体，法向量，抗锯齿</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2024/10/22/reading/ray-tracing-in-one-weekend/index/">
+          <span class="related-date">2024.10.22</span>
+          <span class="related-title">Ray Tracing in One Weekend 系列</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2024/10/13/reading/ray-tracing-in-one-weekend/2024-10-13-%E5%9B%BE%E7%89%87-%E5%90%91%E9%87%8F-%E7%9B%B8%E6%9C%BA-%E8%83%8C%E6%99%AF/">
+          <span class="related-date">2024.10.13</span>
+          <span class="related-title">图片，向量，相机，背景</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2024/11/09/computer/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/">
+          <span class="related-date">2024.11.09</span>
+          <span class="related-title">光线追踪初步</span>
+          <span class="related-cat">Computer</span>
+        </a>
+        <a class="related-row" href="/2024/10/22/reading/ray-tracing-in-one-weekend/2024-10-22-%E5%8F%AF%E7%A7%BB%E5%8A%A8%E7%9B%B8%E6%9C%BA-%E5%A4%B1%E7%84%A6-%E5%B0%81%E9%9D%A2%E5%9C%BA%E6%99%AF/">
+          <span class="related-date">2024.10.22</span>
+          <span class="related-title">可移动相机，失焦，封面场景</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2022/02/23/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-02-23-%E6%B8%B2%E6%9F%93%E5%BC%95%E6%93%8E/">
+          <span class="related-date">2022.02.23</span>
+          <span class="related-title">渲染引擎</span>
+          <span class="related-cat"></span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2024/10/21/reading/ray-tracing-in-one-weekend/2024-10-21-%E6%9D%90%E8%B4%A8/" data-page-id="2024/10/21/reading/ray-tracing-in-one-weekend/2024-10-21-材质/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 15</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#慢散射材质">慢散射材质</a></li>
+<li class="toc-item toc-depth-1"><a href="#简单的慢散射模型">简单的慢散射模型</a></li>
+<li class="toc-item toc-depth-1"><a href="#gamma-校正">Gamma 校正</a></li>
+<li class="toc-item toc-depth-1"><a href="#lambertian-反射">Lambertian 反射</a></li>
+<li class="toc-item toc-depth-0"><a href="#金属材质">金属材质</a></li>
+<li class="toc-item toc-depth-1"><a href="#材质的抽象类">材质的抽象类</a></li>
+<li class="toc-item toc-depth-1"><a href="#lambertian-材质">Lambertian 材质</a></li>
+<li class="toc-item toc-depth-1"><a href="#金属材质与镜面反射">金属材质与镜面反射</a></li>
+<li class="toc-item toc-depth-1"><a href="#三个球的场景">三个球的场景</a></li>
+<li class="toc-item toc-depth-1"><a href="#模糊反射">模糊反射</a></li>
+<li class="toc-item toc-depth-0"><a href="#绝缘体">绝缘体</a></li>
+<li class="toc-item toc-depth-1"><a href="#snell-定理">Snell 定理</a></li>
+<li class="toc-item toc-depth-1"><a href="#全反射">全反射</a></li>
+<li class="toc-item toc-depth-1"><a href="#schlick-近似">Schlick 近似</a></li>
+<li class="toc-item toc-depth-1"><a href="#模拟一个空心玻璃球">模拟一个空心玻璃球</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

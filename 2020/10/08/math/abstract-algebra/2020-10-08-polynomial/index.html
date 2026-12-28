@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abstract Algebra - Polynomial — NullSpace</title>
+  <meta name="description" content="Definition Polynomial Let A be a commutative ring with unity, and x an arbitrary symbol . Every expression of the form is called a polynomial in x with coefficients in A, or more simply, a polynomial…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2020/10/08/math/abstract-algebra/2020-10-08-polynomial/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="Abstract Algebra - Polynomial — NullSpace" />
+  <meta property="og:description" content="Definition Polynomial Let A be a commutative ring with unity, and x an arbitrary symbol . Every expression of the form is called a polynomial in x with coefficients in A, or more simply, a polynomial…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2020/10/08/math/abstract-algebra/2020-10-08-polynomial/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Math/">Math</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2020-10-08T00:00:00.000Z">2020.10.08</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>245 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 1 分钟</span>
+      </div>
+      <h1 class="article-title">Abstract Algebra - Polynomial</h1>
+    </header>
+
+    <div class="prose post-body">
+      <h1 id="definition">Definition</h1>
+<h2 id="polynomial">Polynomial</h2>
+<p>Let <span class="math-inline">$A$</span> be a commutative ring with unity, and <span class="math-inline">$**x$</span> an arbitrary symbol**. Every expression of the form</p>
+<div class="math-display">$$
+a(x) = a_0 + a_1x + a_2x^2 + \cdots + a_nx^n
+$$</div>
+<p>is called a polynomial in <span class="math-inline">$x$</span> with coefficients in <span class="math-inline">$A$</span>, or more simply, <strong>a polynomial in <span class="math-inline">$x$</span> over <span class="math-inline">$A$</span></strong>. The expressions <span class="math-inline">$a_kx^k$</span>, for <span class="math-inline">$k \in \{1, \dots, n\}$</span>, are called the <strong>terms</strong> of the polynomial.</p>
+<h2 id="zero-polynomial">Zero polynomial</h2>
+<p>The polynomial <span class="math-inline">$0 + 0x + 0x^2 + \cdots$</span> of whose coefficients are equal to zero is called the zero polynomial, and is symbolized by <span class="math-inline">$0$</span>.</p>
+<h1 id="polynomial-ring">Polynomial ring</h1>
+<p>Let <span class="math-inline">$A$</span> be a ring, the symbol <span class="math-inline">$A[x]$</span> designates the set of all the polynomials in <span class="math-inline">$x$</span> whose coefficients are in <span class="math-inline">$A$</span>, with polynomial addition and multiplication.</p>
+<h2 id="theorem-1">Theorem 1</h2>
+<p>Let <span class="math-inline">$A$</span> be a commutative ring with unity. Then <span class="math-inline">$A[x]$</span> is a commutative ring with unity.</p>
+<h2 id="theorem-2">Theorem 2</h2>
+<p>If <span class="math-inline">$A$</span> is an integral domain, then <span class="math-inline">$A[x]$</span> is an integral domain.</p>
+<aside class="editorial-aside"><p>💡 If <span class="math-inline">$F$</span> is a field, <span class="math-inline">$F[x]$</span> is not necessarily a field.</p>
+</aside>
+<h2 id="theorem-3-division-algorithm-for-polynomials">Theorem 3: Division algorithm for polynomials</h2>
+<p>If <span class="math-inline">$a(x)$</span> and <span class="math-inline">$b(x)$</span> arer polynomials over a field <span class="math-inline">$F$</span>, and <span class="math-inline">$b(x) \neq 0$</span>, there exist polynomials <span class="math-inline">$q(x)$</span> and <span class="math-inline">$r(x)$</span> over <span class="math-inline">$F$</span> such that</p>
+<div class="math-display">$$
+a(x) = b(x)q(x) + r(x), \text{ and } r(x) = 0 \text{ or } \deg r(x) &lt; \deg b(x)
+$$</div>
+<h1 id="factoring-polynomials">Factoring polynomials</h1>
+<p>Just as every integer can be factored into primes, so every polynomial can be factored into &quot;irreducible&quot; polynomials which cannot be factored further.</p>
+<h2 id="theorem-1-2">Theorem 1</h2>
+<p>Every ideal of <span class="math-inline">$F[x]$</span> is principal.</p>
+<h2 id="theorem-2-2">Theorem 2</h2>
+<p>Any two nonzero polynomials <span class="math-inline">$a(x)$</span> and <span class="math-inline">$b(x)$</span> in <span class="math-inline">$F[x]$</span> have a gcd <span class="math-inline">$d(x)$</span>. Furthermore, <span class="math-inline">$d(x)$</span> can be expressed as a &quot;linear combination&quot;</p>
+<div class="math-display">$$
+d(x) = r(x)a(x) + s(x)b(x)
+$$</div>
+<p>where <span class="math-inline">$r(x)$</span> and <span class="math-inline">$s(x)$</span> are in <span class="math-inline">$F[x]$</span>.</p>
+<h2 id="theorem-3-factorization-into-irreducible-polynomials">Theorem 3: Factorization into irreducible polynomials</h2>
+<p>Every polynomial <span class="math-inline">$a(x)$</span> of positive degree in <span class="math-inline">$F[x]$</span> can be written as a product</p>
+<div class="math-display">$$
+a(x) = kp_1(x)p_2(x)\cdots p_r(x)
+$$</div>
+<p>where <span class="math-inline">$k$</span> is a constant in <span class="math-inline">$F$</span> and <span class="math-inline">$p_1(x), \dots , p_r(x)$</span> are monic irreducible polynomials of <span class="math-inline">$F[x]$</span>. More importantly, the factorization is unique.</p>
+<h1 id="substitution-of-polynomials">Substitution of Polynomials</h1>
+<p>If <span class="math-inline">$a(x)$</span> is a polynomial over a field <span class="math-inline">$F$</span>, say</p>
+<div class="math-display">$$
+a(x) = a_0 + a_1x + \cdots + a_nx^n
+$$</div>
+<p>this means that the coefficients <span class="math-inline">$a_0, a_1, \dots , a_n$</span>  are elements of the field <span class="math-inline">$F$</span>, while the letter <span class="math-inline">$x$</span> is a placeholder <strong>which plays no other role than to occupy a given posititon</strong>.</p>
+<p>If <span class="math-inline">$a(x)$</span> is a polynomial over <span class="math-inline">$F$</span> and if <span class="math-inline">$c \in F$</span>, then</p>
+<div class="math-display">$$
+a_0 + a_1c + \cdots + a_nc^n
+$$</div>
+<p>is also an element of <span class="math-inline">$F$</span>, obtatined by substituting <span class="math-inline">$c$</span> for <span class="math-inline">$x$</span> in the polynomial <span class="math-inline">$a(x)$</span>. This element is denoted by <span class="math-inline">$a(c)$</span>. We may regard <span class="math-inline">$a(x)$</span> as a function from <span class="math-inline">$F$</span> to <span class="math-inline">$F$</span>.</p>
+<aside class="editorial-aside"><p>💡 But the difference between a polynomial and a polynomial function is mainly a difference of viewpoint.</p>
+</aside>
+<h2 id="root">Root</h2>
+<p>If <span class="math-inline">$a(x) \in F[x]$</span> and <span class="math-inline">$c \in F$</span> such that <span class="math-inline">$a(c) = 0$</span>, then we call <span class="math-inline">$c$</span> a root of <span class="math-inline">$a(x)$</span>.</p>
+<h2 id="theorem-1-3">Theorem 1</h2>
+<p><span class="math-inline">$c$</span> is a root of <span class="math-inline">$a(x)$</span> iff <span class="math-inline">$x - c$</span> is a factor of <span class="math-inline">$a(x)$</span>.</p>
+<h2 id="theorem-2-3">Theorem 2</h2>
+<p>If <span class="math-inline">$a(x)$</span> has distinct roots <span class="math-inline">$c_1, c_2, \dots, c_m$</span> in <span class="math-inline">$F$</span>, then <span class="math-inline">$(x-c_1)(x-c_2) \cdots (x - c_m)$</span> is a factor of <span class="math-inline">$a(x)$</span>.</p>
+<h2 id="theorem-3">Theorem 3</h2>
+<p>If <span class="math-inline">$a(x)$</span> has degree <span class="math-inline">$n$</span>, it has at most <span class="math-inline">$n$</span> roots.</p>
+<h2 id="theorem-4">Theorem 4</h2>
+<p>If <span class="math-inline">$s/t$</span> is a root of <span class="math-inline">$a(x)$</span>, then <span class="math-inline">$s|a_0$</span> and <span class="math-inline">$t|a_n$</span>.</p>
+<h2 id="eisensteins-irreducibility-criterion">Eisenstein's irreducibility criterion</h2>
+<p>Let</p>
+<div class="math-display">$$
+a(x) = a_0 + a_1x + \cdots + a_nx^n
+$$</div>
+<p>be a polynomial with integer coefficients. Suppose there is a prime number <span class="math-inline">$p$</span> which divides every coefficient of <span class="math-inline">$a(x)$</span> except the leading coefficient <span class="math-inline">$a_n$</span>; suppose <span class="math-inline">$p$</span> does not divide <span class="math-inline">$a_n$</span> and <span class="math-inline">$p^2$</span> does not divide <span class="math-inline">$a_0$</span>. <strong>Then <span class="math-inline">$a(x)$</span> is irreducible over <span class="math-inline">$\mathbb{Q}$</span></strong>.</p>
+<h1 id="fundamental-theorem-of-algebra">Fundamental Theorem of Algebra</h1>
+<p>Every non-constant polynomial with complex coefficients has a complex root.</p>
+<aside class="editorial-aside"><p>💡 Every polynomial in <span class="math-inline">$\mathbb{C}[x]$</span> can be factored into irreducibles. Since.Since the irreducible polynomials are all of degree 1, it follows that if <span class="math-inline">$a(x)$</span> is a polynomial of degree <span class="math-inline">$n$</span> over <span class="math-inline">$\mathbb{C}$</span>, it can be factored into <span class="math-inline">$a(x)=k(x-c_1)(x-c_2)\cdots (x-c_n)$</span>.</p>
+</aside>
+<p>Suppose <span class="math-inline">$a(x) \in \mathbb{R}[x]$</span>. If <span class="math-inline">$a+bi$</span> is a root of <span class="math-inline">$a(x)$</span>, so is <span class="math-inline">$a-bi$</span>.</p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%95%B0%E5%AD%A6/">#数学</a><a class="tag-inline" href="/tags/%E7%BE%A4%E8%AE%BA/">#群论</a><a class="tag-inline" href="/tags/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/">#抽象代数</a><a class="tag-inline" href="/tags/%E6%80%BB%E7%BB%93/">#总结</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2020/10/04/math/abstract-algebra/2020-10-04-ring/"><span class="pager-dir">← 上一篇</span><span class="pager-title">Abstract Algebra - Ring</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2020/10/17/math/abstract-algebra/2020-10-17-field/"><span class="pager-dir">下一篇 →</span><span class="pager-title">Abstract Algebra - Field</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2020/10/04/math/abstract-algebra/2020-10-04-ring/">
+          <span class="related-date">2020.10.04</span>
+          <span class="related-title">Abstract Algebra - Ring</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2020/10/17/math/abstract-algebra/2020-10-17-field/">
+          <span class="related-date">2020.10.17</span>
+          <span class="related-title">Abstract Algebra - Field</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2020/10/27/math/abstract-algebra/2023-10-27-action-orbit-and-stabilizers/">
+          <span class="related-date">2020.10.27</span>
+          <span class="related-title">Abstract Algebra - Action, Orbit and Stabilizers</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2020/09/25/math/abstract-algebra/2020-09-25-functions/">
+          <span class="related-date">2020.09.25</span>
+          <span class="related-title">Abstract Algebra - Functions</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2020/10/28/math/abstract-algebra/2020-10-28-group/">
+          <span class="related-date">2020.10.28</span>
+          <span class="related-title">Abstract Algebra - Group</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/index/">
+          <span class="related-date">2026.03.25</span>
+          <span class="related-title">抽象代数概览</span>
+          <span class="related-cat">Math</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2020/10/08/math/abstract-algebra/2020-10-08-polynomial/" data-page-id="2020/10/08/math/abstract-algebra/2020-10-08-polynomial/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 19</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#definition">Definition</a></li>
+<li class="toc-item toc-depth-1"><a href="#polynomial">Polynomial</a></li>
+<li class="toc-item toc-depth-1"><a href="#zero-polynomial">Zero polynomial</a></li>
+<li class="toc-item toc-depth-0"><a href="#polynomial-ring">Polynomial ring</a></li>
+<li class="toc-item toc-depth-1"><a href="#theorem-1">Theorem 1</a></li>
+<li class="toc-item toc-depth-1"><a href="#theorem-2">Theorem 2</a></li>
+<li class="toc-item toc-depth-1"><a href="#theorem-3-division-algorithm-for-polynomials">Theorem 3: Division algorithm for polynomials</a></li>
+<li class="toc-item toc-depth-0"><a href="#factoring-polynomials">Factoring polynomials</a></li>
+<li class="toc-item toc-depth-1"><a href="#theorem-1-2">Theorem 1</a></li>
+<li class="toc-item toc-depth-1"><a href="#theorem-2-2">Theorem 2</a></li>
+<li class="toc-item toc-depth-1"><a href="#theorem-3-factorization-into-irreducible-polynomials">Theorem 3: Factorization into irreducible polynomials</a></li>
+<li class="toc-item toc-depth-0"><a href="#substitution-of-polynomials">Substitution of Polynomials</a></li>
+<li class="toc-item toc-depth-1"><a href="#root">Root</a></li>
+<li class="toc-item toc-depth-1"><a href="#theorem-1-3">Theorem 1</a></li>
+<li class="toc-item toc-depth-1"><a href="#theorem-2-3">Theorem 2</a></li>
+<li class="toc-item toc-depth-1"><a href="#theorem-3">Theorem 3</a></li>
+<li class="toc-item toc-depth-1"><a href="#theorem-4">Theorem 4</a></li>
+<li class="toc-item toc-depth-1"><a href="#eisensteins-irreducibility-criterion">Eisenstein&#39;s irreducibility criterion</a></li>
+<li class="toc-item toc-depth-0"><a href="#fundamental-theorem-of-algebra">Fundamental Theorem of Algebra</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

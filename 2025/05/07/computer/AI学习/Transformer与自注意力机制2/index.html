@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI学习时间 07 - Transformer 与自注意力机制 2 — NullSpace</title>
+  <meta name="description" content="#大语言模型 #Transformer #自编码器 #神经风格迁移 #多模态大语言模型 复习 - 时序数据 ：对于大语言模型来说，输入的句子，是一个时序输入。 - 隐藏状态 ：隐藏状态是大语言模型在处理完一次输入之前，任意时刻的内部状态。 - Transformer架构 ：编码-解码架构，将输入编码成隐藏状态，然后再从隐藏状态解码为输出。 - 自注意力机制 ：由于隐藏状态会丢失时序信息，所以自注意…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2025/05/07/computer/AI%E5%AD%A6%E4%B9%A0/Transformer%E4%B8%8E%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B62/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="AI学习时间 07 - Transformer 与自注意力机制 2 — NullSpace" />
+  <meta property="og:description" content="#大语言模型 #Transformer #自编码器 #神经风格迁移 #多模态大语言模型 复习 - 时序数据 ：对于大语言模型来说，输入的句子，是一个时序输入。 - 隐藏状态 ：隐藏状态是大语言模型在处理完一次输入之前，任意时刻的内部状态。 - Transformer架构 ：编码-解码架构，将输入编码成隐藏状态，然后再从隐藏状态解码为输出。 - 自注意力机制 ：由于隐藏状态会丢失时序信息，所以自注意…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2025/05/07/computer/AI%E5%AD%A6%E4%B9%A0/Transformer%E4%B8%8E%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B62/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/AI/">AI</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2025-05-07T00:00:00.000Z">2025.05.07</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>2.7k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 8 分钟</span>
+      </div>
+      <h1 class="article-title">AI学习时间 07 - Transformer 与自注意力机制 2</h1>
+    </header>
+
+    <div class="prose post-body">
+      <div class="theme-color-blue"><p><code>#大语言模型</code> <code>#Transformer</code> <code>#自编码器</code> <code>#神经风格迁移</code> <code>#多模态大语言模型</code></p>
+</div>
+<h1 id="复习">复习</h1>
+<ul>
+<li><strong>时序数据</strong>：对于大语言模型来说，输入的句子，是一个时序输入。</li>
+<li><strong>隐藏状态</strong>：隐藏状态是大语言模型在处理完一次输入之前，任意时刻的内部状态。</li>
+<li><strong>Transformer架构</strong>：编码-解码架构，将输入编码成隐藏状态，然后再从隐藏状态解码为输出。</li>
+<li><strong>自注意力机制</strong>：由于隐藏状态会丢失时序信息，所以自注意力机制让输出的每一个单词都注意输入的每一个单词。</li>
+</ul>
+<h1 id="再谈-transformer">再谈 transformer</h1>
+<p>上次提到 transformer 架构实际上是“编码-解码”架构，它的核心思想是将输入编码成隐藏状态，然后再从隐藏状态解码为输出。而精妙之处在于，这个玄乎的“隐藏状态”，可以是任何东西，它只是一个抽象的名词。</p>
+<h2 id="苹果的例子">苹果的例子</h2>
+<p>上次提到苹果的例子，当你看到一个苹果，然后说出来“这是一个苹果”，这个过程实际上也是“编码-解码”的过程。当你看到苹果的时候，你其实“不知道”你的大脑将苹果看作是什么，如果硬要你解释出来，那可能是一个“红色的，摸起来比较硬，表面比较光滑，手能握住的大小”的东西，这实际上是你大脑给苹果赋予的一个多维度描述，也就是一个隐藏表示，实际上你也不用关心它具体是什么，因为这些关键词触发了你的神经，从你过往的学识中知道这个是“苹果”，于是你便脱口而出。</p>
+<div class="mermaid-block"><pre class="mermaid">graph LR
+    apple[&quot;苹果(实物)&quot;] --&gt; encode[&quot;编码&quot;]
+
+    subgraph transformer[&quot;Transformer&quot;]
+        encode --&gt; h[&quot;红色的，表面比较光滑...&quot;]
+        h --&gt; decode[&quot;解码&quot;]
+    end
+
+    decode --&gt; word[&quot;苹果(单词)&quot;]
+
+    style h fill:#fff
+</pre></div>
+<h2 id="翻译的例子">翻译的例子</h2>
+<p>再考虑一下翻译的例子。我们以前学习外语的时候，碰到不懂的单词，我们需要查字典。比如我希望知道“苹果”的英语的时候，我们通过查字典知道是“apple”。</p>
+<p>此时其实有两种可能：</p>
+<ol>
+<li>我们单纯把“苹果”这两个字与“apple”这五个字母组成的序列建立了一个很稳固的条件映射。</li>
+<li>我们在想到“苹果”的时候，先是想到那个“红色的，摸起来比较硬...”的东西，然后再将这个东西与英语“apple”建立了关系。</li>
+</ol>
+<p>但抽象的好处在于，我们其实不用关心究竟是哪种可能，我能只需要知道“苹果”与“apple”之间有着“某种联系”。</p>
+<div class="mermaid-block"><pre class="mermaid">graph LR
+    apple[&quot;苹果&quot;] --&gt; encode[&quot;编码&quot;]
+
+    subgraph transformer[&quot;Transformer&quot;]
+        encode --&gt; h[&quot;某种联系&quot;]
+        h --&gt; decode[&quot;解码&quot;]
+    end
+
+    decode --&gt; word[&quot;apple&quot;]
+
+    style h fill:#fff
+</pre></div>
+<p>上次给出的翻译例子是一整个句子。</p>
+<blockquote>
+<p>输入：Kannst du mir helfen diesen Satz zu übersetzen</p>
+</blockquote>
+<blockquote>
+<p>输出：Can you help me to translate this sentence</p>
+</blockquote>
+<p>对于一个句子来说，这个隐藏状态更为玄乎，当你对一个德国人说&quot;Kannst du mir helfen diesen Satz zu übersetzen&quot;这个句子的时候，他明白“你要他翻译这个句子”，这个“意思”本身变成了一个隐藏状态，而这个意思在他脑里是一个抽象的东西，是一个复杂的东西，然后他通过同样熟悉的英语，将这个意思用英语表达了出来。</p>
+<div class="mermaid-block"><pre class="mermaid">graph LR
+    s1[&quot;句子(语言A)&quot;] --&gt; encode[&quot;编码&quot;]
+
+    subgraph transformer[&quot;Transformer&quot;]
+        encode --&gt; h[&quot;意思&quot;]
+        h --&gt; decode[&quot;解码&quot;]
+    end
+
+    decode --&gt; s2[&quot;句子(语言B)&quot;]
+
+    style h fill:#fff
+</pre></div>
+<p>这个图意味着什么？Transformer 理解了句子背后的意思？</p>
+<h2 id="问答的例子">问答的例子</h2>
+<p>再回到我们日常使用大语言模型的例子，我们问它一个问题，它给出回答。直接使用上面画了几次的图画出来。</p>
+<div class="mermaid-block"><pre class="mermaid">graph LR
+    ask[&quot;问题&quot;] --&gt; encode[&quot;编码&quot;]
+
+    subgraph transformer[&quot;Transformer&quot;]
+        encode --&gt; h[&quot;理解问题并知道解决办法&quot;]
+        h --&gt; decode[&quot;解码&quot;]
+    end
+
+    decode --&gt; answer[&quot;回答&quot;]
+
+    style h fill:#fff
+</pre></div>
+<p>从这个角度来看，Transformer 理解了输入，内化成一个隐藏状态，然后根据自己的知识，遵循输入的意思，给出了一个回答。一个更直观的简单理解是：<strong>Transformer 将输入“转化（transform）”成了输出。</strong></p>
+<div class="math-display">$$
+\begin{align}
+&amp;\text{encode}(\textbf{X}) \to \textbf{H} \\
+&amp;\text{decode}(\textbf{H}) \to \textbf{Y} \\
+&amp;\text{transformer} = \text{decoder}.\text{encoder} \\
+&amp;\text{transformer}(\textbf{X}) = \textbf{Y}
+\end{align}
+$$</div>
+<p>再感受一下上次提到的公式。</p>
+<p>对于 GPT 类型的模型来说，它的 Transformer 架构没有编码器，其实从上面理解的角度来看，它也是存在编码器的，其中的嵌入层（embedding）正是其“编码器”。</p>
+<div class="mermaid-block"><pre class="mermaid">graph LR
+    ask[&quot;问题&quot;] --&gt; embedding[&quot;嵌入&quot;]
+
+    subgraph transformer[&quot;Transformer&quot;]
+        embedding --&gt; h[&quot;理解问题并知道解决办法&quot;]
+        h --&gt; decode[&quot;解码&quot;]
+    end
+
+    decode --&gt; answer[&quot;回答&quot;]
+
+    style h fill:#fff
+</pre></div>
+<p>而 GPT 的全称为 Generative Pre-trained Transformer（生成式预训练 Transformer），此时应该已经可以很好地理解这个含义了。</p>
+<h1 id="transformer-应用">Transformer 应用</h1>
+<h2 id="自编码器">自编码器</h2>
+<p>编码-解码架构其实是一个很通用的结构，可以在很多场景中应用。从上面的讨论中可以看到，这个隐藏状态实际上是对输入的“理解”，而解码过程是对这个“理解”的重新表达，基于这个模型，我们可以使用一种称为<strong>自编码器（autoencoder）</strong>的技术对数据进行压缩。</p>
+<blockquote>
+<p>问题：对一张高精度图片进行压缩</p>
+</blockquote>
+<p>如果我们要解决这个问题，传统的一些方法，比如各种图片压缩算法，会用确定性的方式进行处理，比如对冗余像素，或者近似像素进行压缩，或者将图片转化为信号场，然后对低频信号进行过滤等。而 Transformer 架构则给这个课题带来了一个新思路。</p>
+<div class="mermaid-block"><pre class="mermaid">graph LR
+    imageHR[&quot;高精度图片&quot;] --&gt; encode[&quot;编码&quot;]
+
+    subgraph transformer[&quot;Transformer&quot;]
+        encode --&gt; h[&quot;理解图片&quot;]
+        h --&gt; decode[&quot;解码&quot;]
+    end
+
+    decode --&gt; answer[&quot;低精度图片&quot;]
+
+    style h fill:#fff
+</pre></div>
+<p>首先通过编码器，将高精度图片转化为一个隐藏空间的表示，这个隐藏空间可以看成是对图片的“理解”，这个理解是比图片本身更为简洁的。然后再通过一个解码器，将图片从这个“理解”中重新表述出来。如果这个重新表述的图片与原图很像，那这个“理解”就比较正确了。因为这个“理解”比图片更为简洁，所以这个“理解”实际上就是原图的一个压缩版本。</p>
+<p>Transformer 本质是一个函数，编码器解码器都是一个函数，而函数由参数定义行为，所以回忆之前的训练过程，我们可以通过训练的方式来得到这样的编码器和解码器，下面是训练的过程，其中高亮部分是 Transformer。</p>
+<div class="mermaid-block"><pre class="mermaid">graph LR 
+    %% 输入和编码部分
+    Input[&quot;输入图片&lt;br/&gt;1024x1024&quot;] --&gt; Encoder[&quot;编码器&quot;]
+    Encoder --&gt; Latent[&quot;压缩表示&lt;br/&gt;128x128&quot;]
+    
+    %% 解码部分
+    Latent --&gt; Decoder[&quot;解码器&quot;]
+    Decoder --&gt; Output[&quot;重建图片&lt;br/&gt;1024x1024&quot;]
+    
+    %% 损失计算
+    Input --&gt; Loss[&quot;损失函数&quot;]
+    Output --&gt; Loss
+    
+    %% 反向传播
+    Loss --&gt; |&quot;优化参数&quot;| Decoder
+    Loss --&gt; |&quot;优化参数&quot;| Encoder
+
+    style Encoder fill:#ffffde
+    style Latent fill:#ffffde
+    style Decoder fill:#ffffde
+</pre></div>
+<p>训练基本循环里，通过对输入图片进行编码解码，然后用解码得到的图片与原图计算损失，通过损失不断优化编码器与解码器，从而得到一个损失在要求范围内的自编码压缩器。</p>
+<h2 id="神经风格迁移">神经风格迁移</h2>
+<p><strong>神经风格迁移（neural style transfer）</strong>是一个基于深度神经网络而进行图片风格迁移的方法，本质也可以通过 Transformer 架构对其进行理解。</p>
+<p><img src="/assets/images/2025-04-30-AI%E5%AD%A6%E4%B9%A0-Transformer%E4%B8%8E%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B62/nsr.png" alt="" loading="lazy"></p>
+<p>对于这个问题，输入是两张图片，一张是希望风格化的原图，另一张是风格化图片，如上图所示，我们希望把这种立体主义风格“迁移”到蒙娜丽莎上。</p>
+<div class="mermaid-block"><pre class="mermaid">graph LR
+    Content[&quot;内容图片&quot;] --&gt; Encoder1[&quot;编码器1&quot;]
+    Style[&quot;风格图片&quot;] --&gt; Encoder2[&quot;编码器2&quot;]
+
+    subgraph transformer[&quot;Transformer&quot;]
+        Encoder1 --&gt; Latent1[&quot;内容理解&quot;]
+        Encoder2 --&gt; Latent2[&quot;风格理解&quot;]
+
+        Latent1 --&gt; Mix[&quot;理解混合&quot;]
+        Latent2 --&gt; Mix
+
+        Mix --&gt; Decoder[&quot;解码器&quot;]
+    end
+
+    Decoder --&gt; Output[&quot;风格化图片&quot;]
+</pre></div>
+<p>在这个问题的 Transformer 架构中，从黑盒的角度来看，与之前提到的 Transformer 无异，无非是将输入转化为输出而已，但由于输入是两张图，所以需要两个编码器分别对其进行理解，在理解之后，通过一个混合函数对其进行混合。一般的混合函数具有以下的形式</p>
+<div class="math-display">$$
+\textbf{Mix} = \alpha \textbf{H}_1 + \beta \textbf{H}_2
+$$</div>
+<p>如果我们想风格化后的图片更像原图，那 <span class="math-inline">$\alpha$</span> 就大一点，如果我们想风格化后的图片更抽象一点，那 <span class="math-inline">$\beta$</span> 就大一点。</p>
+<p>这样的 Transformer 该如何通过训练得到呢？关键还是在于损失函数的定义。</p>
+<div class="math-display">$$
+\begin{align}
+&amp; \text{Transformer}(\textbf{Content}, \textbf{Style}) \to \textbf{Output} \\
+&amp; \text{Loss}_\text{content} = \text{Loss}(\textbf{Content}, \textbf{Output}) \\
+&amp; \text{Loss}_\text{style} = \text{Loss}(\textbf{Style}, \textbf{Output}) \\
+&amp; \text{Loss}_\text{total} = \text{Loss}_\text{content} + \text{Loss}_\text{style}
+\end{align}
+$$</div>
+<p>通过对比生成图片与原图得到基于原图的损失，通过对比生成图片与风格图片得到基于风格的图片损失，然后目标是让总损失最小。从上面的例图也可以想象，因为总损失需要最小，所以生成的图片应该具备输入图片的特征，所以生成的图片，至少能看出是一个蒙娜丽莎，至于颜色，实际上对风格图片与原图进行了混合。</p>
+<h2 id="多模态大模型">多模态大模型</h2>
+<p>既然 Transformer 架构本质是“理解”输入，那实际上无论输入是什么形式，那应该都能被理解。即使输入是混合形式，也可以通过“编码器”这个步骤转化为一个通用表示，然后再进行统一理解。</p>
+<p>有了上面的神经风格迁移作为例子，可以更好地理解<strong>多模态大语言模型（Multimodal Large Language Models, MLLMs）</strong>的工作原理。针对不同类型的输入，Transformer 内部会有对应的编码器，经过编码器之后同意转化为一个高维内部隐藏空间表示（也就是对输入的“理解”），然后将不同类型的这些输入理解进行融合，理论上这个融合的结果，才是 Transformer 的内部输入。通过统一理解层对任务进行处理，得到一个隐藏空间的输出，然后任务适配层相当于解码器，将隐藏空间的输出转化为不同类型的输出。</p>
+<div class="mermaid-block"><pre class="mermaid">graph LR
+    %% 输入部分
+    Text[&quot;文本输入&quot;] --&gt; TextEnc[&quot;文本编码器&quot;]
+    Image[&quot;图像输入&quot;] --&gt; ImageEnc[&quot;图像编码器&quot;]
+    Audio[&quot;音频输入&quot;] --&gt; AudioEnc[&quot;音频编码器&quot;]
+    
+    subgraph transformer[&quot;多模态 Transformer&quot;]
+        %% 编码部分
+        TextEnc --&gt; TextEmb[&quot;文本嵌入&quot;]
+        ImageEnc --&gt; ImageEmb[&quot;图像嵌入&quot;]
+        AudioEnc --&gt; AudioEmb[&quot;音频嵌入&quot;]
+        
+        %% 统一表示
+        TextEmb --&gt; Fusion[&quot;多模态融合层&quot;]
+        ImageEmb --&gt; Fusion
+        AudioEmb --&gt; Fusion
+        
+        %% 理解层
+        Fusion --&gt; Understanding[&quot;统一理解层&quot;]
+        Understanding --&gt; TaskLayer[&quot;任务适配层&quot;]
+    end
+    
+    %% 输出部分
+    TaskLayer --&gt; TextOut[&quot;文本输出&quot;]
+    TaskLayer --&gt; ImageOut[&quot;图像输出&quot;]
+    TaskLayer --&gt; AudioOut[&quot;音频输出&quot;]
+    
+    %% 样式设置
+    style transformer fill:#f5f5f5
+    style Fusion fill:#e1f5fe
+    style Understanding fill:#e1f5fe
+    style TaskLayer fill:#e1f5fe
+    style TextEmb fill:#fff
+    style ImageEmb fill:#fff
+    style AudioEmb fill:#fff
+</pre></div>
+<p>那多模态大模型是如何训练的呢？其实从语言的角度来说，语言本身已经是一个非常通用，并且格式非常统一的一种表述，最简单是思路是将图片，声音等多媒体类型转化为语言表述，从而交由大语言模型进行统一处理。</p>
+<p><img src="/assets/images/2025-04-30-AI%E5%AD%A6%E4%B9%A0-Transformer%E4%B8%8E%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B62/mllm.png" alt="" loading="lazy"></p>
+<p>从模型结构中可以看到，多模态大语言模型可以以一个预训练的大语言模型基座作为基础，通过增加“多媒体”链接模块，将对应的多媒体类型转化为统一的隐藏空间表示（图中的“嵌入向量”），与文本输入拼接作为统一输入，交给大语言模型进行处理。以图片为例，训练数据通常是一些图文对，旨在让大语言模型理解图片与文本之间的关系。</p>
+<h1 id="小结">小结</h1>
+<ul>
+<li><strong>Transformer 架构</strong>：对输入进行了理解（编码），再把理解转化为输出（解码）。</li>
+<li><strong>理解</strong>：所谓的“理解”，实际上是一个高维稠密的向量空间。</li>
+<li><strong>自编码器</strong>：通过编码器理解自己，得到一个更简洁的表示，然后再通过解码器重新表达。</li>
+<li><strong>神经风格迁移</strong>：通过编码器分别理解内容与风格，然后将两者按照一定比例混合，通过解码器把这个混合后的理解表示成风格化图片。</li>
+<li><strong>多模态大模型</strong>：通过不同类型的编码器将多媒体输入转化为统一的语言隐藏空间表示，然后通过大语言模型进行推理，最后由不同的任务适配器转化为对应类型的多媒体输出。</li>
+</ul>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/AI/">#AI</a><a class="tag-inline" href="/tags/%E5%AD%A6%E4%B9%A0/">#学习</a><a class="tag-inline" href="/tags/Transformer/">#Transformer</a><a class="tag-inline" href="/tags/%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B6/">#自注意力机制</a><a class="tag-inline" href="/tags/%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E6%9E%B6%E6%9E%84/">#大语言模型架构</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2025/04/30/computer/AI%E5%AD%A6%E4%B9%A0/Transformer%E4%B8%8E%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B61/"><span class="pager-dir">← 上一篇</span><span class="pager-title">AI学习时间 06 - Transformer 与自注意力机制 1</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2025/05/13/computer/AI%E5%AD%A6%E4%B9%A0/Transformer%E4%B8%8E%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B63/"><span class="pager-dir">下一篇 →</span><span class="pager-title">AI学习时间 08 - Transformer 与自注意力机制 3</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2025/04/30/computer/AI%E5%AD%A6%E4%B9%A0/Transformer%E4%B8%8E%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B61/">
+          <span class="related-date">2025.04.30</span>
+          <span class="related-title">AI学习时间 06 - Transformer 与自注意力机制 1</span>
+          <span class="related-cat">AI</span>
+        </a>
+        <a class="related-row" href="/2025/05/13/computer/AI%E5%AD%A6%E4%B9%A0/Transformer%E4%B8%8E%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B63/">
+          <span class="related-date">2025.05.13</span>
+          <span class="related-title">AI学习时间 08 - Transformer 与自注意力机制 3</span>
+          <span class="related-cat">AI</span>
+        </a>
+        <a class="related-row" href="/2025/03/18/computer/AI%E5%AD%A6%E4%B9%A0/AI%E5%AD%A6%E4%B9%A0%E6%97%B6%E9%97%B4/">
+          <span class="related-date">2025.03.18</span>
+          <span class="related-title">AI学习时间</span>
+          <span class="related-cat">Computer</span>
+        </a>
+        <a class="related-row" href="/2025/03/25/computer/AI%E5%AD%A6%E4%B9%A0/%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B/">
+          <span class="related-date">2025.03.25</span>
+          <span class="related-title">AI学习时间 02 - 大语言模型</span>
+          <span class="related-cat">AI</span>
+        </a>
+        <a class="related-row" href="/2025/04/22/computer/AI%E5%AD%A6%E4%B9%A0/%E8%A7%A3%E7%A0%81%E4%B8%8E%E6%8E%A8%E7%90%86/">
+          <span class="related-date">2025.04.22</span>
+          <span class="related-title">AI学习时间 05 - 解码与推理</span>
+          <span class="related-cat">AI</span>
+        </a>
+        <a class="related-row" href="/2025/05/21/computer/AI%E5%AD%A6%E4%B9%A0/%E6%8C%87%E4%BB%A4%E5%BE%AE%E8%B0%83%E4%B8%8E%E4%BA%BA%E7%B1%BB%E5%AF%B9%E9%BD%90/">
+          <span class="related-date">2025.05.21</span>
+          <span class="related-title">AI学习时间 09 - 指令微调与人类对齐</span>
+          <span class="related-cat">AI</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2025/05/07/computer/AI%E5%AD%A6%E4%B9%A0/Transformer%E4%B8%8E%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B62/" data-page-id="2025/05/07/computer/AI学习/Transformer与自注意力机制2/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 10</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#复习">复习</a></li>
+<li class="toc-item toc-depth-0"><a href="#再谈-transformer">再谈 transformer</a></li>
+<li class="toc-item toc-depth-1"><a href="#苹果的例子">苹果的例子</a></li>
+<li class="toc-item toc-depth-1"><a href="#翻译的例子">翻译的例子</a></li>
+<li class="toc-item toc-depth-1"><a href="#问答的例子">问答的例子</a></li>
+<li class="toc-item toc-depth-0"><a href="#transformer-应用">Transformer 应用</a></li>
+<li class="toc-item toc-depth-1"><a href="#自编码器">自编码器</a></li>
+<li class="toc-item toc-depth-1"><a href="#神经风格迁移">神经风格迁移</a></li>
+<li class="toc-item toc-depth-1"><a href="#多模态大模型">多模态大模型</a></li>
+<li class="toc-item toc-depth-0"><a href="#小结">小结</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script src="https://unpkg.com/mermaid@11.5.0/dist/mermaid.min.js"></script>
+  <script>
+    (function () {
+      if (!window.mermaid) return;
+      var theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'neutral';
+      mermaid.initialize({ startOnLoad: true, theme: theme, flowchart: { curve: 'basis' } });
+    })();
+  </script>
+</body>
+</html>

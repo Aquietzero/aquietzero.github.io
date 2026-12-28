@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abstract Algebra - Action, Orbit and Stabilizers — NullSpace</title>
+  <meta name="description" content="Action An action of a group G on a set X is a homomorphism from G to S X. 💡 We imagine the elements of G permuting the points of X in a way that is compatible with the algebraic structure of G . Orbi…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2020/10/27/math/abstract-algebra/2023-10-27-action-orbit-and-stabilizers/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="Abstract Algebra - Action, Orbit and Stabilizers — NullSpace" />
+  <meta property="og:description" content="Action An action of a group G on a set X is a homomorphism from G to S X. 💡 We imagine the elements of G permuting the points of X in a way that is compatible with the algebraic structure of G . Orbi…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2020/10/27/math/abstract-algebra/2023-10-27-action-orbit-and-stabilizers/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Math/">Math</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2020-10-27T00:00:00.000Z">2020.10.27</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>305 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 1 分钟</span>
+      </div>
+      <h1 class="article-title">Abstract Algebra - Action, Orbit and Stabilizers</h1>
+    </header>
+
+    <div class="prose post-body">
+      <h1 id="action">Action</h1>
+<p>An action of a group <span class="math-inline">$G$</span> on a set <span class="math-inline">$X$</span> is a homomorphism from <span class="math-inline">$G$</span> to <span class="math-inline">$S_X$</span>.</p>
+<aside class="editorial-aside"><p>💡 We imagine the elements of <span class="math-inline">$G$</span> permuting the points of <span class="math-inline">$X$</span> in a way that is <strong>compatible with the algebraic structure of <span class="math-inline">$G$</span></strong>.</p>
+</aside>
+<h1 id="orbit">Orbit</h1>
+<p>Given an action of <span class="math-inline">$G$</span> on <span class="math-inline">$X$</span> and a point <span class="math-inline">$x \in X$</span>, the set of all images <span class="math-inline">$g(x)$</span>, as <span class="math-inline">$g$</span> varies through <span class="math-inline">$G$</span>, is called the orbit of <span class="math-inline">$x$</span> and written <span class="math-inline">$G(x)$</span>.</p>
+<h1 id="stabilizer">Stabilizer</h1>
+<p>If <span class="math-inline">$x$</span> is a point of <span class="math-inline">$X$</span>, the elements of <span class="math-inline">$G$</span> which leave <span class="math-inline">$x$</span> fixed form a subgroup of <span class="math-inline">$G$</span> called the stabilizer <span class="math-inline">$G_x$</span> of <span class="math-inline">$x$</span>.</p>
+<h1 id="some-examples">Some examples</h1>
+<h2 id="example-1">Example 1</h2>
+<p>The infinite cyclic group <span class="math-inline">$\mathbb{Z}$</span> acts on the real line by translation. The integer <span class="math-inline">$n \in \mathbb{Z}$</span> sends the real number <span class="math-inline">$x$</span> to <span class="math-inline">$n + x$</span>. If <span class="math-inline">$m$</span> and <span class="math-inline">$n$</span> are integers, then</p>
+<div class="math-display">$$
+(m + n) + x = m + (n + x)
+$$</div>
+<p>This is an action. The orbit of <span class="math-inline">$x$</span> consists of all translates <span class="math-inline">$n + x$</span> where <span class="math-inline">$n \in \mathbb{Z}$</span>. The stabilizer is <span class="math-inline">$\{0\}$</span> since <span class="math-inline">$0+x = x$</span> for all <span class="math-inline">$x \in \mathbb{R}$</span>.</p>
+<h2 id="example-2">Example 2</h2>
+<p>Let <span class="math-inline">$n \in \mathbb{Z}$</span> sends <span class="math-inline">$x \in \mathbb{R}$</span> to <span class="math-inline">$(-1)^nx$</span>. The permutation associated to every even integer is the identity permutation of <span class="math-inline">$\mathbb{R}$</span>, and that associated to all the odd integers is <span class="math-inline">$x \to -x$</span>. Since <span class="math-inline">$(-1)^{m + n} = (-1)^m(-1)^n$</span> for every two integers <span class="math-inline">$m$</span> and <span class="math-inline">$n$</span>. The orbit of <span class="math-inline">$x$</span> is just <span class="math-inline">$\{-x, x \}$</span> where <span class="math-inline">$x \neq 0$</span>, otherwise is <span class="math-inline">$\{0\}$</span>. The stabilizer is <span class="math-inline">$2\mathbb{Z}$</span> if <span class="math-inline">$x \neq 0$</span> and <span class="math-inline">$\mathbb{Z}$</span> when <span class="math-inline">$x = 0$</span>.</p>
+<p>So this is also an action.</p>
+<aside class="editorial-aside"><p>💡 We can see from the above examples that a same group <span class="math-inline">$(\mathbb{Z}, +)$</span> can <strong>action</strong> on a set <span class="math-inline">$X$</span> in different ways.</p>
+</aside>
+<h1 id="theorems">Theorems</h1>
+<h2 id="theorem-1">Theorem 1</h2>
+<p>Points in the same orbit have conjugate stabilizers.</p>
+<aside class="editorial-aside"><p>💡 Suppose <span class="math-inline">$x$</span> and <span class="math-inline">$y$</span> belong to the same orbit, say <span class="math-inline">$g(x) = y$</span>, then we have <span class="math-inline">$gG_xg^{-1} = G_y$</span>.</p>
+</aside>
+<h2 id="orbit-stabilizer-theorem">Orbit-Stabilizer Theorem</h2>
+<p>For each <span class="math-inline">$x \in X$</span>, the correspondence <span class="math-inline">$g(x) \to gG_x$</span> is a bijection between <span class="math-inline">$G(x)$</span> and the set of let cosets of <span class="math-inline">$G_x$</span> in <span class="math-inline">$G$</span>.</p>
+<div class="math-display">$$
+G(x) \cong G/G_x
+$$</div>
+<aside class="editorial-aside"><p>💡 Consider the similarity between the Orbit-Stabilizer Theorem and the Fundemental Homomorphism Theorem.</p>
+</aside>
+<h2 id="theorem-2">Theorem 2</h2>
+<p>If <span class="math-inline">$G$</span> is finite, the size of each orbit is a divisor of the order of <span class="math-inline">$G$</span>.</p>
+<div class="math-display">$$
+|G(x)| = |G|/|G_x|
+$$</div>
+<h2 id="the-counting-theorem">The Counting Theorem</h2>
+<p>Suppose we have an action of a finite group <span class="math-inline">$G$</span> on a set <span class="math-inline">$X$</span>. Write <span class="math-inline">$X^g$</span> for the subset of <span class="math-inline">$X$</span> consisting of those points which are left fixed by the element <span class="math-inline">$g$</span> of <span class="math-inline">$G$</span>. The number of distinct orbits, denoted by <span class="math-inline">$|X/G|$</span>, is</p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%95%B0%E5%AD%A6/">#数学</a><a class="tag-inline" href="/tags/%E7%BE%A4%E8%AE%BA/">#群论</a><a class="tag-inline" href="/tags/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/">#抽象代数</a><a class="tag-inline" href="/tags/%E6%80%BB%E7%BB%93/">#总结</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2020/10/17/math/abstract-algebra/2020-10-17-field/"><span class="pager-dir">← 上一篇</span><span class="pager-title">Abstract Algebra - Field</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2020/10/28/math/abstract-algebra/2020-10-28-group/"><span class="pager-dir">下一篇 →</span><span class="pager-title">Abstract Algebra - Group</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2020/10/28/math/abstract-algebra/2020-10-28-group/">
+          <span class="related-date">2020.10.28</span>
+          <span class="related-title">Abstract Algebra - Group</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2020/10/04/math/abstract-algebra/2020-10-04-ring/">
+          <span class="related-date">2020.10.04</span>
+          <span class="related-title">Abstract Algebra - Ring</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2020/09/25/math/abstract-algebra/2020-09-25-functions/">
+          <span class="related-date">2020.09.25</span>
+          <span class="related-title">Abstract Algebra - Functions</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2020/10/17/math/abstract-algebra/2020-10-17-field/">
+          <span class="related-date">2020.10.17</span>
+          <span class="related-title">Abstract Algebra - Field</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2020/10/08/math/abstract-algebra/2020-10-08-polynomial/">
+          <span class="related-date">2020.10.08</span>
+          <span class="related-title">Abstract Algebra - Polynomial</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2026/03/25/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%8A%BD%E8%B1%A1%E4%BB%A3%E6%95%B0/index/">
+          <span class="related-date">2026.03.25</span>
+          <span class="related-title">抽象代数概览</span>
+          <span class="related-cat">Math</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2020/10/27/math/abstract-algebra/2023-10-27-action-orbit-and-stabilizers/" data-page-id="2020/10/27/math/abstract-algebra/2023-10-27-action-orbit-and-stabilizers/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 11</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#action">Action</a></li>
+<li class="toc-item toc-depth-0"><a href="#orbit">Orbit</a></li>
+<li class="toc-item toc-depth-0"><a href="#stabilizer">Stabilizer</a></li>
+<li class="toc-item toc-depth-0"><a href="#some-examples">Some examples</a></li>
+<li class="toc-item toc-depth-1"><a href="#example-1">Example 1</a></li>
+<li class="toc-item toc-depth-1"><a href="#example-2">Example 2</a></li>
+<li class="toc-item toc-depth-0"><a href="#theorems">Theorems</a></li>
+<li class="toc-item toc-depth-1"><a href="#theorem-1">Theorem 1</a></li>
+<li class="toc-item toc-depth-1"><a href="#orbit-stabilizer-theorem">Orbit-Stabilizer Theorem</a></li>
+<li class="toc-item toc-depth-1"><a href="#theorem-2">Theorem 2</a></li>
+<li class="toc-item toc-depth-1"><a href="#the-counting-theorem">The Counting Theorem</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

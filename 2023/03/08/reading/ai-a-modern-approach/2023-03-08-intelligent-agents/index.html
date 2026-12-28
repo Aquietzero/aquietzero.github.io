@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intelligent Agents — NullSpace</title>
+  <meta name="description" content="Agents and Environments An agent is anything that can be viewed as perceiving its environment through sensors and acting upon that environment through actuators . Agents interact with environments thr…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2023/03/08/reading/ai-a-modern-approach/2023-03-08-intelligent-agents/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="Intelligent Agents — NullSpace" />
+  <meta property="og:description" content="Agents and Environments An agent is anything that can be viewed as perceiving its environment through sensors and acting upon that environment through actuators . Agents interact with environments thr…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2023/03/08/reading/ai-a-modern-approach/2023-03-08-intelligent-agents/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Reading/">Reading</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2023-03-08T00:00:00.000Z">2023.03.08</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>2.2k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 9 分钟</span>
+      </div>
+      <h1 class="article-title">Intelligent Agents</h1>
+    </header>
+
+    <div class="prose post-body">
+      <h1 id="agents-and-environments">Agents and Environments</h1>
+<p>An <strong>agent</strong> is anything that can be viewed as perceiving its <strong>environment</strong> through <strong>sensors</strong> and acting upon that environment through <strong>actuators</strong>.</p>
+<p><img src="/assets/images/2023-03-08-intelligent-agents/agents-interact-with-env.png" alt="Agents interact with environments through sensors and actuators" loading="lazy"></p>
+<p>Agents interact with environments through sensors and actuators</p>
+<p>The term <strong>percept</strong> is used to refer to the content an agent’s sensors are perceiving. An agent’s <strong>percept sequence</strong> is the complete history of everything the agent has ever perceived. In general, an agent’s choice of action at any given instant can depend on its built-in knowledge and on the entire percept sequance observed to date, but not on anything it hasn’t perceived.</p>
+<p>An agent’s behavior is described by the <strong>agent function</strong> that maps any given percept sequence to an action. Internally, the agent function for an artificial agent will be implemented by an <strong>agent program</strong>. The agent function is an abstract mathematical description; the agent program is a concrete implementation, running within some physical system.</p>
+<h1 id="the-concept-of-rationality">The Concept of Rationality</h1>
+<p>A <strong>rational agent</strong> is one that does the right thing.</p>
+<h2 id="performance-measures">Performance Measures</h2>
+<p>An agent’s behavior is evaluated by its consequences, which is called <strong>consequentialism</strong>.</p>
+<p>When an agent is plunked down in an environment, it generates a sequence of actions according to the percepts it receives. This sequence of actions causes the environment to go through a sequence of states. If the sequence is desirable, then the agent has performed well. This notion of desirability is captured by a performance measure that evaluates any given sequence of environment states.</p>
+<h2 id="rationality">Rationality</h2>
+<p><strong>Definition of a rational agent</strong>: For each possible percept sequence, a rational agent should select an action that is expected to maximize its performance measure, given the evidence provided by the percept sequence and whatever built-in knowledge the agent has.</p>
+<h2 id="omniscience-learning-and-autonomy">Omniscience, Learning and Autonomy</h2>
+<p>Rationality maximizes <strong>expected</strong> performance, while perfection maximizes <strong>actual</strong> performance. The definition of rationality <strong>does not require omniscience</strong>, then, because the rational choice depends only on the percept sequence <strong>to date</strong>.</p>
+<p>Doing actions in order to modify future percepts —— sometimes called <strong>information gethering</strong> —— is an important part of rationality. A rational agent should not only to gather information but also to <strong>learn</strong> as much as possible from what it perceives.</p>
+<p>A rational agent should be <strong>autonomous</strong> —— it should learn what it can to compensate for partial or incorrect prior knowledge.</p>
+<h1 id="the-nature-of-environment">The Nature of Environment</h1>
+<p><strong>Task environments</strong>, which are essentially the “problems” to which rational agents are the “solutions”.</p>
+<h2 id="specifying-the-task-environment">Specifying the Task Environment</h2>
+<p>In the discussion of the rationality of the agents, we had to specify the performance measure, the environment, and the agent’s actuators and sensors. These are grouped in the description of a task environment. For acronymically minded, these are called <strong>PEAS</strong> (<strong>P</strong>erformance, <strong>E</strong>nvironment, <strong>A</strong>ctuator, <strong>S</strong>ensors).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Agent Type</th>
+<th>Performance Measure</th>
+<th>Environment</th>
+<th>Actuators</th>
+<th>Sensors</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Taxi driver</td>
+<td>Safe, fast, legal, comfortable trip, maximize profits, minimize impact on other road users</td>
+<td>Roads, other traffic, police, pedestrians, customers, weather</td>
+<td>Steering, accelerator, brake, signal, horn, display, speech</td>
+<td>Cameras, radar, speedometer, GPS, engine sensors, accelerometer, microphones, touchscreen</td>
+</tr>
+</tbody>
+</table></div>
+<p>PEAS description of the task environment for an automated taxi driver.</p>
+<h2 id="properties-of-task-environment">Properties of Task Environment</h2>
+<ul>
+<li><strong>Fully observable vs. partially observable</strong>: Whether an agent’s sensors give it access to the complete state of the environment at each point in time.</li>
+<li><strong>Single-agent vs. multiagent</strong>: Chess is a competitive multiagent environment. Auto-driving is a partially cooperative multiagent environment.</li>
+<li><strong>Deterministic vs. nondeterministic</strong>: Whether the next state of the environment is completely determined by the current state and the action executed by the agents.</li>
+<li><strong>Episodic vs. sequential</strong>: Whether the agent’s experience is divided into atomic episodes. In sequential environments, the current decision could affect all future decisions.</li>
+<li><strong>Static vs. dynamic</strong>: Whether the environment can change while an agent is deliberating.</li>
+<li><strong>Discrete vs. continuous</strong>: The discrete/continuous distinction applies to the state of the environment, to the way time is handled, and to the percepts and actions of the agent.</li>
+<li><strong>Known vs. unknown</strong>: whether the outcomes for all actions are given.</li>
+</ul>
+<p>The hardest case is partially observable, multiagent, nondeterministic, sequential, dynamic, continuous, and unknown. Taxi driving is hard in all these scenes.</p>
+<p><img src="/assets/images/2023-03-08-intelligent-agents/env-examples.png" alt="Examples of task environments and their characteristics." loading="lazy"></p>
+<p>Examples of task environments and their characteristics.</p>
+<h1 id="the-structure-of-agents">The Structure of Agents</h1>
+<p>The job of AI is to design an <strong>agent program</strong> that implements the agent function —— the mapping from percepts to actions. The program is assumed to run on some sort of computing device with physical sensors and actuators —— which is called <strong>agent architecture</strong>.</p>
+<div class="math-display">$$
+agent = architecture + program
+$$</div>
+<h2 id="agent-programs">Agent Programs</h2>
+<p>The agent programs that we designed in this book all have the same skeleton: they take the current percept as input from the sensors and return an action to the actuators.</p>
+<div class="code-block" data-lang="typescript"><div class="code-block-header"><span class="code-lang">typescript</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-typescript"><span class="hljs-comment">// The TABLE-DRIVEN-AGENT program</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">TableDriveonAgent</span>(<span class="hljs-params"><span class="hljs-attr">percept</span>: <span class="hljs-title class_">Percept</span></span>): <span class="hljs-title class_">Action</span> {
+    <span class="hljs-comment">// a sequence, initially empty</span>
+    <span class="hljs-keyword">const</span> <span class="hljs-attr">percepts</span>: <span class="hljs-title class_">Percept</span>[] = []
+    <span class="hljs-comment">// a table of actions, indexed by percept sequences,</span>
+    <span class="hljs-comment">// initially fully specified</span>
+    <span class="hljs-keyword">const</span> <span class="hljs-attr">table</span>: { [<span class="hljs-attr">percept</span>: <span class="hljs-title class_">Percept</span>]: <span class="hljs-title class_">Action</span> } = {}
+
+    percepts.<span class="hljs-title function_">push</span>(percept)
+    <span class="hljs-keyword">const</span> action = table[percept]
+
+    <span class="hljs-keyword">return</span> action
+}
+</code></pre></div>
+<aside class="editorial-aside"><p>💡 <strong>But the table-driven approach is doomed to failure.</strong> Let <span class="math-inline">$\mathcal{P}$</span> be the set of possible percepts and let <span class="math-inline">$T$</span> be the lifetime of the agent (the total number of percepts it will receive). The lookup table will contain <span class="math-inline">$\sum^T_{t = 1} |\mathcal{P}|^t$</span> entries.</p>
+</aside>
+<p><strong>The key challenge for AI is to find out how to write programs that, to the extent possible, produce rational behavior from a smallish program rather than from a vast table.</strong></p>
+<h2 id="simple-reflex-agents">Simple Reflex Agents</h2>
+<p>These agents select actions on the basis of the current percept, ignoring the rest of the percept history.</p>
+<p><img src="/assets/images/2023-03-08-intelligent-agents/simple-reflex-agent.png" alt="Schematic diagram of a simple reflex agent. We use rectangles to denote the current internal state of the agent’s decision process, and ovals to represent the background information used in the process." loading="lazy"></p>
+<p>Schematic diagram of a simple reflex agent. We use rectangles to denote the current internal state of the agent’s decision process, and ovals to represent the background information used in the process.</p>
+<div class="code-block" data-lang="typescript"><div class="code-block-header"><span class="code-lang">typescript</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-typescript"><span class="hljs-comment">// A Simple Reflex Agent</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">SimpleReflexAgent</span>(<span class="hljs-params"><span class="hljs-attr">percept</span>: <span class="hljs-title class_">Percept</span></span>): <span class="hljs-title class_">Action</span> {
+    <span class="hljs-comment">// a set of condition–action rules</span>
+    <span class="hljs-keyword">const</span> rules = <span class="hljs-title class_">Set</span>()
+
+    <span class="hljs-keyword">const</span> state = <span class="hljs-title class_">InterpretInput</span>(percept)
+    <span class="hljs-keyword">const</span> rule = <span class="hljs-title class_">RuleMatch</span>(state, rules)
+    <span class="hljs-keyword">const</span> action = rule.<span class="hljs-property">action</span>
+
+    <span class="hljs-keyword">return</span> action
+}
+</code></pre></div>
+<aside class="editorial-aside"><p>💡 The agent works only if the correct decision can be made on the basis of just the current percept —— that is, only if the environment is fully observable.</p>
+</aside>
+<p>Sometimes a randomized simple reflex agent might outperform a deterministic simple reflex agent.</p>
+<h2 id="model-based-reflex-agents">Model-based Reflex Agents</h2>
+<p>The most effective way to handle partial observability is for the agent to keep track of the part of the world it can’t see now. That is, the agent should maintain some sort of <strong>internal state</strong> that depends on the percept history and thereby reflects at least some of the unobserved aspects of the current state.</p>
+<p><img src="/assets/images/2023-03-08-intelligent-agents/model-based-reflex-agents.png" alt="A model-based reflex agent." loading="lazy"></p>
+<p>A model-based reflex agent.</p>
+<div class="code-block" data-lang="typescript"><div class="code-block-header"><span class="code-lang">typescript</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-typescript"><span class="hljs-comment">// A Model-Based Reflex Agent</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">ModelBasedReflexAgent</span>(<span class="hljs-params"><span class="hljs-attr">percept</span>: <span class="hljs-title class_">Percept</span></span>): <span class="hljs-title class_">Action</span> {
+    <span class="hljs-comment">// the agent’s current conception of the world state</span>
+    <span class="hljs-keyword">const</span> state
+    <span class="hljs-comment">// a description of how the next state depends on the </span>
+    <span class="hljs-comment">// current state and action</span>
+    <span class="hljs-keyword">const</span> transitionModel
+    <span class="hljs-comment">// a description of how the current world state is reflected</span>
+    <span class="hljs-comment">// in the agent’s percepts</span>
+    <span class="hljs-keyword">const</span> sensorModel
+    <span class="hljs-comment">// a set of condition–action rules</span>
+    <span class="hljs-keyword">const</span> rules
+    <span class="hljs-comment">// the most recent action, initially none</span>
+    <span class="hljs-keyword">const</span> action
+
+    state = <span class="hljs-title class_">UpdateState</span>(
+        state,
+        action,
+        percept,
+        transitionModel,
+        sensorModel
+    )
+    rule = <span class="hljs-title class_">RuleMatch</span>(state, rules)
+    action = rule.<span class="hljs-property">action</span>
+
+    <span class="hljs-keyword">return</span> action
+}
+</code></pre></div>
+<h2 id="goal-based-agents">Goal-Based Agents</h2>
+<p>As well as a current state description, the agent needs some sort of goal information that describes situations that are desirable. <strong>Search</strong> and <strong>planning</strong> are the subfields of AI devoted to finding action sequences that achieve the agent’s goals.</p>
+<p>Although the goal-based agent appears less efficient, it is more flexible because the knowledge that supports its decisions is represented explicitly and can be modified.</p>
+<p><img src="/assets/images/2023-03-08-intelligent-agents/model-based-goal-based-agent.png" alt="A model-based, goal-based agent. It keeps track of the world state as well as a set of goals it is trying to achieve, and chooses an action that will (eventually) lead to the achievement of its goals." loading="lazy"></p>
+<p>A model-based, goal-based agent. It keeps track of the world state as well as a set of goals it is trying to achieve, and chooses an action that will (eventually) lead to the achievement of its goals.</p>
+<h2 id="utility-based-agents">Utility-Based Agents</h2>
+<p>Goals just provide a crude binary distinction between “happy” and “unhappy” states. A more general performance measure should allow a comparison of different world states according to the quality of being useful. An agent’s <strong>utility function</strong> is essentially an internalization of the performance measure. Provided that the internal utility function and the external performance measure are in agreement, an agent that chooses actions to maximize its utility will be rational according to the external performance measure.</p>
+<p><img src="/assets/images/2023-03-08-intelligent-agents/model-based-utility-based-agent.png" alt="A model-based, utility-based agent. It uses a model of the world, along with a utility function that measures its preferences among states of the world. Then it chooses the action that leads to the best expected utility, where expected utility is computed by averaging over all possible outcome states, weighted by the probability of the outcome." loading="lazy"></p>
+<p>A model-based, utility-based agent. It uses a model of the world, along with a utility function that measures its preferences among states of the world. Then it chooses the action that leads to the best expected utility, where expected utility is computed by averaging over all possible outcome states, weighted by the probability of the outcome.</p>
+<p>Partial observability and nondeterminism are ubiquitous in the real world, and so, there-
+fore, is decision making under uncertainty. Technically speaking, a rational utility-based
+agent chooses the action that <strong>maximizes</strong> the <strong>expected utility</strong> of the action outcomes—that
+is, the utility the agent expects to derive, on average, given the probabilities and utilities of
+each outcome.</p>
+<p>A utility-based agent has to model and keep track of its environment, tasks that have involved a great deal of research on perception, representation, reasoning, and learning. Choosing the utility-maximizing course of action is also a difficult task, requiring ingenious algorithms.</p>
+<h2 id="learning-agents">Learning Agents</h2>
+<p>A learning agent can be divided into four conceptual components. The most important distinction is between the <strong>learning element</strong>, which is responsible for making improvements, and the <strong>performance element</strong>, which is responsible for selecting external actions. The performance element is what has been previously considered to be the entire agent: it takes in percepts and decides on actions. The learning element uses feedback from the <strong>critic</strong> on how the agent is doing and determines how the performance element should be modified to do better in the future.</p>
+<p><img src="/assets/images/2023-03-08-intelligent-agents/learning-agent.png" alt="A general learning agent. The “performance element” box represents what we have previously considered to be the whole agent program. Now, the “learning element” box gets to modify that program to improve its performance." loading="lazy"></p>
+<p>A general learning agent. The “performance element” box represents what we have previously considered to be the whole agent program. Now, the “learning element” box gets to modify that program to improve its performance.</p>
+<p>The <strong>critic</strong> tells the learning element how well the agent is doing with respect to a fixed performance standard. The <strong>problem generator</strong> is responsible for suggesting actions that will lead to new and informative experiences.</p>
+<aside class="editorial-aside"><p>💡 Learning in intelligent agents can be summerized as a process of modification of each component of the agent to bring the components into closer agreement with the available feedback information, thereby improving the overall performance of the agent.</p>
+</aside>
+<h2 id="how-the-components-of-agent-program-work">How the Components of Agent Program Work</h2>
+<p>Roughly speaking, we can place the representations along an axis of increasing complexity and expressive power —— atomic, factored, and structured.</p>
+<p><img src="/assets/images/2023-03-08-intelligent-agents/three-way-of-representations.png" alt="" loading="lazy"></p>
+<p>Three ways to represent states and the transitions between them.</p>
+<p>(a) Atomic representation: a state (such as B or C) is a black box with no internal structure;</p>
+<p>(b) Factored representation: a state consists of a vector of attribute values; values can be Boolean, real- valued, or one of a fixed set of symbols.</p>
+<p>(c) Structured representation: a state includes objects, each of which may have attributes of its own as well as relationships to other objects.</p>
+<h1 id="summary">Summary</h1>
+<ul>
+<li>An <strong>agent</strong> is something that perceives and acts in an environment. The <strong>agent function</strong> for an agent specifies the action taken by the agent in response to any percept sequence.</li>
+<li>The <strong>performance measure</strong> evaluates the behavior of the agent in an environment. A <strong>rational agent</strong> acts so as to maximize the expected value of the performance measure, given the percept sequence it has seen so far.</li>
+<li>A <strong>task environment</strong> specification includes the performance measure, the external environment, the actuators, and the sensors. In designing an agent, the first step must always be to specify the task environment as fully as possible.</li>
+<li>Task environments vary along several significant dimensions. They can be fully or partially observable, single-agent or multiagent, deterministic or nondeterministic, episodic or sequential, static or dynamic, discrete or continuous, and known or unknown.</li>
+<li>In cases where the performance measure is unknown or hard to specify correctly, there is a significant risk of the agent optimizing the wrong objective. In such cases the agent design should reflect uncertainty about the true objective.</li>
+<li>The <strong>agent program</strong> implements the agent function. There exists a variety of basic agent program designs reflecting the kind of information made explicit and used in the decision process. The designs vary in efficiency, compactness, and flexibility. The appropriate design of the agent program depends on the nature of the environment.</li>
+<li><strong>Simple reflex agents</strong> respond directly to percepts, whereas <strong>model-based reflex agents</strong> maintain internal state to track aspects of the world that are not evident in the current percept. <strong>Goal-based agents</strong> act to achieve their goals, and <strong>utility-based agents</strong> try to maximize their own expected “happiness.”</li>
+<li>All agents can improve their performance through <strong>learning</strong>.</li>
+</ul>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/AI/">#AI</a><a class="tag-inline" href="/tags/%E6%99%BA%E8%83%BD%E4%BD%93/">#智能体</a><a class="tag-inline" href="/tags/%E6%96%B9%E6%B3%95%E8%AE%BA/">#方法论</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2023/02/28/reading/2023-02-28-%E9%9B%86%E5%BC%82%E7%92%A7%E4%B9%8B%E5%A4%A7%E6%88%90/"><span class="pager-dir">← 上一篇</span><span class="pager-title">集异璧之大成</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2023/03/08/reading/ai-a-modern-approach/index/"><span class="pager-dir">下一篇 →</span><span class="pager-title">AI: A Modern Approach</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2023/05/10/reading/ai-a-modern-approach/2023-05-10-logical-agent/">
+          <span class="related-date">2023.05.10</span>
+          <span class="related-title">Logical Agents</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/03/08/reading/ai-a-modern-approach/index/">
+          <span class="related-date">2023.03.08</span>
+          <span class="related-title">AI: A Modern Approach</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/03/25/reading/ai-a-modern-approach/2023-03-25-search-in-complex-environments/">
+          <span class="related-date">2023.03.25</span>
+          <span class="related-title">Search in Complex Environments</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/06/13/reading/ai-a-modern-approach/2023-06-13-quantifying-uncertainty/">
+          <span class="related-date">2023.06.13</span>
+          <span class="related-title">Quantifying Uncertainty</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/03/23/reading/ai-a-modern-approach/2023-03-23-solving-problems-by-searching/">
+          <span class="related-date">2023.03.23</span>
+          <span class="related-title">Solving Problems by Searching</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/04/23/reading/ai-a-modern-approach/2023-04-23-first-order-logic/">
+          <span class="related-date">2023.04.23</span>
+          <span class="related-title">First-Order Logic</span>
+          <span class="related-cat">Reading</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2023/03/08/reading/ai-a-modern-approach/2023-03-08-intelligent-agents/" data-page-id="2023/03/08/reading/ai-a-modern-approach/2023-03-08-intelligent-agents/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 17</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#agents-and-environments">Agents and Environments</a></li>
+<li class="toc-item toc-depth-0"><a href="#the-concept-of-rationality">The Concept of Rationality</a></li>
+<li class="toc-item toc-depth-1"><a href="#performance-measures">Performance Measures</a></li>
+<li class="toc-item toc-depth-1"><a href="#rationality">Rationality</a></li>
+<li class="toc-item toc-depth-1"><a href="#omniscience-learning-and-autonomy">Omniscience, Learning and Autonomy</a></li>
+<li class="toc-item toc-depth-0"><a href="#the-nature-of-environment">The Nature of Environment</a></li>
+<li class="toc-item toc-depth-1"><a href="#specifying-the-task-environment">Specifying the Task Environment</a></li>
+<li class="toc-item toc-depth-1"><a href="#properties-of-task-environment">Properties of Task Environment</a></li>
+<li class="toc-item toc-depth-0"><a href="#the-structure-of-agents">The Structure of Agents</a></li>
+<li class="toc-item toc-depth-1"><a href="#agent-programs">Agent Programs</a></li>
+<li class="toc-item toc-depth-1"><a href="#simple-reflex-agents">Simple Reflex Agents</a></li>
+<li class="toc-item toc-depth-1"><a href="#model-based-reflex-agents">Model-based Reflex Agents</a></li>
+<li class="toc-item toc-depth-1"><a href="#goal-based-agents">Goal-Based Agents</a></li>
+<li class="toc-item toc-depth-1"><a href="#utility-based-agents">Utility-Based Agents</a></li>
+<li class="toc-item toc-depth-1"><a href="#learning-agents">Learning Agents</a></li>
+<li class="toc-item toc-depth-1"><a href="#how-the-components-of-agent-program-work">How the Components of Agent Program Work</a></li>
+<li class="toc-item toc-depth-0"><a href="#summary">Summary</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spatial Partitioning — NullSpace</title>
+  <meta name="description" content="Spatial partitioning techniques provide broad-phase processing by dividing space into regions and testing if objects overlap the same region of space. Uniform Grids A very effective space subdivision…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2022/04/08/reading/realtime-collision-detection/2022-04-10-spatial-partitioning/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="Spatial Partitioning — NullSpace" />
+  <meta property="og:description" content="Spatial partitioning techniques provide broad-phase processing by dividing space into regions and testing if objects overlap the same region of space. Uniform Grids A very effective space subdivision…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2022/04/08/reading/realtime-collision-detection/2022-04-10-spatial-partitioning/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        
+        <time datetime="2022-04-08T00:00:00.000Z">2022.04.08</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>2.8k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 12 分钟</span>
+      </div>
+      <h1 class="article-title">Spatial Partitioning</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>Spatial partitioning techniques provide broad-phase processing by dividing space into regions and testing if objects overlap the same region of space.</p>
+<h1 id="uniform-grids">Uniform Grids</h1>
+<p>A very effective space subdivision scheme is to overlay space with a regular grid. The grid divides space into a number of regions, or grid cells, or equal size. Each object is then associated with the cells it overlaps.</p>
+<p><img src="/assets/images/2022-04-10-spatial-partitioning/object-and-grids.png" alt="Issues related to cell size. (a) A grid that is too fine. (b) A grid that is too coarse (with respect to object size). (c) A grid that is too coarse (with respect to object complexity). (d) A grid that is both too fine and too coarse." loading="lazy"></p>
+<h2 id="cell-size-issues">Cell Size Issues</h2>
+<ul>
+<li><strong>The grid is too fine.</strong> If the cells are too small, a large number of cells must be updated with associativity information for the object, which will take both extra time and  space.</li>
+<li><strong>The grid is too coarse (with respect to object size).</strong> If the objects are small and the grid cells are large, there will be many objects in each cell.</li>
+<li><strong>The grid is too coarse (with respect to object complexity).</strong> In this case, the grid cell matches the objects well in size. However, the object is much too complex, affecting the pairwise object comparison.</li>
+<li><strong>The grid is both too fine and too coarse.</strong> If the objects are of greatly varying sizes, the cells can be too large for the smaller objects while too small for th largest objects.</li>
+</ul>
+<p>In ray tracing a popular method for determining the grid dimension has been the <span class="math-inline">$n^{1/3}$</span> rule: given <span class="math-inline">$n$</span> objects, divide space into a <span class="math-inline">$k \times k \times k$</span> grid, with <span class="math-inline">$k = n^{1/3}$</span>. The ratio of cells to objects is referred to as the <strong>grid density</strong>.</p>
+<h2 id="grids-as-arrays-of-linked-lists">Grids as Arrays of Linked Lists</h2>
+<p>The natural way of storing objects in a grid is to allocate an array of corresponding dimension, mapping grid cells to array elements one-to-one. To handle the case of multiple objects ending up in a given cell, each array element would point to a linked list of objects, or be NULL if empty.</p>
+<aside class="editorial-aside"><p>💡 A drawback with using a dense array of this type is that for large grids just storing the list headers in each grid cell becomes projibitive in terms of memory requirements.</p>
+</aside>
+<h2 id="hashed-storage-and-infinite-grids">Hashed Storage and Infinite Grids</h2>
+<p>The most effective alternative to using a dense array to store the grid is to map each cell into a hash table of a fixed set of <span class="math-inline">$n$</span> buckets. In this scheme, the buckets contain the linked lists of objects.</p>
+<p><img src="/assets/images/2022-04-10-spatial-partitioning/2d-grid.png" alt="A (potentially infinite) 2D grid is mapped via a hash function into a small number of hash buckets." loading="lazy"></p>
+<p>A (potentially infinite) 2D grid is mapped via a hash function into a small number of hash buckets.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// Cell position</span>
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">Cell</span> {
+    <span class="hljs-built_in">Cell</span>(int32 px, int32 py, int32 pz) { x = px; y = py; z = pz; }
+    int32 x, y, z;
+};
+
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> NUM_BUCKETS <span class="hljs-number">1024</span></span>
+
+<span class="hljs-comment">// Computes hash bucket index in range [0, NUM_BUCKETS-1]</span>
+<span class="hljs-function">int32 <span class="hljs-title">ComputeHashBucketIndex</span><span class="hljs-params">(Cell cellPos)</span> </span>{
+    <span class="hljs-type">const</span> int32 h1 = <span class="hljs-number">0x8da6b343</span>; <span class="hljs-comment">// Large multiplicative constants</span>
+    <span class="hljs-type">const</span> int32 h2 = <span class="hljs-number">0xd8163841</span>; <span class="hljs-comment">// here arbitrarily chosen primes</span>
+    <span class="hljs-type">const</span> int32 h3 = <span class="hljs-number">0xcb1ab31f</span>;
+    int32 n = h1 * cellPos.x + h2 * cellPos.y + h3 * cellPos.z;
+    n = n % NUM_BUCKETS;
+    <span class="hljs-keyword">if</span> (n &lt; <span class="hljs-number">0</span>) n += NUM_BUCKETS;
+    <span class="hljs-keyword">return</span> n;
+}
+</code></pre></div>
+<p>Although the world may consist of an infinite amount of cells, only a finite number of them are overlapped by objects at a given time. Thus, the storage required for a hashed grid is related to the number of objects and is independent of the grid size.</p>
+<h2 id="storing-static-data">Storing Static Data</h2>
+<p>When the grid is static, the need for a linked list can be removed and all cell data can be stored in a single contiguous array.</p>
+<p><img src="/assets/images/2022-04-10-spatial-partitioning/grid-sorting.png" alt="(a) A grid storing static data as lists.(b)The same grid with the static data stored into an array." loading="lazy"></p>
+<p>(a) A grid storing static data as lists.(b)The same grid with the static data stored into an array.</p>
+<h2 id="implicit-grids">Implicit Grids</h2>
+<p>As the Cartesian product of two or more arrays, the grid is now presented by two arrays (three in 3D), wherein one array corresponds to the grid rows and the other to the grid columns. An object is inserted into the grid by adding it to the lists of the grid cells it overlaps, for both the row and column array.</p>
+<p><img src="/assets/images/2022-04-10-spatial-partitioning/grid-and-linked-lists.png" alt="A 4 × 5 grid implicitly defined as the intersection of 9 (4 + 5) linked lists. Five objects have been inserted into the lists and their implied positions in the grid are indicated." loading="lazy"></p>
+<p>A 4 × 5 grid implicitly defined as the intersection of 9 (4 + 5) linked lists. Five objects have been inserted into the lists and their implied positions in the grid are indicated.</p>
+<h2 id="uniform-grid-object-object-test">Uniform Grid Object-Object Test</h2>
+<p>Grid cell sizes are usually constrained to be larger than the largest object. This way, an object is guaranteed to overlap at most the immediately neighboring cells.</p>
+<h3 id="one-test-at-a-time">One Test at a Time</h3>
+<p>Consider the case in which objects are associated with a single cell only. When a given object is associated with its cell, in addition to testing agiasnt the objects associated with that cell additional neighboring cells must also be tested. Which cells have to be tested depends on how objects can overlap into other cells and what feature has been used to associate an object with its cell. The choice of feature generally stands between:</p>
+<ul>
+<li>the object bounding sphere center.</li>
+<li>the minimum (top leftmost) corner of the AABB.</li>
+</ul>
+<p><strong>If objects have been placed with respect to their centers</strong>, any object in the neighboring cells could overlap a cell boundary of this cell and be in collision with the current object.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// Objects placed in single cell based on their bounding sphere center.</span>
+<span class="hljs-comment">// Checking object’s cell and all 8 neighboring grid cells:</span>
+check object’s cell
+check northwest neighbor cell
+check north neighbor cell
+check northeast neighbor cell
+check west neighbor cell
+check east neighbor cell
+check southwest neighbor cell
+check south neighbor cell
+check southeast neighbor cell
+</code></pre></div>
+<p><strong>If instead the minimum corner of the AABB has been used</strong>, most neighboring cells have to be tested only if the current object actually overlaps into them.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// Objects placed in single cell based on AABB minimum corner vertex.</span>
+<span class="hljs-comment">// Checking object’s &quot;minimum corner&quot; cell and up to all 8 neighboring grid cells: check object’s &quot;minimum corner&quot; cell</span>
+check north neighbor cell
+check northwest neighbor cell
+check west neighbor cell
+<span class="hljs-keyword">if</span> (object overlaps east cell border) {
+    check northeast neighbor cell
+    check east neighbor cell
+}
+<span class="hljs-keyword">if</span> (object overlaps south cell border) {
+    check southwest neighbor cell
+    check south neighbor cell
+    <span class="hljs-keyword">if</span> (object overlaps east cell border)
+        check southeast neighbor cell
+}
+</code></pre></div>
+<p><strong>If objects have been placed in all cells they overlap the single object test would have to check only those exact cells the AABB overlaps</strong>, as all colliding objects are guaranteed to be in those cells.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// Objects placed in all cells overlapped by their AABB.</span>
+<span class="hljs-comment">// Checking object’s &quot;minimum corner&quot; cell and up to 3 neighboring grid cells:</span>
+check object’s <span class="hljs-string">&quot;minimum corner&quot;</span> cell
+<span class="hljs-keyword">if</span> (object overlaps east cell border)
+    check east neighbor cell
+<span class="hljs-keyword">if</span> (object overlaps south cell border) {
+    check south neighbor cell
+    <span class="hljs-keyword">if</span> (object overlaps east cell border)
+        check southeast neighbor cell
+}
+</code></pre></div>
+<p><img src="/assets/images/2022-04-10-spatial-partitioning/object-and-its-related-grid.png" alt="Objects A and B are assigned to a cell based on the location of their topleft-hand corners. In this case, overlap may occur in a third cell. Thus, to detect intersection between objects cells must be tested against their NE or SW neighbor cells." loading="lazy"></p>
+<p>Objects <em>A</em> and <em>B</em> are assigned to a cell based on the location of their topleft-hand corners. In this case, overlap may occur in a third cell. Thus, to detect intersection between objects cells must be tested against their NE or SW neighbor cells.</p>
+<h3 id="all-tests-at-a-time">All Tests at a Time</h3>
+<p>If instead of testing a single object at a time all objects are tested at the same time, the single-cell placement case can be optimized utilizing the fact that object pair checking is commutative.</p>
+<aside class="editorial-aside"><p>💡 All neighbors now do not have to be checked. It is sufficient to check half the neighbors and let the remaining half of directionally opposing tests be covered by the communicativity relation.</p>
+</aside>
+<p><strong>If objects have been placed with respect to their centers</strong></p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// Objects placed in single cell based on their bounding sphere center.</span>
+<span class="hljs-comment">// All objects are checked for collisions at the same time, so collisions</span>
+<span class="hljs-comment">// in the opposite direction will be handled when checking the objects // existing in those cells.</span>
+**check object’s cell
+check east neighbor cell
+check southwest neighbor cell
+check south neighbor cell
+check southeast neighbor cell**
+</code></pre></div>
+<p>The case in which <strong>objects are placed in a single cell based on the minimum corner point</strong> can be similarly simplified.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// Objects placed in single cell based on AABB minimum corner vertex.</span>
+<span class="hljs-comment">// All objects are checked for collisions at the same time, so collisions // in the opposite direction will be handled when checking the objects</span>
+<span class="hljs-comment">// existing in those cells.</span>
+check object’s <span class="hljs-string">&quot;minimum corner&quot;</span> cell
+check southwest neighbor cell
+<span class="hljs-keyword">if</span> (object overlaps east cell border)
+    check east neighbor cell
+<span class="hljs-keyword">if</span> (object overlaps south cell border) {
+    check south neighbor cell
+    <span class="hljs-keyword">if</span> (object overlaps east cell border)
+        check southeast neighbor cell
+}
+</code></pre></div>
+<h1 id="hierarchical-grids">Hierarchical Grids</h1>
+<p>The most significant problem with uniform grids is their inability to deal with objects of greatly varying sizes in a graceful way. <strong>The size problem can effectively be addressed by the use of hierarchical grids (or hgrids), a grid structure particularly well suited to holding dynamically moving objects.</strong></p>
+<p>Given a hierarchy containing <span class="math-inline">$n$</span> levels of grids and letting <span class="math-inline">$r_k$</span> represent the size of the grid cels at level <span class="math-inline">$k$</span> in the hierarchy, the grids are arranged in increasing cell size order, with <span class="math-inline">$r_1 &lt; r_2 &lt; \cdots &lt; r_n$</span>.</p>
+<p>To minimize the number of neighboring cells that have to be tested for collisions objects are inserted into the hgrid at the level where the cells are large enough to contain the bounding volume of the object. Given an object <span class="math-inline">$P$</span>, this level <span class="math-inline">$L$</span> is denoted <span class="math-inline">$L = \text{Level}(P)$</span>. This way, the object is guaranteed to overlap at most four cells (or eight, for a 3D grid).</p>
+<p><img src="/assets/images/2022-04-10-spatial-partitioning/1d-hierarchical-grid.png" alt="A small 1D hierarchical grid. Six objects, A through F, have each been inserted in the cell  containing the object center point, on the appropriate grid level. The shaded cells are those that must be tested when performing a collision check for object C." loading="lazy"></p>
+<p>A small 1D hierarchical grid. Six objects, <em>A</em> through <em>F</em>, have each been inserted in the cell  containing the object center point, on the appropriate grid level. The shaded cells are those that must be tested when performing a collision check for object <em>C</em>.</p>
+<p>Let the cells at level 1 just encompass the smallest objects. Then successively double the cell size so that cells of level <span class="math-inline">$k + 1$</span> are twice as wide as cells of level <span class="math-inline">$k$</span>. Repeat the doubling process until the highest-level cells are large enough to encompass the largest objects.</p>
+<h2 id="basic-hgrid-implementation">Basic Hgrid Implementation</h2>
+<p>The minimal structure of hgrid is as below:</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-keyword">struct</span> <span class="hljs-title class_">HGrid</span> {
+    uint32 occupiedLevelsMask; <span class="hljs-comment">// Initially zero (Implies max 32 hgrid levels) int objectsAtLevel[HGRID_MAX_LEVELS]; // Initially all zero</span>
+    Object *objectBucket[NUM_BUCKETS]; <span class="hljs-comment">// Initially all NULL</span>
+    <span class="hljs-type">int</span> timeStamp[NUM_BUCKETS]; <span class="hljs-comment">// Initially all zero</span>
+    <span class="hljs-type">int</span> tick;
+};
+</code></pre></div>
+<p>It is assumed that objects are inserted into the hgrid based on their bounding spheres. Let the object representation contain the following variables.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-keyword">struct</span> <span class="hljs-title class_">Object</span> {
+    Object *pNextObject; <span class="hljs-comment">// Embedded link to next hgrid object</span>
+    Point pos; <span class="hljs-comment">// x, y (and z) position for sphere (or top left AABB corner))</span>
+    <span class="hljs-type">float</span> radius; <span class="hljs-comment">// radius for bounding sphere (or width of AABB)</span>
+    <span class="hljs-type">int</span> bucket; <span class="hljs-comment">// Index of hash bucket object is in</span>
+    <span class="hljs-type">int</span> level; <span class="hljs-comment">// Grid level for the object</span>
+    ... <span class="hljs-comment">// Object data</span>
+}
+</code></pre></div>
+<h3 id="adding-an-object">Adding an Object</h3>
+<p>Adding an object into the hgrid can be done as follows.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">AddObjectToHGrid</span><span class="hljs-params">(HGrid *grid, Object *obj)</span> </span>{
+    <span class="hljs-comment">// Find lowest level where object fully fits inside cell, taking RATIO into account</span>
+    <span class="hljs-type">int</span> level;
+    <span class="hljs-type">float</span> size = MIN_CELL_SIZE, diameter = <span class="hljs-number">2.0f</span> * obj-&gt;radius;
+    <span class="hljs-keyword">for</span> (level = <span class="hljs-number">0</span>; size * SPHERE_TO_CELL_RATIO &lt; diameter; level++)
+        size *= CELL_TO_CELL_RATIO;
+    
+    <span class="hljs-comment">// Assert if object is larger than largest grid cell</span>
+    <span class="hljs-built_in">assert</span>(level &lt; HGRID_MAX_LEVELS);
+
+    <span class="hljs-comment">// Add object to grid square, and remember cell and level numbers,</span>
+    <span class="hljs-comment">// treating level as a third dimension coordinate</span>
+    <span class="hljs-function">Cell <span class="hljs-title">cellPos</span><span class="hljs-params">((<span class="hljs-type">int</span>)(obj-&gt;pos.x / size), (<span class="hljs-type">int</span>)(obj-&gt;pos.y / size), level)</span></span>;
+    <span class="hljs-type">int</span> bucket = <span class="hljs-built_in">ComputeHashBucketIndex</span>(cellPos);
+    obj-&gt;bucket= bucket;
+    obj-&gt;level = level;
+    obj-&gt;pNextObject = grid-&gt;objectBucket[bucket];
+    grid-&gt;objectBucket[bucket] = obj;
+    
+    <span class="hljs-comment">// Mark this level as having one more object. Also indicate level is in use</span>
+    grid-&gt;objectsAtLevel[level]++;
+    grid-&gt;occupiedLevelsMask |= (<span class="hljs-number">1</span> &lt;&lt; level);
+}
+</code></pre></div>
+<h3 id="removing-an-object">Removing an Object</h3>
+<p>Removing an object from the hgrid can be done in a corresponding manner.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">RemoveObjectFromHGrid</span><span class="hljs-params">(HGrid *grid, Object *obj)</span> </span>{
+    <span class="hljs-comment">// One less object on this grid level.</span>
+    <span class="hljs-comment">// Mark level as unused if no objects left.</span>
+    <span class="hljs-keyword">if</span> (--grid-&gt;objectsAtLevel[obj-&gt;level] == <span class="hljs-number">0</span>)
+        grid-&gt;occupiedLevelsMask &amp;= ∼(<span class="hljs-number">1</span> &lt;&lt; obj-&gt;level);
+
+    <span class="hljs-comment">// Now scan through list and unlink object ’obj’</span>
+    <span class="hljs-type">int</span> bucket= obj-&gt;bucket;
+    Object *p = grid-&gt;objectBucket[bucket];
+    <span class="hljs-comment">// Special-case updating list header when object is first in list</span>
+    <span class="hljs-keyword">if</span> (p == obj) {
+        grid-&gt;objectBucket[bucket] = obj-&gt;pNextObject;
+        <span class="hljs-keyword">return</span>;
+    }
+    <span class="hljs-comment">// Traverse rest of list, unlinking ’obj’ when found</span>
+    <span class="hljs-keyword">while</span> (p) {
+        <span class="hljs-comment">// Keep q as trailing pointer to previous element</span>
+        Object *q = p;
+        p = p-&gt;pNextObject;
+        <span class="hljs-keyword">if</span> (p == obj) {
+            q-&gt;pNextObject = p-&gt;pNextObject;
+            <span class="hljs-keyword">return</span>;
+        }
+    }
+    <span class="hljs-built_in">assert</span>(<span class="hljs-number">0</span>); <span class="hljs-comment">// No such object in hgrid </span>
+}
+</code></pre></div>
+<h3 id="checking-an-object-for-collision">Checking an Object for Collision</h3>
+<p>Checking an object for collision against objects in the hgrid can be done as follows. It is assume that nothing is known about the number of objects tested at a time, and thus all grid levels are traversed.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// Test collisions between object and all objects in hgrid</span>
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">CheckObjAgainstGrid</span><span class="hljs-params">(
+    HGrid *grid,
+    Object *obj,
+    <span class="hljs-type">void</span> (*pCallbackFunc)(Object *pA, Object *pB)
+)</span> </span>{
+    <span class="hljs-type">float</span> size = MIN_CELL_SIZE;
+    <span class="hljs-type">int</span> startLevel = <span class="hljs-number">0</span>;
+    uint32 occupiedLevelsMask = grid-&gt;occupiedLevelsMask;
+    Point pos = obj-&gt;pos;
+    <span class="hljs-comment">// If all objects are tested at the same time, the appropriate starting</span>
+    <span class="hljs-comment">// grid level can be computed as:</span>
+    <span class="hljs-comment">// float diameter = 2.0f * obj-&gt;radius;</span>
+    <span class="hljs-comment">// for ( ; size * SPHERE_TO_CELL_RATIO &lt; diameter; startLevel++)</span>
+    <span class="hljs-comment">//     size *= CELL_TO_CELL_RATIO;</span>
+    <span class="hljs-comment">//     occupiedLevelsMask &gt;&gt;= 1;</span>
+    <span class="hljs-comment">// }</span>
+
+    <span class="hljs-comment">// For each new query, increase time stamp counter</span>
+    grid-&gt;tick++;
+
+    <span class="hljs-keyword">for</span> (
+        <span class="hljs-type">int</span> level = startLevel;
+        level &lt; HGRID_MAX_LEVELS;
+        size *= CELL_TO_CELL_RATIO, occupiedLevelsMask &gt;&gt;= <span class="hljs-number">1</span>, level++
+    ) {
+        <span class="hljs-comment">// If no objects in rest of grid, stop now</span>
+        <span class="hljs-keyword">if</span> (occupiedLevelsMask == <span class="hljs-number">0</span>) <span class="hljs-keyword">break</span>;
+        <span class="hljs-comment">// If no objects at this level, go on to the next level</span>
+        <span class="hljs-keyword">if</span> ((occupiedLevelsMask &amp; <span class="hljs-number">1</span>) == <span class="hljs-number">0</span>) <span class="hljs-keyword">continue</span>;
+
+        <span class="hljs-comment">// Compute ranges [x1..x2, y1..y2] of cells overlapped on this level. To</span>
+        <span class="hljs-comment">// make sure objects in neighboring cells are tested, by increasing range by</span>
+        <span class="hljs-comment">// the maximum object overlap: size * SPHERE_TO_CELL_RATIO</span>
+        <span class="hljs-type">float</span> delta = obj-&gt;radius + size * SPHERE_TO_CELL_RATIO + EPSILON;
+        <span class="hljs-type">float</span> ooSize = <span class="hljs-number">1.0f</span> / size;
+        <span class="hljs-type">int</span> x1 = (<span class="hljs-type">int</span>)<span class="hljs-built_in">floorf</span>((pos.x - delta) * ooSize);
+        <span class="hljs-type">int</span> y1 = (<span class="hljs-type">int</span>)<span class="hljs-built_in">floorf</span>((pos.y - delta) * ooSize);
+        <span class="hljs-type">int</span> x2 = (<span class="hljs-type">int</span>)<span class="hljs-built_in">ceilf</span>((pos.x + delta) * ooSize);
+        <span class="hljs-type">int</span> y2 = (<span class="hljs-type">int</span>)<span class="hljs-built_in">ceilf</span>((pos.y + delta) * ooSize);
+
+        <span class="hljs-comment">// Check all the grid cells overlapped on current level</span>
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> x = x1; x &lt;= x2; x++) {
+            <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> y = y1; y &lt;= y2; y++) {
+                <span class="hljs-comment">// Treat level as a third dimension coordinate</span>
+                <span class="hljs-function">Cell <span class="hljs-title">cellPos</span><span class="hljs-params">(x, y, level)</span></span>;
+                <span class="hljs-type">int</span> bucket = <span class="hljs-built_in">ComputeHashBucketIndex</span>(cellPos);
+
+                <span class="hljs-comment">// Has this hash bucket already been checked for this object?</span>
+                <span class="hljs-keyword">if</span> (grid-&gt;timeStamp[bucket] == grid-&gt;tick) <span class="hljs-keyword">continue</span>;
+                grid-&gt;timeStamp[bucket] = grid-&gt;tick;
+
+                <span class="hljs-comment">// Loop through all objects in the bucket to find nearby objects</span>
+                Object *p = grid-&gt;objectBucket[bucket];
+                <span class="hljs-keyword">while</span> (p) {
+                    <span class="hljs-keyword">if</span> (p != obj) {
+                        <span class="hljs-type">float</span> dist2 = <span class="hljs-built_in">Sqr</span>(pos.x - p-&gt;pos.x) + <span class="hljs-built_in">Sqr</span>(pos.y - p-&gt;pos.y);
+                        <span class="hljs-keyword">if</span> (dist2 &lt;= <span class="hljs-built_in">Sqr</span>(obj-&gt;radius + p-&gt;radius + EPSILON))
+                            <span class="hljs-built_in">pCallbackFunc</span>(obj, p); <span class="hljs-comment">// Close, call callback function </span>
+                    }
+                    p = p-&gt;pNextObject;
+            }
+        } <span class="hljs-comment">// end for level</span>
+}
+</code></pre></div>
+<h1 id="trees">Trees</h1>
+<p>Trees form good representations for spatial partitioning.</p>
+<h2 id="octrees-and-quadtrees">Octrees (and Quadtrees)</h2>
+<p>The archetypal tree-based spatial partitioning method is the <strong>octree</strong>. It is <strong>an axis-aligned hierarchical partitioning</strong> of a volume of 3D world space.</p>
+<ul>
+<li>Each parent node has eight children.</li>
+<li>Each node has a finite volume associated with it.</li>
+<li>The root node volume is taken to be the smallest AABB fully enclosing the world. The volume is then subdivided into eight smaller equal-size subcubes.</li>
+</ul>
+<p>The octree node data structure is as below.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// Octree node data structure</span>
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">Node</span> {
+    Point center; <span class="hljs-comment">// Center point of octree node (not strictly needed)</span>
+    <span class="hljs-type">float</span> halfWidth; <span class="hljs-comment">// Half the width of the node volume (not strictly needed)</span>
+    Node *pChild[<span class="hljs-number">8</span>]; <span class="hljs-comment">// Pointers to the eight children nodes</span>
+    Object *pObjList; <span class="hljs-comment">// Linked list of objects contained at this node</span>
+};
+</code></pre></div>
+<h3 id="octree-object-assignment">Octree Object Assignment</h3>
+<p>Octrees may be built to contain either static or dynamic data.</p>
+<ul>
+<li>The data may be the primitives forming the world environment.</li>
+<li>The data may by the moving entities in the world.</li>
+</ul>
+<p><img src="/assets/images/2022-04-10-spatial-partitioning/quad-tree.png" alt="A quad tree node with the first level of subdivision shown in black dotted lines, and the following level of subdivision in gray dashed lines. Dark gray objects overlap the first- level dividing planes and become stuck at the current level. Medium gray objects propagate one level down before becoming stuck. Here, only the white objects descend two levels." loading="lazy"></p>
+<p>A quad tree node with the first level of subdivision shown in black dotted lines, and the following level of subdivision in gray dashed lines. Dark gray objects overlap the first- level dividing planes and become stuck at the current level. Medium gray objects propagate one level down before becoming stuck. Here, only the white objects descend two levels.</p>
+<p>The process of building an octree is as below.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// Preallocates an octree down to a specific depth</span>
+<span class="hljs-function">Node *<span class="hljs-title">BuildOctree</span><span class="hljs-params">(Point center, <span class="hljs-type">float</span> halfWidth, <span class="hljs-type">int</span> stopDepth)</span> </span>{
+    <span class="hljs-keyword">if</span> (stopDepth &lt; <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> <span class="hljs-literal">NULL</span>;
+
+    <span class="hljs-keyword">else</span> {
+        <span class="hljs-comment">// Construct and fill in ’root’ of this subtree</span>
+        Node *pNode = <span class="hljs-keyword">new</span> Node;
+        pNode-&gt;center = center;
+        pNode-&gt;halfWidth = halfWidth;
+        pNode-&gt;pObjList = <span class="hljs-literal">NULL</span>;
+        <span class="hljs-comment">// Recursively construct the eight children of the subtree</span>
+        Point offset;
+        <span class="hljs-type">float</span> step = halfWidth * <span class="hljs-number">0.5f</span>;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">8</span>; i++) {
+            offset.x = ((i &amp; <span class="hljs-number">1</span>) ? step : -step);
+            offset.y = ((i &amp; <span class="hljs-number">2</span>) ? step : -step);
+            offset.z = ((i &amp; <span class="hljs-number">4</span>) ? step : -step);
+            pNode-&gt;pChild[i] = <span class="hljs-built_in">BuildOctree</span>(center + offset, step, stopDepth - <span class="hljs-number">1</span>);
+        }
+        <span class="hljs-keyword">return</span> pNode;
+    }
+}
+</code></pre></div>
+<p>The structure of the object is as follows.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-keyword">struct</span> <span class="hljs-title class_">Object</span> {
+    Point center; <span class="hljs-comment">// Center point for object</span>
+    <span class="hljs-type">float</span> radius; <span class="hljs-comment">// Radius of object bounding sphere</span>
+    ...
+    Object *pNextObject; <span class="hljs-comment">// Pointer to next object when linked into list</span>
+}
+</code></pre></div>
+<h3 id="octree-object-insertion">Octree Object Insertion</h3>
+<p>The code for inserting an object is as follows.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">InsertObject</span><span class="hljs-params">(Node *pTree, Object *pObject)</span> </span>{
+    <span class="hljs-type">int</span> index = <span class="hljs-number">0</span>, straddle = <span class="hljs-number">0</span>;
+    <span class="hljs-comment">// Compute the octant number [0..7] the object sphere center is in</span>
+    <span class="hljs-comment">// If straddling any of the dividing x, y, or z planes, exit directly</span>
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">3</span>; i++) {
+        <span class="hljs-type">float</span> delta = pObject-&gt;center[i] - pTree-&gt;center[i];
+        <span class="hljs-keyword">if</span> (<span class="hljs-built_in">Abs</span>(delta) &lt; pTree-&gt;halfWidth + pObject-&gt;radius) {
+            straddle = <span class="hljs-number">1</span>;
+            <span class="hljs-keyword">break</span>;
+        }
+        <span class="hljs-keyword">if</span> (delta &gt; <span class="hljs-number">0.0f</span>) index |= (<span class="hljs-number">1</span> &lt;&lt; i); <span class="hljs-comment">// ZYX</span>
+    }
+    <span class="hljs-keyword">if</span> (!straddle &amp;&amp; pTree-&gt;pChild[index]) {
+        <span class="hljs-comment">// Fully contained in existing child node; insert in that subtree</span>
+        <span class="hljs-built_in">InsertObject</span>(pTree-&gt;pChild[index], pObject);
+    } <span class="hljs-keyword">else</span> {
+        <span class="hljs-comment">// Straddling, or no child node to descend into, so</span>
+        <span class="hljs-comment">// link object into linked list at this node</span>
+        pObject-&gt;pNextObject = pTree-&gt;pObjList;
+        pTree-&gt;pObjList = pObject;
+    }
+}
+</code></pre></div>
+<h3 id="octree-object-collision-test">Octree Object Collision Test</h3>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// Tests all objects that could possibly overlap due to cell ancestry and coexistence</span>
+<span class="hljs-comment">// in the same cell. Assumes objects exist in a single cell only, and fully inside it</span>
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">TestAllCollisions</span><span class="hljs-params">(Node *pTree)</span> </span>{
+    <span class="hljs-comment">// Keep track of all ancestor object lists in a stack</span>
+    <span class="hljs-type">const</span> <span class="hljs-type">int</span> MAX_DEPTH = <span class="hljs-number">40</span>;
+    <span class="hljs-type">static</span> Node *ancestorStack[MAX_DEPTH];
+    <span class="hljs-type">static</span> <span class="hljs-type">int</span> depth = <span class="hljs-number">0</span>; <span class="hljs-comment">// ’Depth == 0’ is invariant over calls</span>
+
+    <span class="hljs-comment">// Check collision between all objects on this level and all</span>
+    <span class="hljs-comment">// ancestor objects. The current level is included as its own</span>
+    <span class="hljs-comment">// ancestor so all necessary pairwise tests are done ancestorStack[depth++] = pTree;</span>
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> n = <span class="hljs-number">0</span>; n &lt; depth; n++) {
+        Object *pA, *pB;
+        <span class="hljs-keyword">for</span> (pA = ancestorStack[n]-&gt;pObjList; pA; pA = pA-&gt;pNextObject) {
+            <span class="hljs-keyword">for</span> (pB = pTree-&gt;pObjList; pB; pB = pB-&gt;pNextObject) {
+                <span class="hljs-comment">// Avoid testing both A-&gt;B and B-&gt;A</span>
+                <span class="hljs-keyword">if</span> (pA == pB) <span class="hljs-keyword">break</span>;
+                <span class="hljs-comment">// Now perform the collision test between pA and pB in some manner</span>
+                <span class="hljs-built_in">TestCollision</span>(pA, pB);
+            }
+    }
+    }
+    
+    <span class="hljs-comment">// Recursively visit all existing children</span>
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">8</span>; i++)
+        <span class="hljs-keyword">if</span> (pTree-&gt;pChild[i])
+            <span class="hljs-built_in">TestAllCollisions</span>(pTree-&gt;pChild[i]);
+    
+    <span class="hljs-comment">// Remove current node from ancestor stack before returning</span>
+    depth--;
+}
+</code></pre></div>
+<h3 id="loose-octrees">Loose Octrees</h3>
+<p>An effective way of dealing with straddling objects is to expand the node volumes by some amount to make them partially overlapping. The resulting relaxed octrees have been dubbed <strong>loose octrees</strong>.</p>
+<p><img src="/assets/images/2022-04-10-spatial-partitioning/loose-octrees.png" alt="(a) The cross section of a regular octree, shown as a quad tree.(b) Expanding the nodes of the octree, here by half the node width in all directions, turns the tree into a loose octree. (The loose nodes are offset and shown in different shades of gray to better show their boundaries. The original octree nodes are shown as dashed lines.)" loading="lazy"></p>
+<h1 id="k-d-trees"><em>k</em>-d Trees</h1>
+<p>A generalization of octrees and quadtrees can be found in the k-dimensional tree, or k-d tree. Here, <span class="math-inline">$k$</span> represents the number of dimensions subdivided, which does not have to match the dimensionality of the space used.</p>
+<p>Instead of simultaneously dividing space in two or three dimensions, the k-d tree divides space along one dimension at a time. One level of an octree can be seen as a three-level k-d tree split along x, then y, then z.</p>
+<p><img src="/assets/images/2022-04-10-spatial-partitioning/2d-k-d-tree.png" alt="A 2D k-d tree.(a)The spatial decomposition. (b) The k-d tree layout." loading="lazy"></p>
+<p>A 2D <em>k</em>-d tree.(a)The spatial decomposition. (b) The <em>k</em>-d tree layout.</p>
+<p>Usage of k-d tree</p>
+<ul>
+<li>whenever quadtrees or octrees are used.</li>
+<li>point location (given a point, locate the region it is in).</li>
+<li>nearest neighbor (find the point in a set of points the query point is closed to).</li>
+<li>range search (locate all points within a given region).</li>
+</ul>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-keyword">struct</span> <span class="hljs-title class_">KDNode</span> {
+    KDNode *child[<span class="hljs-number">2</span>]; <span class="hljs-comment">// 0 = near, 1 = far</span>
+    <span class="hljs-type">int</span> splitType; <span class="hljs-comment">// Which axis split is along (0, 1, 2, ...)</span>
+    <span class="hljs-type">float</span> splitValue; <span class="hljs-comment">// Position of split along axis</span>
+    ...
+};
+
+<span class="hljs-comment">// Visit k-d tree nodes overlapped by sphere. Call with volNearPt = s-&gt;c</span>
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">VisitOverlappedNodes</span><span class="hljs-params">(KDNode *pNode, Sphere *s, Point &amp;volNearPt)</span> </span>{
+    <span class="hljs-keyword">if</span> (pNode == <span class="hljs-literal">NULL</span>) <span class="hljs-keyword">return</span>;
+    
+    <span class="hljs-comment">// Visiting current node, perform work here</span>
+    ...
+    <span class="hljs-comment">// Figure out which child to recurse into first (0 = near, 1 = far)</span>
+    <span class="hljs-type">int</span> first = s-&gt;c[pNode-&gt;splitType] &gt; pNode-&gt;splitValue;
+    
+    <span class="hljs-comment">// Always recurse into the subtree the sphere center is in</span>
+    <span class="hljs-built_in">VisitOverlappedNodes</span>(pNode-&gt;child[first], s, volNearPt);
+    
+    <span class="hljs-comment">// Update (by clamping) nearest point on volume when traversing far side.</span>
+    <span class="hljs-comment">// Keep old value on the local stack so it can be restored later</span>
+    <span class="hljs-type">float</span> oldValue = volNearPt[pNode-&gt;splitType];
+    volNearPt[pNode-&gt;splitType] = pNode-&gt;splitValue;
+    
+    <span class="hljs-comment">// If sphere overlaps the volume of the far node, recurse that subtree too</span>
+    <span class="hljs-keyword">if</span> (<span class="hljs-built_in">SqDistPointPoint</span>(volNearPt, s-&gt;c) &lt; s-&gt;r * s-&gt;r)
+        <span class="hljs-built_in">VisitOverlappedNodes</span>(pNode-&gt;child[first ∧ <span class="hljs-number">1</span>], s, volNearPt);
+    
+    <span class="hljs-comment">// Restore component of nearest pt on volume when returning</span>
+    volNearPt[pNode-&gt;splitType] = oldValue;
+}
+</code></pre></div>
+<h2 id="hybrid-schemes">Hybrid Schemes</h2>
+<p>Hybrid schemes are the combination of using different techniques and strategies to divide the scene into multiple layers. For instance, after having initially assigned objects or geometry primitives to a uniform grid, the data in each nonempty grid cell could be further organized in a tree structure.</p>
+<p><img src="/assets/images/2022-04-10-spatial-partitioning/hybrid-schemes.png" alt="(a) A grid of trees, each grid cell containing a separate tree. (b) A grid indexing into a single tree hierarchy, each grid cell pointing into the tree at which point traversal should start." loading="lazy"></p>
+<p>(a) A grid of trees, each gridcellcontainingaseparatetree.(b)Agridindexing into a single tree hierarchy, each grid cell pointing into the tree at which point traversal should start.</p>
+<h1 id="ray-and-directed-line-segment-traversals">Ray and Directed Line Segment Traversals</h1>
+<p>Particularly common in many applications, games in particular, are line pick tests. These are queries involving rays or directed line segments.</p>
+<h2 id="k-d-tree-intersection-test">k-d Tree Intersection Test</h2>
+<p>The basic idea behind intersecting a ray or directed line segment with a k-d tree is straightforward. The segment <span class="math-inline">$S(t) = A + t\textbf{d}$</span> is intersected against the node’s splitting plane, and the <span class="math-inline">$t$</span> value of intersection is computed. It <span class="math-inline">$t$</span> is within the interval of the segment, <span class="math-inline">$0 \leq t \leq t_\text{max}$</span>, the segment straddles the plane and both children of the tree are recursively descended.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// Visit all k-d tree nodes intersected by segment S = a + t * d, 0 &lt;= t &lt; tmax</span>
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">VisitNodes</span><span class="hljs-params">(KDNode *pNode, Point a, Vector d, <span class="hljs-type">float</span> tmax)</span> </span>{
+    <span class="hljs-keyword">if</span> (pNode == <span class="hljs-literal">NULL</span>) <span class="hljs-keyword">return</span>;
+
+    <span class="hljs-comment">// Visiting current node, perform actual work here</span>
+    ...
+
+    <span class="hljs-comment">// Figure out which child to recurse into first (0 = near, 1 = far)</span>
+    <span class="hljs-type">int</span> dim = pNode-&gt;splitType;
+    <span class="hljs-type">int</span> first = a[dim] &gt; pNode-&gt;splitValue;
+
+    <span class="hljs-keyword">if</span> (d[dim] == <span class="hljs-number">0.0f</span>) {
+        <span class="hljs-comment">// Segment parallel to splitting plane, visit near side only</span>
+        <span class="hljs-built_in">VisitNodes</span>(pNode-&gt;child[first], a, d, tmax);
+    } <span class="hljs-keyword">else</span> {
+        <span class="hljs-comment">// Find t value for intersection between segment and split plane</span>
+        <span class="hljs-type">float</span> t = (pNode-&gt;splitValue - a[dim]) / d[dim];
+        <span class="hljs-comment">// Test if line segment straddles splitting plane</span>
+        <span class="hljs-keyword">if</span> (<span class="hljs-number">0.0f</span> &lt;= t &amp;&amp; t &lt; tmax) {
+            <span class="hljs-comment">// Yes, traverse near side first, then far side</span>
+            <span class="hljs-built_in">VisitNodes</span>(pNode-&gt;child[first], a, d, t);
+            <span class="hljs-built_in">VisitNodes</span>(pNode-&gt;child[first ∧ <span class="hljs-number">1</span>], a + t * d, d, tmax - t);
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-comment">// No, so just traverse near side</span>
+            <span class="hljs-built_in">VisitNodes</span>(pNode-&gt;child[first], a, d, tmax);
+        }
+    }
+}
+</code></pre></div>
+<h2 id="uniform-grid-intersection-test">Uniform Grid Intersection Test</h2>
+<p>The traversal method used must enforce 6-connectivity of the cells visited along the line. Cells in 3D are said to be 6-connected if they share faces only with other cells. If cells are also allowed to share edges, they are considered 18 connected. A cell is 26-connected if it can share a face, edge, or vertex with another cell.</p>
+<p><img src="/assets/images/2022-04-10-spatial-partitioning/uniform-grid-intersection-test.png" alt="Cell connectivity for a 2D line. (a) An 8-connected line. (b) A 4-connected line. In 3D, the corresponding lines would be 26-connected and 6-connected, respectively." loading="lazy"></p>
+<p>Cell connectivity for a 2D line. (a) An 8-connected line. (b) A 4-connectedline. In 3D, the corresponding lines would be 26-connected and 6-connected, respectively.</p>
+<h1 id="sort-and-sweep-methods">Sort and Sweep Methods</h1>
+<p>A drawback of inserting objects into the fixed spatial subdivisions that grids and octrees represent is having to deal with the added complications of objects straddling multiple partitions. An alternative approach is to instead maintain the objects in some sort of sorted spatial ordering. One way of spatially sorting the objects is the sort and sweep method.</p>
+<h2 id="sorted-linked-list-implementation">Sorted Linked-list Implementation</h2>
+<p>To maintain the axis-sorted lists of projection interval extents, two types of structures are required: one that is the linked-list element corresponding to the minimum or maximum interval values and another one to link the two entries.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-keyword">struct</span> <span class="hljs-title class_">AABB</span> {
+    Elem min; <span class="hljs-comment">// Element containing the three minimum interval values</span>
+    Elem max; <span class="hljs-comment">// Element containing the three maximum interval values</span>
+    Object *pObj; <span class="hljs-comment">// Pointer to the actual object contained in the AABB</span>
+};
+
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">Elem</span> {
+    Elem *pLeft[<span class="hljs-number">3</span>]; <span class="hljs-comment">// Pointers to the previous linked list element (one for each axis)</span>
+    Elem *pRight[<span class="hljs-number">3</span>]; <span class="hljs-comment">// Pointers to the next linked list element (one for each axis)</span>
+    <span class="hljs-type">float</span> value[<span class="hljs-number">3</span>]; <span class="hljs-comment">// All min or all max coordinate values (one for each axis)</span>
+    <span class="hljs-type">int</span> minmax:<span class="hljs-number">1</span>; <span class="hljs-comment">// All min values or all max values?</span>
+};
+</code></pre></div>
+<h1 id="cells-and-portals">Cells and Portals</h1>
+<p>This method was developed for rendering architectural walkthrough systems. The cells-and-portals method exploits the occluded nature of these scenes to reduce the amount of geometry that has to be rendered. The method proceeds by dividing the world into regions (cells) and the boundaries that connect them (portals). Rooms in the scene would correspond to cells, and doorways and windows to portals.</p>
+<p><img src="/assets/images/2022-04-10-spatial-partitioning/cells-and-portals.png" alt="A simple portalized world with five cells (numbered) and five portals (dashed). The shaded region indicates what can be seen from a given viewpoint. Thus, here only cells 2, 3, and 5 must be rendered." loading="lazy"></p>
+<p>A simple portalized world with five cells (numbered) and five portals (dashed). The shaded region indicates what can be seen from a given viewpoint. Thus, here only cells 2, 3, and 5 must be rendered.</p>
+<p>Rendering a scene partitioned into cells and portals starts with drawing the geometry for the cell containing the camera. After this cell has been rendered, the rendering function is called recursively for adjoining cells whose portals are visible to the camera. During recursion, new portals encountered are clipped against the current portal, narrowing the view into the scene. Recursion stops when either the clipped portal becomes empty, or when no unvisited neighboring cells are available.</p>
+<p>The following pseudocode illustrates an implementation of this rendering procedure.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-built_in">RenderCell</span>(ClipRegion r, Cell *c) {
+    <span class="hljs-comment">// If the cell has not already been visited this frame...</span>
+    <span class="hljs-keyword">if</span> (c-&gt;lastFrameVisited != currentFrameNumber) {
+        <span class="hljs-comment">// ...timestamp it to make sure it is not visited several</span>
+        <span class="hljs-comment">// times due to multiple traversal paths through the cells c-&gt;lastFrameVisited = currentFrameNumber;</span>
+        <span class="hljs-comment">// Recursively visit all connected cells with visible portals</span>
+        <span class="hljs-keyword">for</span> (Portal *pl = c-&gt;pPortalList; pl != <span class="hljs-literal">NULL</span>; pl = pl-&gt;pNextPortal) {
+            <span class="hljs-comment">// Clip the portal region against the current clipping region</span>
+            ClipRegion visiblePart = <span class="hljs-built_in">ProjectAndIntersectRegion</span>(r, pl-&gt;boundary);
+            <span class="hljs-comment">// If portal is not completely clipped its contents must be partially</span>
+            <span class="hljs-comment">// visible, so recursively render other side through the reduced portal</span>
+            <span class="hljs-keyword">if</span> (!<span class="hljs-built_in">EmptyRegion</span>(visiblePart))
+                <span class="hljs-built_in">RenderCell</span>(visiblePart, pl-&gt;pAdjoiningCell);
+        }
+
+        <span class="hljs-comment">// Now render all polygons (done last, for back-to-front rendering)</span>
+        <span class="hljs-keyword">for</span> (Polygon *p = c.pPolygonList; p != <span class="hljs-literal">NULL</span>; p = p-&gt;pNextPolygon)
+            <span class="hljs-built_in">RenderPolygon</span>(p);
+    }
+}
+</code></pre></div>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E/">#游戏引擎</a><a class="tag-inline" href="/tags/%E7%A2%B0%E6%92%9E%E6%A3%80%E6%B5%8B/">#碰撞检测</a><a class="tag-inline" href="/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/">#读书笔记</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2022/04/06/reading/realtime-collision-detection/2022-04-06-bounding-volume-hierarchies/"><span class="pager-dir">← 上一篇</span><span class="pager-title">Bounding Volume Hierarchies</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2022/04/11/reading/realtime-collision-detection/2022-04-11-a-math-and-geometry-primer/"><span class="pager-dir">下一篇 →</span><span class="pager-title">A Math and Geometry Primer</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2022/04/13/reading/realtime-collision-detection/2022-04-13-convexity-based-methods/">
+          <span class="related-date">2022.04.13</span>
+          <span class="related-title">Convexity-based Methods</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/04/13/reading/realtime-collision-detection/2022-04-13-bsp-tree-hierarchies/">
+          <span class="related-date">2022.04.13</span>
+          <span class="related-title">BSP Tree Hierarchies</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/04/14/reading/realtime-collision-detection/2022-04-14-geometrical-robustness/">
+          <span class="related-date">2022.04.14</span>
+          <span class="related-title">Geometrical Robustness</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/04/05/reading/realtime-collision-detection/2022-04-05-basic-primitive-tests/">
+          <span class="related-date">2022.04.05</span>
+          <span class="related-title">Basic Primitive Tests</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/03/26/reading/realtime-collision-detection/2022-03-26-bounding-volumes/">
+          <span class="related-date">2022.03.26</span>
+          <span class="related-title">Bounding Volumes</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/04/11/reading/realtime-collision-detection/2022-04-11-a-math-and-geometry-primer/">
+          <span class="related-date">2022.04.11</span>
+          <span class="related-title">A Math and Geometry Primer</span>
+          <span class="related-cat"></span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2022/04/08/reading/realtime-collision-detection/2022-04-10-spatial-partitioning/" data-page-id="2022/04/08/reading/realtime-collision-detection/2022-04-10-spatial-partitioning/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 28</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#uniform-grids">Uniform Grids</a></li>
+<li class="toc-item toc-depth-1"><a href="#cell-size-issues">Cell Size Issues</a></li>
+<li class="toc-item toc-depth-1"><a href="#grids-as-arrays-of-linked-lists">Grids as Arrays of Linked Lists</a></li>
+<li class="toc-item toc-depth-1"><a href="#hashed-storage-and-infinite-grids">Hashed Storage and Infinite Grids</a></li>
+<li class="toc-item toc-depth-1"><a href="#storing-static-data">Storing Static Data</a></li>
+<li class="toc-item toc-depth-1"><a href="#implicit-grids">Implicit Grids</a></li>
+<li class="toc-item toc-depth-1"><a href="#uniform-grid-object-object-test">Uniform Grid Object-Object Test</a></li>
+<li class="toc-item toc-depth-2"><a href="#one-test-at-a-time">One Test at a Time</a></li>
+<li class="toc-item toc-depth-2"><a href="#all-tests-at-a-time">All Tests at a Time</a></li>
+<li class="toc-item toc-depth-0"><a href="#hierarchical-grids">Hierarchical Grids</a></li>
+<li class="toc-item toc-depth-1"><a href="#basic-hgrid-implementation">Basic Hgrid Implementation</a></li>
+<li class="toc-item toc-depth-2"><a href="#adding-an-object">Adding an Object</a></li>
+<li class="toc-item toc-depth-2"><a href="#removing-an-object">Removing an Object</a></li>
+<li class="toc-item toc-depth-2"><a href="#checking-an-object-for-collision">Checking an Object for Collision</a></li>
+<li class="toc-item toc-depth-0"><a href="#trees">Trees</a></li>
+<li class="toc-item toc-depth-1"><a href="#octrees-and-quadtrees">Octrees (and Quadtrees)</a></li>
+<li class="toc-item toc-depth-2"><a href="#octree-object-assignment">Octree Object Assignment</a></li>
+<li class="toc-item toc-depth-2"><a href="#octree-object-insertion">Octree Object Insertion</a></li>
+<li class="toc-item toc-depth-2"><a href="#octree-object-collision-test">Octree Object Collision Test</a></li>
+<li class="toc-item toc-depth-2"><a href="#loose-octrees">Loose Octrees</a></li>
+<li class="toc-item toc-depth-0"><a href="#k-d-trees">*k*-d Trees</a></li>
+<li class="toc-item toc-depth-1"><a href="#hybrid-schemes">Hybrid Schemes</a></li>
+<li class="toc-item toc-depth-0"><a href="#ray-and-directed-line-segment-traversals">Ray and Directed Line Segment Traversals</a></li>
+<li class="toc-item toc-depth-1"><a href="#k-d-tree-intersection-test">k-d Tree Intersection Test</a></li>
+<li class="toc-item toc-depth-1"><a href="#uniform-grid-intersection-test">Uniform Grid Intersection Test</a></li>
+<li class="toc-item toc-depth-0"><a href="#sort-and-sweep-methods">Sort and Sweep Methods</a></li>
+<li class="toc-item toc-depth-1"><a href="#sorted-linked-list-implementation">Sorted Linked-list Implementation</a></li>
+<li class="toc-item toc-depth-0"><a href="#cells-and-portals">Cells and Portals</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

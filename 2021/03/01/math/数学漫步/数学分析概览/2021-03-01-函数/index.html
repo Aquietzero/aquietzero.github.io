@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>函数 — NullSpace</title>
+  <meta name="description" content="设给定两变量 x 及 y，其变动区域为 \mathcal{X} 及 \mathcal{Y}，假定根据问题的条件，变量 x 可以不受任何限制地取区域 \mathcal{X} 内的任意数值，那么，如果依某一法则或者规律，对于 \mathcal{X} 中的每一 x 值总有一个确定的数值 y（在 \mathcal{Y} 内）和它对应，则变量 y 就称为变量 x（在它的变动区域 \mathcal{X} 内）…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2021/03/01/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2021-03-01-%E5%87%BD%E6%95%B0/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="函数 — NullSpace" />
+  <meta property="og:description" content="设给定两变量 x 及 y，其变动区域为 \mathcal{X} 及 \mathcal{Y}，假定根据问题的条件，变量 x 可以不受任何限制地取区域 \mathcal{X} 内的任意数值，那么，如果依某一法则或者规律，对于 \mathcal{X} 中的每一 x 值总有一个确定的数值 y（在 \mathcal{Y} 内）和它对应，则变量 y 就称为变量 x（在它的变动区域 \mathcal{X} 内）…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2021/03/01/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2021-03-01-%E5%87%BD%E6%95%B0/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Math/">Math</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2021-03-01T00:00:00.000Z">2021.03.01</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.4k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 4 分钟</span>
+      </div>
+      <h1 class="article-title">函数</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>设给定两变量 <span class="math-inline">$x$</span> 及 <span class="math-inline">$y$</span>，其变动区域为 <span class="math-inline">$\mathcal{X}$</span> 及 <span class="math-inline">$\mathcal{Y}$</span>，假定根据问题的条件，变量 <span class="math-inline">$x$</span> 可以不受任何限制地取区域 <span class="math-inline">$\mathcal{X}$</span> 内的任意数值，那么，如果依某一法则或者规律，对于 <span class="math-inline">$\mathcal{X}$</span> 中的每一 <span class="math-inline">$x$</span> 值总有一个确定的数值 <span class="math-inline">$y$</span>（在 <span class="math-inline">$\mathcal{Y}$</span> 内）和它对应，则变量 <span class="math-inline">$y$</span> 就称为变量 <span class="math-inline">$x$</span>（在它的变动区域 <span class="math-inline">$\mathcal{X}$</span> 内）的函数。记作</p>
+<div class="math-display">$$
+y = f(x), x \in \mathcal{X}, y \in \mathcal{Y}
+$$</div>
+<p>其中 <span class="math-inline">$x$</span> 称为<strong>自变量</strong>，<span class="math-inline">$y$</span> 称为因<strong>变量</strong>，<span class="math-inline">$\mathcal{X}$</span> 称为<strong>定义域</strong>，<span class="math-inline">$\mathcal{Y}$</span> 称为<strong>值域</strong>。（当然，还会有很多其他表示方式，比如 <span class="math-inline">$f: \mathcal{X} \to \mathcal{Y}$</span>，<span class="math-inline">$y = y(x)$</span> 等等）</p>
+<aside class="editorial-aside"><p>💡 值得注意的是，可以通过朴素的集合论对函数进行更基础的定义，函数实际上是描述量之间的关系，对于给定的定义域以及值域，可以看成两个量（比如就 <span class="math-inline">$x$</span> 和 <span class="math-inline">$y$</span>）各自的取值范围（<span class="math-inline">$\mathcal{X}$</span> 与 <span class="math-inline">$\mathcal{Y}$</span>），而函数则是所有可能关系的子集，即 <span class="math-inline">$f \subset \mathcal{X} \times \mathcal{Y}$</span>。</p>
+</aside>
+<p><img src="/assets/images/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/%E5%87%BD%E6%95%B0/%E5%87%BD%E6%95%B0%E6%A6%82%E5%BF%B5.png" alt="" loading="lazy"></p>
+<h1 id="初等函数">初等函数</h1>
+<h2 id="有理整函数及分式函数">有理整函数及分式函数</h2>
+<p>表示为 <span class="math-inline">$x$</span> 的多项式的函数</p>
+<div class="math-display">$$
+y = a_0 x^n + a_1 x^{n-1} + \cdots + a_n = \sum_{i = 0}^n a_i x^{n-i}, \  (a_i \in \mathbb{R}) 
+$$</div>
+<p>称为<strong>有理整函数</strong>，而两个这样的多项式之比</p>
+<div class="math-display">$$
+y = \frac{a_0 x^n + a_1 x^{n-1} + \cdots + a_n}{b_0 x^m + b_1 x^{m-1} + \cdots + b_m} = \frac{\sum_{i = 0}^n a_i x^{n-i}}{\sum_{j = 0}^m b_j x^{m-j}}, (a_i, b_i \in \mathbb{R}) 
+$$</div>
+<p>称为<strong>有理分式函数</strong>。</p>
+<h2 id="幂函数">幂函数</h2>
+<p>形如</p>
+<div class="math-display">$$
+y = x^\mu, (\mu \in \mathbb{R})
+$$</div>
+<p>的函数称为幂函数。当 <span class="math-inline">$\mu$</span>  为整数时便为有<strong>理整函数</strong>。<span class="math-inline">$\mu$</span> 为分数时变得<strong>根数</strong>，比如</p>
+<div class="math-display">$$
+y = x^{\frac{1}{m}} = \sqrt[m]x, m \in \mathbb{N}
+$$</div>
+<p>对于幂函数来说，定义域取决于 <span class="math-inline">$\mu$</span>，如果 <span class="math-inline">$\mu$</span> 为偶数，则定义域只能是非负数。</p>
+<h2 id="指数函数">指数函数</h2>
+<p>形如</p>
+<div class="math-display">$$
+y = a^x, x \in \mathbb{R}
+$$</div>
+<p>的函数为指数函数。</p>
+<h2 id="对数函数">对数函数</h2>
+<p>形如</p>
+<div class="math-display">$$
+y = \log_a x, a &gt; 0, x &gt; 0
+$$</div>
+<p>的函数为指数函数。</p>
+<h2 id="三角函数">三角函数</h2>
+<div class="math-display">$$
+\begin{aligned}
+y &amp;= \sin x, \ x \in \mathbb{R} \\
+y &amp;= \cos x, \ x \in \mathbb{R} \\
+y &amp;= \tan x, \ x \neq k\pi + \pi/2, k \in \mathbb{Z} \\
+y &amp;= \sec x, \ x \neq k\pi + \pi/2, k \in \mathbb{Z} \\
+y &amp;= \cot x, \ x \neq k\pi, k \in \mathbb{Z} \\
+y &amp;= \csc x, \ x \neq k\pi, k \in \mathbb{Z}
+\end{aligned}
+$$</div>
+<h2 id="双曲函数">双曲函数</h2>
+<p>双曲函数定义如下</p>
+<div class="math-display">$$
+\begin{aligned}
+\sinh x &amp;= \frac{e^x - e^{-x}}{2}, \\
+\cosh x &amp;= \frac{e^x + e^{-x}}{2}, \\
+\tanh x &amp;= \frac{\sinh x}{\cosh x} = \frac{e^x - e^{-x}}{e^x + e^{-x}}, \\
+\coth x &amp;= \frac{\cosh x}{\sinh x} = \frac{e^x + e^{-x}}{e^x - e^{-x}}, 
+\end{aligned}
+$$</div>
+<p>从上到下分别为<strong>双曲正弦</strong>，<strong>双曲余弦</strong>，<strong>双曲正切</strong>以及<strong>双曲余切</strong>。它们对于 <span class="math-inline">$x \in \mathbb{R}$</span> 有意义，除了 <span class="math-inline">$\coth x$</span> 在 <span class="math-inline">$x = 0$</span> 的时候没定义。</p>
+<h2 id="反三角函数">反三角函数</h2>
+<div class="math-display">$$
+\begin{aligned}
+y &amp;= \arcsin x \\
+y &amp;= \arccos x \\
+y &amp;= \arctan x \\
+y &amp;= \text{arccot} x
+\end{aligned}
+$$</div>
+<p>对于 <span class="math-inline">$y = \arcsin x$</span> 来说，<span class="math-inline">$x \in [-1, 1]$</span> 内有定义，并且是多值的，因为 <span class="math-inline">$y$</span> 延纵轴方向周期性波动，所以称 <span class="math-inline">$y \in [-\frac{\pi}{2}, \frac{\pi}{2}]$</span> 为<strong>主值</strong>。</p>
+<h1 id="反函数">反函数</h1>
+<p>假定在某一区域 <span class="math-inline">$\mathcal{X}$</span> 内给定函数 <span class="math-inline">$y = f(x)$</span>，并设当 <span class="math-inline">$x$</span> 在区域 <span class="math-inline">$\mathcal{X}$</span> 内变动的时候，一切函数值所成的集合为 <span class="math-inline">$\mathcal{Y}$</span>（即为满射）。在区域 <span class="math-inline">$\mathcal{Y}$</span> 内选取任一数值 <span class="math-inline">$y = y_0$</span>，则在区域 <span class="math-inline">$\mathcal{X}$</span> 内必能求出数值 <span class="math-inline">$x = x_0$</span>，使得函数在 <span class="math-inline">$x_0$</span> 所取的数值就是 <span class="math-inline">$y_0$</span>，即</p>
+<div class="math-display">$$
+f(x_0) = y_0
+$$</div>
+<p>像这样的数值 <span class="math-inline">$x_0$</span> 可能出现很多个，因此，<span class="math-inline">$\mathcal{Y}$</span> 内的任一数值 <span class="math-inline">$y$</span> 将与一个或几个 <span class="math-inline">$x$</span> 的数值相对应，由此对应地确定在区域 <span class="math-inline">$\mathcal{Y}$</span> 内的单值或多值函数 <span class="math-inline">$x = g(y)$</span>，它就称为函数 <span class="math-inline">$y = f(x)$</span> 的<strong>反函数</strong>。</p>
+<h2 id="存在条件">存在条件</h2>
+<p>设函数 <span class="math-inline">$y = f(x)$</span> 是在某一区间 <span class="math-inline">$\mathcal{X}$</span> 内定义的，它连续而且单调增大（或减小），则在对应的函数值所成的区间 <span class="math-inline">$\mathcal{Y}$</span> 内必存在单值的反函数 <span class="math-inline">$x = g(y)$</span>，也是连续而且单调增大（或减小）。</p>
+<h1 id="函数的极限">函数的极限</h1>
+<p>考察数集 <span class="math-inline">$\mathcal{X} = \{x\}$</span>，以点 <span class="math-inline">$a$</span> 为中心点的开区间 <span class="math-inline">$(a - \delta, a + \delta)$</span> 称为点 <span class="math-inline">$a$</span> 的<strong>邻域</strong>。如果在点 <span class="math-inline">$a$</span> 的任一邻域内包含 <span class="math-inline">$\mathcal{X}$</span> 中异于 <span class="math-inline">$a$</span> 的 <span class="math-inline">$x$</span> 值，则点 <span class="math-inline">$a$</span> 为数集 <span class="math-inline">$\mathcal{X}$</span> 的<strong>聚点</strong>。<strong>点 <span class="math-inline">$a$</span> 不一定需要在 <span class="math-inline">$\mathcal{X}$</span> 里</strong>。</p>
+<p><img src="/assets/images/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/%E5%87%BD%E6%95%B0/%E5%87%BD%E6%95%B0%E7%9A%84%E6%9E%81%E9%99%90.png" alt="" loading="lazy"></p>
+<p>设在区域 <span class="math-inline">$\mathcal{X}$</span> 内给定函数 <span class="math-inline">$f(x)$</span>，且 <span class="math-inline">$a$</span> 是 <span class="math-inline">$\mathcal{X}$</span> 的聚点。这函数在 <span class="math-inline">$x$</span> 接近于 <span class="math-inline">$a$</span> 的性态是值得注意的。若对于任一数 <span class="math-inline">$\varepsilon &gt; 0$</span>，能求出数 <span class="math-inline">$\delta &gt; 0$</span>，只需 <span class="math-inline">$|x - a| &lt; \delta$</span>， 能使</p>
+<div class="math-display">$$
+|f(x) - A| &lt; \varepsilon
+$$</div>
+<p>则称当 <span class="math-inline">$x$</span> 趋于 <span class="math-inline">$a$</span> 时（或在 <span class="math-inline">$a$</span> 点处）函数 <span class="math-inline">$f(x)$</span> 以数 <span class="math-inline">$A$</span> 为<strong>极限</strong>。记为</p>
+<div class="math-display">$$
+\lim_{x \to a} f(x) = A
+$$</div>
+<p><img src="/assets/images/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/%E5%87%BD%E6%95%B0/%E5%87%BD%E6%95%B0%E7%9A%84%E6%9E%81%E9%99%902.png" alt="" loading="lazy"></p>
+<h2 id="左右极限">左右极限</h2>
+<p>设 <span class="math-inline">$\mathcal{X}$</span> 是这样的一种区域，仅在 <span class="math-inline">$a$</span> 的右边任意近处，能找出 <span class="math-inline">$\mathcal{X}$</span> 内的异于 <span class="math-inline">$a$</span> 的 <span class="math-inline">$x$</span> 数值（这种情况下点 <span class="math-inline">$a$</span> 称为 <span class="math-inline">$\mathcal{X}$</span> 的右聚点），则可以把函数极限的定义特殊化，使仅限于 <span class="math-inline">$x &gt; a$</span> 的数值。在这种场合，如果函数的极限存在，就称为当 <span class="math-inline">$x$</span> 从右边趋向于 <span class="math-inline">$a$</span> 时函数 <span class="math-inline">$f(x)$</span> 的极限，或简称<strong>右极限</strong>，并记作</p>
+<div class="math-display">$$
+\lim_{x \to a+0} f(x) 
+$$</div>
+<p>同理可以定义左极限，记为</p>
+<div class="math-display">$$
+\lim_{x \to a-0} f(x) 
+$$</div>
+<aside class="editorial-aside"><p>💡 整序变量的极限，就是特殊的函数极限</p>
+</aside>
+<h2 id="一些重要的极限">一些重要的极限</h2>
+<p>三角函数相关</p>
+<div class="math-display">$$
+\lim_{x \to 0} \frac{\sin x}{x} = 1
+$$</div>
+<p>数 <span class="math-inline">$e$</span> 相关</p>
+<div class="math-display">$$
+\lim_{x \to \infty} (1 + \frac{1}{x})^x = e
+$$</div>
+<p>令 <span class="math-inline">$x = 1/a$</span>，有</p>
+<div class="math-display">$$
+\lim_{a \to 0} (1 + a)^{\frac{1}{a}} = e
+$$</div>
+<h2 id="存在条件布尔查诺-柯西的一般判定法">存在条件（布尔查诺 - 柯西的一般判定法）</h2>
+<p>函数 <span class="math-inline">$f(x)$</span> 当 <span class="math-inline">$x$</span> 趋于 <span class="math-inline">$a$</span> 时有一有限极限的必要且充分条件是，对于任一数 <span class="math-inline">$\varepsilon &gt; 0$</span> 必存在 <span class="math-inline">$\delta &gt; 0$</span>。只需 <span class="math-inline">$|x - a| &lt; \delta,\  |x&#39; - a| &lt; \delta$</span>，就能成立不等式 <span class="math-inline">$|f(x) - f(x&#39;)| &lt; \varepsilon$</span>。</p>
+<h2 id="无穷小及无穷大的阶">无穷小及无穷大的阶</h2>
+<p>有两无穷小量 <span class="math-inline">$\alpha$</span> 和 <span class="math-inline">$\beta$</span></p>
+<ul>
+<li>若比式 <span class="math-inline">$\beta / \alpha$</span> 有一异于零的有限极限，则无穷小 <span class="math-inline">$\alpha$</span> 与 <span class="math-inline">$\beta$</span> 称为<strong>同阶</strong>的。</li>
+<li>若比式 <span class="math-inline">$\beta / \alpha \to 0$</span>，则无穷小 <span class="math-inline">$\beta$</span> 称为是比 <span class="math-inline">$\alpha$</span> <strong>高阶</strong>的无穷小，而无穷小 <span class="math-inline">$\alpha$</span> 为比 <span class="math-inline">$\beta$</span> <strong>低阶</strong>的无穷小。若无穷小 <span class="math-inline">$\beta$</span> 比无穷小 <span class="math-inline">$\alpha$</span> 更高阶，则记为 <span class="math-inline">$\beta = o(\alpha)$</span>。</li>
+<li>若 <span class="math-inline">$\beta$</span> 与 <span class="math-inline">$\alpha^k(k &gt; 0)$</span> 是<strong>同阶无穷小</strong>，即若比式 <span class="math-inline">$\beta / \alpha^k$</span> 有异于零的有限极限，则称无穷小 <span class="math-inline">$\beta$</span> 为关于基本无穷小 <span class="math-inline">$\alpha$</span> 的 <strong><span class="math-inline">$k$</span> 阶无穷小量</strong>。</li>
+<li>无穷小 <span class="math-inline">$\alpha$</span> 与 <span class="math-inline">$\beta$</span> 称为<strong>等价无穷小</strong>（记为 <span class="math-inline">$\alpha \sim \beta$</span>），若它们的差 <span class="math-inline">$\gamma = \beta - \alpha$</span> 是比 <span class="math-inline">$\alpha$</span> 及 <span class="math-inline">$\beta$</span> 中的任何一个更高阶的无穷小，即 <span class="math-inline">$\gamma  = o(\alpha)$</span>  及 <span class="math-inline">$\gamma = o(\beta)$</span>。</li>
+</ul>
+<p>使两个无穷小 <span class="math-inline">$\alpha$</span> 与 <span class="math-inline">$\beta$</span> 成为等价的，充要条件是</p>
+<div class="math-display">$$
+\lim \frac{\beta}{\alpha} = 1
+$$</div>
+<aside class="editorial-aside"><p>💡 等价无穷小的重要应用是，在进行一些复杂的近似计算时候，可以将一些繁琐的无穷小换成与它们等价的无穷小。</p>
+</aside>
+<p><strong>主部的分出</strong> 若选定 <span class="math-inline">$\alpha$</span> 为基本无穷小，则形如 <span class="math-inline">$c \cdot \alpha^k$</span> 的量自然就认为是<strong>最简单</strong>的无穷小，此处的 <span class="math-inline">$c$</span> 是<strong>非零常系数</strong>，而 <span class="math-inline">$k &gt; 0$</span>，设 <span class="math-inline">$\beta$</span> 是关于 <span class="math-inline">$\alpha$</span> 的 <span class="math-inline">$k$</span> 阶无穷小，即</p>
+<div class="math-display">$$
+\lim \frac{\beta}{\alpha^k} = c
+$$</div>
+<p>则</p>
+<div class="math-display">$$
+\lim \frac{\beta}{c\alpha^k} = 1
+$$</div>
+<p>即 <span class="math-inline">$\beta \sim c\alpha^k$</span>，这个 <span class="math-inline">$c\alpha^k$</span> 就称为 <span class="math-inline">$\beta$</span> 的<strong>主部</strong>。</p>
+<p>将上述论断稍作修改便可得到有关无穷大的阶的相关描述。</p>
+<h1 id="函数的连续与间断">函数的连续与间断</h1>
+<h2 id="连续与间断">连续与间断</h2>
+<p>定义在以 <span class="math-inline">$x_0$</span> 为聚点的某个区域 <span class="math-inline">$\mathcal{X} = \{x\}$</span> 内的函数 <span class="math-inline">$f(x)$</span>，并设 <span class="math-inline">$x_0 \in \mathcal{X}$</span>，于是在这点函数有确定的数值 <span class="math-inline">$f(x_0)$</span>，如果有</p>
+<div class="math-display">$$
+\lim_{x \to x_0} f(x) = f(x_0)
+$$</div>
+<p>则说函数 <span class="math-inline">$f(x)$</span> 当 <span class="math-inline">$x = x_0$</span> 时（或在点 <span class="math-inline">$x = x_0$</span> 处）是<strong>连续</strong>的，如果上式不成立，则说函数 <span class="math-inline">$f(x)$</span> 在 <span class="math-inline">$x = x_0$</span> 处<strong>间断</strong>。<strong>（<span class="math-inline">$x$</span> 甚至不需要在定义域里）</strong></p>
+<p>也可以使用“<span class="math-inline">$\varepsilon - \delta$</span> 语言”定义：函数 <span class="math-inline">$f(x)$</span> 在点 <span class="math-inline">$x_0$</span> 处的连续性的意义可以归结为，对于任意的 <span class="math-inline">$\varepsilon &gt; 0$</span>，必能求出 <span class="math-inline">$\delta &gt; 0$</span>，使得由</p>
+<div class="math-display">$$
+|x - x_0| &lt; \delta \implies |f(x) - f(x_0)| &lt; \varepsilon
+$$</div>
+<p><strong>如果函数在 <span class="math-inline">$\mathcal{X}$</span> 内的每一点都是连续的，就说函数在区间 <span class="math-inline">$\mathcal{X}$</span> 内是连续的。</strong></p>
+<ul>
+<li>所有初等函数都是连续的。</li>
+<li>连续函数的算术运算也都是连续的。</li>
+<li>连续函数的组合也是连续的。</li>
+</ul>
+<p>单侧连续与单侧极限类似，只需要稍微修改上述定义即可。</p>
+<div class="math-display">$$
+\begin{aligned}
+\lim_{x \to x_0 + 0} f(x) &amp;= f(x_0) \\
+\lim_{x \to x_0 - 0} f(x) &amp;= f(x_0) \\
+\end{aligned}
+$$</div>
+<h2 id="间断点的分类">间断点的分类</h2>
+<p>如果在某点 <span class="math-inline">$x = x_0$</span> 单侧极限存在，即 <span class="math-inline">$\lim_{x \to x_0} f(x)$</span> 存在，但是不等于 <span class="math-inline">$f(x_0)$</span>，这种间断称为<strong>普通间断</strong>或<strong>第一类间断</strong>。如果极限 <span class="math-inline">$\lim_{x \to x_0} f(x)$</span> 不存在，则称为<strong>第二类间断</strong>。</p>
+<hr>
+<p>狄利克雷函数</p>
+<div class="math-display">$$
+\chi(x) = 1,\  x 是有理数 \\
+\chi(x) = 0,\  x 是无理数
+$$</div>
+<p>因为在有理点的任意近处总有无理点，反过来也是如此，所以不论 <span class="math-inline">$x_0$</span> 是区间 <span class="math-inline">$(-\infty, +\infty)$</span> 内怎样的点，当 <span class="math-inline">$x \to x_0$</span>  时 <span class="math-inline">$\chi(x)$</span> 没有极限存在，因为函数再任一点处有第二类的两方间断。</p>
+<hr>
+<h2 id="单调函数的连续性及间断">单调函数的连续性及间断</h2>
+<p>单调增（减）函数 <span class="math-inline">$f(x)$</span> 在 <span class="math-inline">$\mathcal{X}$</span> 内若有间断，只能有第一种间断，即跃度。</p>
+<p>若在区间 <span class="math-inline">$\mathcal{X}$</span> 内为单调增大（减少）的函数 <span class="math-inline">$f(x)$</span> 的数值都包含在区间 <span class="math-inline">$\mathcal{Y}$</span> 内，且把它全部填满（即满射），则这函数在 <span class="math-inline">$\mathcal{X}$</span> 内是连续的。</p>
+<h1 id="连续函数的性质">连续函数的性质</h1>
+<h2 id="零值定理">零值定理</h2>
+<p><strong>布尔查诺 - 柯西第一定理</strong> 设函数 <span class="math-inline">$f(x)$</span> 是在闭区间 <span class="math-inline">$[a, b]$</span> 内定义着并且连续的，又在这区间的两端点处取得异号的数值，则在 <span class="math-inline">$a$</span> 与 <span class="math-inline">$b$</span> 之间必能求出一点 <span class="math-inline">$c$</span>，在这点处函数为零。</p>
+<h2 id="介值定理">介值定理</h2>
+<p><strong>布尔查诺 - 柯西第二定理</strong> 设函数 <span class="math-inline">$f(x)$</span> 是在某一区间 <span class="math-inline">$\mathcal{X}$</span>（闭的或不闭的，有限的甚至无穷的都可以）内定义着并且连续的，若在这区间内的两点 <span class="math-inline">$x = a$</span> 及 <span class="math-inline">$x = b \ (a &lt; b)$</span> 处函数具有不相等的数值 <span class="math-inline">$f(a) = A$</span> 以及 <span class="math-inline">$f(b) = B$</span>，则对于 <span class="math-inline">$A$</span> 与 <span class="math-inline">$B$</span> 之间的任意数 <span class="math-inline">$C$</span> 必能求出 <span class="math-inline">$a$</span> 与 <span class="math-inline">$b$</span> 之间的点 <span class="math-inline">$x = c$</span>，使得 <span class="math-inline">$f(c) = C$</span>。</p>
+<h2 id="闭区间有界性">闭区间有界性</h2>
+<p><strong>魏尔斯特拉斯第一定理</strong> 若函数 <span class="math-inline">$f(x)$</span> 是在闭区间 <span class="math-inline">$[a, b]$</span> 内定义并且是连续的，则它必是有界的，即必存在着有限的常数 <span class="math-inline">$m$</span> 以及 <span class="math-inline">$M$</span>，使当 <span class="math-inline">$a \leq x \leq b$</span> 时，有 <span class="math-inline">$m \leq f(x) \leq M$</span>。</p>
+<p><strong>魏尔斯特拉斯第二定理</strong> 若函数 <span class="math-inline">$f(x)$</span> 是在闭区间 <span class="math-inline">$[a, b]$</span> 内定义并且是连续的，则它在这区间内必能达到自己的上确界以及下确界。</p>
+<h1 id="一致连续">一致连续</h1>
+<p>若对于任一数 <span class="math-inline">$\varepsilon &gt; 0$</span> 能求出数 <span class="math-inline">$\delta &gt; 0$</span>，使由 <span class="math-inline">$|x - x_n| &lt; \delta$</span> 就能推出 <span class="math-inline">$|f(x) - f(x_0)| &lt; \varepsilon$</span>，不论点 <span class="math-inline">$x_0$</span> 及 <span class="math-inline">$x$</span> 是在区间 <span class="math-inline">$\mathcal{X}$</span> 内的什么地位，则函数 <span class="math-inline">$f(x)$</span> 称为<strong>在区间 <span class="math-inline">$\mathcal{X}$</span> 内是一致连续的</strong>。</p>
+<p><img src="/assets/images/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/%E5%87%BD%E6%95%B0/%E4%B8%80%E8%87%B4%E8%BF%9E%E7%BB%AD.png" alt="" loading="lazy"></p>
+<aside class="editorial-aside"><p>💡 若函数 <span class="math-inline">$f(x)$</span> 是在某一区间 <span class="math-inline">$\mathcal{X}$</span>（闭的或不闭的，有限的或无穷的）内定义着而且在这区间内的一点 <span class="math-inline">$x_0$</span> 处是连续的，则 <span class="math-inline">$\lim_{x \to x_0} f(x) = f(x_0)$</span>，或对于任一数 <span class="math-inline">$\varepsilon &gt; 0$</span> 必能求出数 <span class="math-inline">$\delta &gt; 0$</span>，使由 <span class="math-inline">$|x - x_0| &lt; \delta$</span> 能推出 <span class="math-inline">$|f(x) - f(x_0)| &lt; \varepsilon$</span>。</p>
+<p>今假定函数 <span class="math-inline">$f(x)$</span> 在全区间 <span class="math-inline">$\mathcal{X}$</span> 内是连续的，即在这区间的每一点 <span class="math-inline">$x_0$</span> 处是连续的，则对于 <span class="math-inline">$\mathcal{X}$</span> 内的任一点 <span class="math-inline">$x_0$</span>，必能依据给定的 <span class="math-inline">$\varepsilon$</span> 而个别地求出符合上述意义的对应的 <span class="math-inline">$\delta$</span>。当 <span class="math-inline">$x_0$</span> 在 <span class="math-inline">$\mathcal{X}$</span> 的范围内变动时，即使 <span class="math-inline">$\varepsilon$</span> 不变动，数 <span class="math-inline">$\delta$</span> 一般地说也是要变动的。<strong>换句话说，数 <span class="math-inline">$\delta$</span> 一般不仅依赖于 <span class="math-inline">$\varepsilon$</span>，并且亦依赖于 <span class="math-inline">$x_0$</span></strong>。</p>
+<p>若只论及 <span class="math-inline">$x_0$</span> 的有限个数值（当 <span class="math-inline">$\varepsilon$</span> 不变动时），则由有限个与它对应的数 <span class="math-inline">$\delta$</span> 内可以选出最小的一个，而这 <span class="math-inline">$\delta$</span> 显然同时可适用于一切被考察的点 <span class="math-inline">$x_0$</span>。但关于包含在区间 <span class="math-inline">$\mathcal{X}$</span> 的无穷多个数值 <span class="math-inline">$x_0$</span> 却不能这样去推断。<strong>所以对于一致连续来说，对于给定的 <span class="math-inline">$\varepsilon$</span>，存在 <span class="math-inline">$\delta$</span>，能适用于一切的点 <span class="math-inline">$x_0$</span>。也就是说，<span class="math-inline">$\delta$</span> 只与 <span class="math-inline">$\varepsilon$</span> 有关</strong>。</p>
+</aside>
+<h2 id="康托定理">康托定理</h2>
+<p>若函数 <span class="math-inline">$f(x)$</span> 是在闭区间 <span class="math-inline">$[a, b]$</span> 内定义着而且连续，则它在这区间也是一致连续的。</p>
+<p><strong>推论</strong> 设函数 <span class="math-inline">$f(x)$</span> 是在闭区间 <span class="math-inline">$[a, b]$</span> 内定义着而且连续的。则依给定的 <span class="math-inline">$\varepsilon &gt; 0$</span> 能求出这样的 <span class="math-inline">$\delta &gt; 0$</span>，若把区间任意分成长度小于 <span class="math-inline">$\delta$</span> 的部分区间，则在每一个部分区间内函数 <span class="math-inline">$f(x)$</span> 的振幅将小于 <span class="math-inline">$\varepsilon$</span>。</p>
+<h2 id="博雷尔引理">博雷尔引理</h2>
+<p>若<strong>闭区间</strong> <span class="math-inline">$[a, b]$</span> 被一个<strong>开区间</strong>的无穷系 <span class="math-inline">$\Sigma = \{ \sigma \}$</span> 所覆盖，则恒能从 <span class="math-inline">$\Sigma$</span> 里面选出有限子系</p>
+<div class="math-display">$$
+\Sigma^* = \{ \sigma_1, \sigma_2, \dots, \sigma_n\}
+$$</div>
+<p>它同样能覆盖全区间 <span class="math-inline">$[a, b]$</span>。</p>
+<aside class="editorial-aside"><p>💡 若对于区间 <span class="math-inline">$[a, b]$</span> 内的每一点 <span class="math-inline">$x$</span> 必有 <span class="math-inline">$\Sigma$</span> 内的区间 <span class="math-inline">$\sigma$</span> 包含，及 <span class="math-inline">$\forall x \in [a, b], x \in \sigma_i$</span>，其中 <span class="math-inline">$\sigma_i \in \Sigma$</span>，则说 <span class="math-inline">$\Sigma$</span> 覆盖区间 <span class="math-inline">$[a, b]$</span>。</p>
+</aside>
+<p>需要注意的是，基本区间 <span class="math-inline">$[a, b]$</span> 是闭区间以及 <span class="math-inline">$\Sigma$</span> 中的区间 <span class="math-inline">$\sigma$</span> 是开区间这两个假定对于引理的结论的真实性是同等重要的。例如，开区间</p>
+<div class="math-display">$$
+(\frac{1}{2}, \frac{3}{2}),
+(\frac{1}{4}, \frac{3}{4}),
+(\frac{1}{8}, \frac{3}{8}),
+\cdots,
+(\frac{1}{2^n}, \frac{3}{2^n}),
+\cdots
+$$</div>
+<p>的全体覆盖区间 <span class="math-inline">$(0, 1]$</span>，但从中却不能选出具有同样性质的有限子系。又如，闭区间</p>
+<div class="math-display">$$
+[0, \frac{1}{2}],
+[\frac{1}{2}, \frac{3}{4}],
+[\frac{3}{4}, \frac{7}{8}],
+\cdots,
+[\frac{2^n - 1}{2^n}, \frac{2^{n+1} - 1}{2^{n+1}}],
+\cdots,
+[1, 2]
+$$</div>
+<p>能覆盖 <span class="math-inline">$[0, 2]$</span>，但也不能从中选出具有同样性质的有限子系。</p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%95%B0%E5%AD%A6/">#数学</a><a class="tag-inline" href="/tags/%E9%AB%98%E7%AD%89%E6%95%B0%E5%AD%A6/">#高等数学</a><a class="tag-inline" href="/tags/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90/">#数学分析</a><a class="tag-inline" href="/tags/%E6%80%BB%E7%BB%93/">#总结</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2021/02/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2021-02-26-%E5%AE%9E%E6%95%B0/"><span class="pager-dir">← 上一篇</span><span class="pager-title">实数</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2021/03/01/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2021-03-01-%E6%9E%81%E9%99%90/"><span class="pager-dir">下一篇 →</span><span class="pager-title">极限</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2021/06/06/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2021-06-06-%E5%AF%BC%E6%95%B0%E4%B8%8E%E5%BE%AE%E5%88%86/">
+          <span class="related-date">2021.06.06</span>
+          <span class="related-title">导数与微分</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2021/03/04/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/index/">
+          <span class="related-date">2021.03.04</span>
+          <span class="related-title">数学分析概览</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2022/01/23/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2022-01-23-%E5%A4%9A%E5%85%83%E5%87%BD%E6%95%B0/">
+          <span class="related-date">2022.01.23</span>
+          <span class="related-title">多元函数</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2021/03/01/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2021-03-01-%E6%9E%81%E9%99%90/">
+          <span class="related-date">2021.03.01</span>
+          <span class="related-title">极限</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2021/02/26/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2021-02-26-%E5%AE%9E%E6%95%B0/">
+          <span class="related-date">2021.02.26</span>
+          <span class="related-title">实数</span>
+          <span class="related-cat">Math</span>
+        </a>
+        <a class="related-row" href="/2023/01/27/math/2023-01-27-%E5%93%A5%E5%BE%B7%E5%B0%94%E8%AF%81%E6%98%8E/">
+          <span class="related-date">2023.01.27</span>
+          <span class="related-title">哥德尔证明</span>
+          <span class="related-cat">Math</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2021/03/01/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2021-03-01-%E5%87%BD%E6%95%B0/" data-page-id="2021/03/01/math/数学漫步/数学分析概览/2021-03-01-函数/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 26</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#初等函数">初等函数</a></li>
+<li class="toc-item toc-depth-1"><a href="#有理整函数及分式函数">有理整函数及分式函数</a></li>
+<li class="toc-item toc-depth-1"><a href="#幂函数">幂函数</a></li>
+<li class="toc-item toc-depth-1"><a href="#指数函数">指数函数</a></li>
+<li class="toc-item toc-depth-1"><a href="#对数函数">对数函数</a></li>
+<li class="toc-item toc-depth-1"><a href="#三角函数">三角函数</a></li>
+<li class="toc-item toc-depth-1"><a href="#双曲函数">双曲函数</a></li>
+<li class="toc-item toc-depth-1"><a href="#反三角函数">反三角函数</a></li>
+<li class="toc-item toc-depth-0"><a href="#反函数">反函数</a></li>
+<li class="toc-item toc-depth-1"><a href="#存在条件">存在条件</a></li>
+<li class="toc-item toc-depth-0"><a href="#函数的极限">函数的极限</a></li>
+<li class="toc-item toc-depth-1"><a href="#左右极限">左右极限</a></li>
+<li class="toc-item toc-depth-1"><a href="#一些重要的极限">一些重要的极限</a></li>
+<li class="toc-item toc-depth-1"><a href="#存在条件布尔查诺-柯西的一般判定法">存在条件（布尔查诺 - 柯西的一般判定法）</a></li>
+<li class="toc-item toc-depth-1"><a href="#无穷小及无穷大的阶">无穷小及无穷大的阶</a></li>
+<li class="toc-item toc-depth-0"><a href="#函数的连续与间断">函数的连续与间断</a></li>
+<li class="toc-item toc-depth-1"><a href="#连续与间断">连续与间断</a></li>
+<li class="toc-item toc-depth-1"><a href="#间断点的分类">间断点的分类</a></li>
+<li class="toc-item toc-depth-1"><a href="#单调函数的连续性及间断">单调函数的连续性及间断</a></li>
+<li class="toc-item toc-depth-0"><a href="#连续函数的性质">连续函数的性质</a></li>
+<li class="toc-item toc-depth-1"><a href="#零值定理">零值定理</a></li>
+<li class="toc-item toc-depth-1"><a href="#介值定理">介值定理</a></li>
+<li class="toc-item toc-depth-1"><a href="#闭区间有界性">闭区间有界性</a></li>
+<li class="toc-item toc-depth-0"><a href="#一致连续">一致连续</a></li>
+<li class="toc-item toc-depth-1"><a href="#康托定理">康托定理</a></li>
+<li class="toc-item toc-depth-1"><a href="#博雷尔引理">博雷尔引理</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Distributional DQN - Getting the full story — NullSpace</title>
+  <meta name="description" content="Most environments we wish to apply reinforcement learning to involve some amount of randomness or unpredictability , where the rewards we observe for a given state-action pair have some variance. In o…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2023/11/25/reading/deep-reinforcement-learning-in-action/2023-11-25-distributional-dqn/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="Distributional DQN - Getting the full story — NullSpace" />
+  <meta property="og:description" content="Most environments we wish to apply reinforcement learning to involve some amount of randomness or unpredictability , where the rewards we observe for a given state-action pair have some variance. In o…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2023/11/25/reading/deep-reinforcement-learning-in-action/2023-11-25-distributional-dqn/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Reading/">Reading</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2023-11-25T00:00:00.000Z">2023.11.25</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.1k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 5 分钟</span>
+      </div>
+      <h1 class="article-title">Distributional DQN - Getting the full story</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>Most environments we wish to apply reinforcement learning to <em>involve some amount of randomness or unpredictability</em>, where the rewards we observe for a given state-action pair have some variance. In ordinary Q-learning, which we might call <strong>expected-value Q-learning</strong>, we only learn the average of the noisy set of observed rewards. <strong>Distributional Q-learning</strong> seeks to get a more accurate picture of the distribution of observed rewards.</p>
+<p><img src="/assets/images/2023-11-25-distributional-dqn/dqn-vs-distributional-dqn.png" alt="" loading="lazy"></p>
+<h1 id="probability-and-statistics">Probability and statistics</h1>
+<p>The two major camps in probability theory are called <strong>frequentists</strong> and <strong>Bayesians</strong>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Frequentist</th>
+<th>Bayesian</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Probabilities are frequencies of individual outcomes</td>
+<td>Probabilities are degrees of belief</td>
+</tr>
+<tr>
+<td>Computes the probability of the data given a model</td>
+<td>Computes the probability of a model given the data</td>
+</tr>
+<tr>
+<td>Uses hypothesis testing</td>
+<td>Uses parameter estimation or model comparison</td>
+</tr>
+<tr>
+<td>Is computationally easy</td>
+<td>Is (usually) computationally difficult</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="priors-and-posteriors">Priors and posteriors</h2>
+<p>In the Bayesian framework, probabilities represent beliefs, and beliefs are always tentative in situations when new information can become available, so a <strong>prior probability distribution</strong> is just the distribution you start with before receiving some new information. After some new information is received, the updated distribution is now called the <strong>posterior probability distribution</strong>.</p>
+<p>The beliefs are continually updated as a succession of prior distributions to posterior distributions, and this process is generically called <strong>Bayesian inference</strong>.</p>
+<p><img src="/assets/images/2023-11-25-distributional-dqn/bayesian-inference.png" alt="Bayesian inference is the process of starting with a prior distribution, receiving some new information, and using that to update the prior into a new, more informed distribution called the posterior distribution." loading="lazy"></p>
+<p>Bayesian inference is the process of starting with a prior distribution, receiving some new information, and using that to update the prior into a new, more informed distribution called the posterior distribution.</p>
+<h1 id="the-bellman-equation">The Bellman equation</h1>
+<p>The Bellman equation tells us how to update the Q function when rewards are observed.</p>
+<div class="math-display">$$
+Q_\pi(s_t, a_t) \gets r_t + \gamma \cdot V_\pi(s_{t+1})
+$$</div>
+<p>where <span class="math-inline">$V_\pi(s_{t+1}) = \max [Q_\pi(s_{t+1}, a)]$</span>. <em>If we use neural networks to approximate the Q function, we try to minimize the error between the predicted <span class="math-inline">$Q_\pi(s_t, a_t)$</span> on the left side of the Bellman equation and the quantity on the right side by updating the neural network’s parameters.</em></p>
+<h2 id="the-distributional-bellman-equation">The distributional Bellman equation</h2>
+<p>The Bellman equation implicitly assumes that the environment is deterministic and thus that observed rewards are deterministic (i.e. the observed reward will be always the same if you take the same action in the same state). <em>But sometimes some amount of randomness is involved</em>. In this case, we can make the deterministic variable <span class="math-inline">$r_t$</span> into a random variable <span class="math-inline">$R(s_t, a)$</span> that has some underlying probability distribution. If there is randomness in how states evolve into new states, the Q function must be a random variable as well. The original Bellman equation can now be represented as</p>
+<div class="math-display">$$
+Q(s_t, a_t) \gets \mathbb{E}[R(s_t, a)] + \gamma \cdot \mathbb{E}[Q(S_{t+1}, A_{t+1})]
+$$</div>
+<p>If we get rid of the expectation operator, we get a full distributional Bellman equation:</p>
+<div class="math-display">$$
+Z(s_t, a_t) \gets R(s_t, a) + \gamma \cdot Z(S_{t+1}, A_{t+1})
+$$</div>
+<p>Here we use <span class="math-inline">$Z$</span> to denote the distributional Q value function (which will also be referred to as the <strong>value distribution</strong>).</p>
+<h1 id="distributional-q-learning">Distributional Q-learning</h1>
+<h2 id="representing-a-probability-distribution-in-python">Representing a probability distribution in Python</h2>
+<p>A discrete probability distribution over rewards can be represented by two numpy arrays. One numpy array will be the possible outcomes, and the other will be an equal-sized array storing the probabilities for each associated outcome.</p>
+<p>Though <span class="math-inline">$Z(s, a)$</span> should not be restricted by the outcome range, our array have to be limited by a minimum and maximum value.</p>
+<p>In Dist-DQN learning, we use whatever distribution the Dist-DQN returns for the subsequent state, <span class="math-inline">$s_{t+1}$</span>, as a prior distribution, and we update the prior distribution with the single observed reward, <span class="math-inline">$r_t$</span>, such that a little bit of the distribution gets redistributed around the observed <span class="math-inline">$r_t$</span>.</p>
+<p><img src="/assets/images/2023-11-25-distributional-dqn/uniform-distribution-changes.png" alt="This figure shows how a uniform distribution changes with lower or higher values for gamma (the discount factor)" loading="lazy"></p>
+<p>This figure shows how a uniform distribution changes with lower or higher values for gamma (the discount factor)</p>
+<p>Once we have the distribution, we have</p>
+<div class="math-display">$$
+\mathrm{d}z = \frac{v_{\max} - v_{\min}}{N - 1}
+$$</div>
+<p>as the “bar width”, then we can use it to find the closest support element index value by</p>
+<div class="math-display">$$
+b_j = \bigg\lfloor\frac{r - v_{\min}}{\mathrm{d}z}\bigg\rfloor
+$$</div>
+<p>as the “bar index”, where <span class="math-inline">$r$</span> is the reward.</p>
+<p>Once we find the index value of the support element corresponding to the observed reward, we want to redistribute some of the probability mass to that support and the nearby support elements. <em>We will simply take some of the probability mass from the neighbors on the left and right and add it to the element that corresponds to the observed reward.</em></p>
+<p><img src="/assets/images/2023-11-25-distributional-dqn/update-dist.png" alt="The  function redistributes probability from neighbors toward the observed reward value." loading="lazy"></p>
+<div class="code-block" data-lang="python"><div class="code-block-header"><span class="code-lang">python</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">update_dist</span>(<span class="hljs-params">r, support, probs, lim=(<span class="hljs-params">-<span class="hljs-number">10.</span>, <span class="hljs-number">10.</span></span>), gamma=<span class="hljs-number">0.8</span></span>):
+    nsup = probs.<span class="hljs-property">shap</span>e[<span class="hljs-number">0</span>]
+    vmin, vmax = lim[<span class="hljs-number">0</span>], lim[<span class="hljs-number">1</span>]
+    dz = (vmax - vmin) / (nsup - <span class="hljs-number">1.</span>)
+    bj = np.<span class="hljs-title function_ invoke__">round</span>((r - vmin) / dz)
+    bj = <span class="hljs-built_in">int</span>(np.<span class="hljs-title function_ invoke__">clip</span>(bj, <span class="hljs-number">0</span>, nsup - <span class="hljs-number">1</span>))
+    m = probs.<span class="hljs-title function_ invoke__">clone</span>()
+    j = <span class="hljs-number">1</span>
+    <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(bj, <span class="hljs-number">1</span>, -<span class="hljs-number">1</span>):
+        m[i] += np.<span class="hljs-title function_ invoke__">power</span>(gamma, j) * m[i - <span class="hljs-number">1</span>]
+        j += <span class="hljs-number">1</span>
+    j = <span class="hljs-number">1</span>
+    <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(bj, nsup - <span class="hljs-number">1</span>, <span class="hljs-number">1</span>):
+        m[i] += np.<span class="hljs-title function_ invoke__">power</span>(gamma, j) * m[i - <span class="hljs-number">1</span>]
+        j += <span class="hljs-number">1</span>
+    m /= m.<span class="hljs-title function_ invoke__">sum</span>()
+    <span class="hljs-keyword">return</span> m
+</code></pre></div>
+<p><img src="/assets/images/2023-11-25-distributional-dqn/update-dist2.png" alt="" loading="lazy"></p>
+<p>The left graph shows the distribution after a 2 reward is received. The right graph shows the distribution update can actually expressed the 2-modal distribution.</p>
+<h2 id="implementing-the-dist-dqn">Implementing the Dist-DQN</h2>
+<p>In the game Freeway, the Dist-DQN will take a 128-element state vector, pass it through a couple of dense feedforward layers, and then it will use a <code>for</code> loop to multiply the last layer by 3 separate matrices to get 3 separate distribution vectors. (Since in game Freeway there are 3 actions).</p>
+<p>Then we collect these 3 output distributions into a single 3 x 51 matrix and return that as the final output of the Dist-DQN. Thus, we can get the individual action-value distributions for a particular action by indexing a particular row of the output matrix.</p>
+<p><img src="/assets/images/2023-11-25-distributional-dqn/distributional-dqn.png" alt="" loading="lazy"></p>
+<h1 id="summary">Summary</h1>
+<ul>
+<li>The advantages of distributional Q-learning include improved performance and a way to utilize risk-sensitive policies.</li>
+<li>Prioritized replay can speed learning by increasing the proportion of highly informative experiences in the experience replay buffer.</li>
+<li>The Bellman equation gives us a precise way to update a Q function.</li>
+<li>The OpenAI Gym includes alternative environments that produce RAM states, rather than raw video frames. The RAM states are easier to learn since they are usually of much lower dimensionality.</li>
+<li>Random variables are variables that can take on a set of outcomes weighted by an underlying probability distribution.</li>
+<li>The entropy of a probability distribution describes how much information it contains.</li>
+<li>The KL divergence and cross-entropy can be used to measure the loss between two probability distributions.</li>
+<li>The support of a probability distribution is the set of values that have nonzero probability.</li>
+<li>Quantile regression is a way to learn a highly flexible discrete distribution by learning the set of supports rather than the set of probabilities.</li>
+</ul>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">#深度学习</a><a class="tag-inline" href="/tags/%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0/">#强化学习</a><a class="tag-inline" href="/tags/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/">#人工智能</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2023/11/12/reading/deep-reinforcement-learning-in-action/2023-11-12-tackling-more-complex-problems-with-actor-critic-methods/"><span class="pager-dir">← 上一篇</span><span class="pager-title">Tackling more complex problems with actor-critic methods</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2023/11/27/reading/deep-reinforcement-learning-in-action/2023-11-27-alternative-optimization-methods-evolutionary-algorithms/"><span class="pager-dir">下一篇 →</span><span class="pager-title">Alternative optimization methods - Evolutionary algorithms</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2023/10/28/reading/deep-reinforcement-learning-in-action/2023-10-28-introduction/">
+          <span class="related-date">2023.10.28</span>
+          <span class="related-title">Introduction</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/10/28/reading/deep-reinforcement-learning-in-action/index/">
+          <span class="related-date">2023.10.28</span>
+          <span class="related-title">Deep Reinforcement Learning in Action</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/11/27/reading/deep-reinforcement-learning-in-action/2023-11-27-curiosity-driven-exploration/">
+          <span class="related-date">2023.11.27</span>
+          <span class="related-title">Curiosity-driven exploration</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/10/28/reading/deep-reinforcement-learning-in-action/2023-10-28-modeling-reinforcement-learning-problems/">
+          <span class="related-date">2023.10.28</span>
+          <span class="related-title">Modeling reinforcement learning problems: Markov decision processes</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/11/12/reading/deep-reinforcement-learning-in-action/2023-11-12-tackling-more-complex-problems-with-actor-critic-methods/">
+          <span class="related-date">2023.11.12</span>
+          <span class="related-title">Tackling more complex problems with actor-critic methods</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/11/09/reading/deep-reinforcement-learning-in-action/2023-11-09-learning-to-pick-the-best-policy/">
+          <span class="related-date">2023.11.09</span>
+          <span class="related-title">Learning to pick the best policy: Policy gradient methods</span>
+          <span class="related-cat">Reading</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2023/11/25/reading/deep-reinforcement-learning-in-action/2023-11-25-distributional-dqn/" data-page-id="2023/11/25/reading/deep-reinforcement-learning-in-action/2023-11-25-distributional-dqn/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 8</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#probability-and-statistics">Probability and statistics</a></li>
+<li class="toc-item toc-depth-1"><a href="#priors-and-posteriors">Priors and posteriors</a></li>
+<li class="toc-item toc-depth-0"><a href="#the-bellman-equation">The Bellman equation</a></li>
+<li class="toc-item toc-depth-1"><a href="#the-distributional-bellman-equation">The distributional Bellman equation</a></li>
+<li class="toc-item toc-depth-0"><a href="#distributional-q-learning">Distributional Q-learning</a></li>
+<li class="toc-item toc-depth-1"><a href="#representing-a-probability-distribution-in-python">Representing a probability distribution in Python</a></li>
+<li class="toc-item toc-depth-1"><a href="#implementing-the-dist-dqn">Implementing the Dist-DQN</a></li>
+<li class="toc-item toc-depth-0"><a href="#summary">Summary</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

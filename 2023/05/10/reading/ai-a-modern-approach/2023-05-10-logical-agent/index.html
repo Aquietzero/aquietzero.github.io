@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Logical Agents — NullSpace</title>
+  <meta name="description" content="In AI, knowledge-based agents use a process of reasoning over an internal representation of knowledge to decide what actions to take. Knowledge-Based Agents The central component of a knowledge-based…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2023/05/10/reading/ai-a-modern-approach/2023-05-10-logical-agent/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="Logical Agents — NullSpace" />
+  <meta property="og:description" content="In AI, knowledge-based agents use a process of reasoning over an internal representation of knowledge to decide what actions to take. Knowledge-Based Agents The central component of a knowledge-based…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2023/05/10/reading/ai-a-modern-approach/2023-05-10-logical-agent/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Reading/">Reading</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2023-05-10T00:00:00.000Z">2023.05.10</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>4.2k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 17 分钟</span>
+      </div>
+      <h1 class="article-title">Logical Agents</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>In AI, <strong>knowledge-based agents</strong> use a process of <strong>reasoning</strong> over an internal <strong>representation</strong> of knowledge to decide what actions to take.</p>
+<h1 id="knowledge-based-agents">Knowledge-Based Agents</h1>
+<p>The central component of a knowledge-based agent is its <strong>knowledge base</strong>, or <strong>KB</strong>. A knowledge base is a set of <strong>sentences</strong>. Each sentence is expressed in a language called a <strong>knowledge representation language</strong> and represents some assertion about the world. When the sentence is taken as being given without being derived from other sentences, we call it an <strong>axiom</strong>.</p>
+<p><strong>TELL</strong> and <strong>ASK</strong> are two operations that can add new sentences to the knowledge base. Both operations may involve <strong>inference</strong> —— that is, deriving new sentences from old.</p>
+<div class="code-block" data-lang="typescript"><div class="code-block-header"><span class="code-lang">typescript</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-typescript"><span class="hljs-comment">// Knowledge-Based Agent</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">KBAgent</span>(<span class="hljs-params"><span class="hljs-attr">percept</span>: <span class="hljs-title class_">Percept</span></span>): <span class="hljs-title class_">Action</span> {
+    <span class="hljs-keyword">const</span> <span class="hljs-variable constant_">KB</span> <span class="hljs-comment">// a knowledge base</span>
+    <span class="hljs-keyword">const</span> t  <span class="hljs-comment">// a counter, initially 0, indicating time</span>
+
+    <span class="hljs-title function_">TELL</span>(<span class="hljs-variable constant_">KB</span>, <span class="hljs-title class_">MakePerceptSentence</span>(percept, t))
+    <span class="hljs-keyword">const</span> action = <span class="hljs-title function_">ASK</span>(<span class="hljs-variable constant_">KB</span>, <span class="hljs-title class_">MakeActionQuery</span>(t))
+    <span class="hljs-title function_">TELL</span>(<span class="hljs-variable constant_">KB</span>, <span class="hljs-title class_">MakeActionSentence</span>(action, t))
+
+    t = t + <span class="hljs-number">1</span>
+    <span class="hljs-keyword">return</span> action
+}
+</code></pre></div>
+<p>A generic knowledge-based agent. Given a percept, the agent adds the percept to its knowledge base, asks the knowledge base for the best action, and tells the knowledge base that it has in fact taken that action. The agent may initially contain some <strong>background knowledge</strong>.</p>
+<ul>
+<li><strong><code>MAKE-PERCEPT-SENTENCE</code></strong> constructs a sentence asserting that the agent perceived the given percept at the given time.</li>
+<li><strong><code>MAKE-ACTION-QUERY</code></strong> constructs a sentence that asks what action should be done at the current time.</li>
+<li><strong><code>MAKE-ACTION-SENTENCE</code></strong> constructs a sentence asserting that the chosen action was executed.</li>
+<li>The details of the inference mechanisms are hidden inside <strong><code>TELL</code></strong> and <strong><code>ASK</code></strong>.</li>
+</ul>
+<h1 id="the-wumpus-world">The Wumpus World</h1>
+<p>The <strong>wumpus world</strong> is a cave consisting of rooms connected by passageways.</p>
+<p><img src="/assets/images/2023-05-10-logical-agent/wumpus-world.png" alt="A typical wumpus world. The agent is in the bottom left corner, facing east (rightward)." loading="lazy"></p>
+<p>A typical wumpus world. The agent is in the bottom left corner, facing east (rightward).</p>
+<ul>
+<li>
+<p><strong>Performance measure</strong>: +1000 for climbing out of the cave with the gold, –1000 for falling into a pit or being eaten by the wumpus, –1 for each action taken, and –10 for using up the arrow. The game ends either when the agent dies or when the agent climbs out of the cave.</p>
+</li>
+<li>
+<p><strong>Environment</strong>: A 4×4 grid of rooms, with walls surrounding the grid. The agent always starts in the square labeled [1,1], facing to the east. The locations of the gold and the wumpus are chosen randomly, with a uniform distribution, from the squares other than the start square. In addition, each square other than the start can be a pit, with probability 0.2.</p>
+</li>
+<li>
+<p><strong>Actuators</strong>: The agent can move <em>Forward</em>, <em>TurnLeft</em> by 90◦, or <em>TurnRight</em> by 90◦. The agent dies a miserable death if it enters a square containing a pit or a live wumpus. (It is safe, albeit smelly, to enter a square with a dead wumpus.) If an agent tries to move forward and bumps into a wall, then the agent does not move. The action <em>Grab</em> can be used to pick up the gold if it is in the same square as the agent. The action <em>Shoot</em> can be used to fire an arrow in a straight line in the direction the agent is facing. The arrow continues until it either hits (and hence kills) the wumpus or hits a wall. The agent has only one arrow, so only the first <em>Shoot</em> action has any effect. Finally, the action <em>Climb</em> can be used to climb out of the cave, but only from square [1,1].</p>
+</li>
+<li>
+<p><strong>Sensors</strong>: The agent has five sensors, each of which gives a single bit of information:</p>
+<ol>
+<li>In the squares directly (not diagonally) adjacent to the wumpus, the agent will perceive a <em>Stench</em>.</li>
+<li>In the squares directly adjacent to a pit, the agent will perceive a <em>Breeze</em>.</li>
+<li>In the square where the gold is, the agent will perceive a <em>Glitter</em>.</li>
+<li>When an agent walks into a wall, it will perceive a <em>Bump</em>.</li>
+<li>When the wumpus is killed, it emits a woeful <em>Scream</em> that can be perceived anywhere in the cave.</li>
+</ol>
+<p>The percepts will be given to the agent program in the form of a list of five symbols; for example, if there is a stench and a breeze, but no glitter, bump, or scream, the agent program will get [<em>Stench</em>, <em>Breeze</em>, <em>None</em>, <em>None</em>, <em>None</em>].</p>
+<p><img src="/assets/images/2023-05-10-logical-agent/agent-example.png" alt="Two later stages in the progress of the agent. (a) After moving to [1,1] and then [1,2], and perceiving [Stench, None, None, None, None]. (b) After moving to [2,2] and then [2,3], and perceiving [Stench, Breeze, Glitter, None, None]." loading="lazy"></p>
+<p>Two later stages in the progress of the agent. (a) After moving to [1,1] and then [1,2], and perceiving [<em>Stench</em>, <em>None</em>, <em>None</em>, <em>None</em>, <em>None</em>]. (b) After moving to [2,2] and then [2,3], and perceiving [<em>Stench</em>, <em>Breeze</em>, <em>Glitter</em>, <em>None</em>, <em>None</em>].</p>
+</li>
+</ul>
+<h1 id="logic">Logic</h1>
+<p>A logic must also define the <strong>semantics</strong>, or meaning, of sentences. The semantics defines the <strong>truth</strong> of each sentence with respect to each <strong>possible world</strong>. With more precision, the term <strong>model</strong> is used instead of “possible world”.</p>
+<p>If a sentence <span class="math-inline">$\alpha$</span> is true in model <span class="math-inline">$m$</span>, we say that <span class="math-inline">$m$</span> <strong>satisfies</strong> <span class="math-inline">$\alpha$</span> or sometimes <span class="math-inline">$m$</span> <strong>is a model of</strong> <span class="math-inline">$\alpha$</span>. The notation <span class="math-inline">$M(\alpha)$</span> is used to mean the set of all models of <span class="math-inline">$\alpha$</span>.</p>
+<p>Logical <strong>entailment</strong> is defined as</p>
+<div class="math-display">$$
+\alpha \models \beta \text{ if and only if } M(\alpha) \subseteq M(\beta)
+$$</div>
+<p>which means <span class="math-inline">$\alpha \vDash \beta$</span> if and only if, in every model in which <span class="math-inline">$\alpha$</span> is true, <span class="math-inline">$\beta$</span> is also true. <span class="math-inline">$\alpha$</span> is a stronger assertion than <span class="math-inline">$\beta$</span>.</p>
+<p>If an inference algorithm <span class="math-inline">$i$</span> can derive <span class="math-inline">$\alpha$</span> from KB, we write</p>
+<div class="math-display">$$
+KB \vdash_i \alpha
+$$</div>
+<p>which is pronounced “<span class="math-inline">$\alpha$</span> is derived from KB by <span class="math-inline">$i$</span>” or “<span class="math-inline">$i$</span> derives <span class="math-inline">$\alpha$</span> from KB”.</p>
+<p>An inference algorithm that derives only entailed sentences is call <strong>sound</strong> or <strong>truth preserving</strong>. An inference algorithm is <strong>complete</strong> if it can derive any sentence that is entailed.</p>
+<aside class="editorial-aside"><p>💡 If KB is true in the real world, then any sentence <span class="math-inline">$\alpha$</span> derived from KB by a sound inference procedure is also true in the real world.</p>
+</aside>
+<p><img src="/assets/images/2023-05-10-logical-agent/reasoning-process.png" alt="Sentences are physical configurations of the agent, and reasoning is a process of constructing new physical configurations from old ones. Logical reasoning should ensure that the new configurations represent aspects of the world that actually follow from the aspects that the old configurations represent." loading="lazy"></p>
+<p>Sentences are physical configurations of the agent, and reasoning is a process of constructing new physical configurations from old ones. Logical reasoning should ensure that the new configurations represent aspects of the world that actually follow from the aspects that the old configurations represent.</p>
+<p>The final issue to consider is <strong>grounding</strong> —— the connection between logical reasoning processes and the real environment in which the agent exists. In particular, how do we know that KB is true in the real world? A simple answer is that the agent’s sensors create the connection.</p>
+<h1 id="propositional-logic-a-very-simple-logic">Propositional Logic: A Very Simple Logic</h1>
+<h2 id="syntax">Syntax</h2>
+<p>The <strong>syntax</strong> of propositional logic defines the allowable sentences. The <strong>atomic sentences</strong> consist of a single <strong>proposition symbol</strong>. Each symbol stands for a proposition that can be true or false. There are two proposition symbols with fixed meanings: <code>True</code> is the always-true proposition and <code>False</code> is the always-false proposition.</p>
+<p><strong>Complex sentences</strong> are constructed from simpler sentences, using parentheses and operators called <strong>logical connectives</strong>.</p>
+<ul>
+<li><span class="math-inline">$\neg$</span> (not): A literal is either an atomic sentence (a positive literal) or a <strong>negated</strong> atomic sentence (a negative literal).</li>
+<li><span class="math-inline">$\land$</span> (and): A sentence whose main connective is <span class="math-inline">$\land$</span>  is called a <strong>conjunction</strong>; its parts are the <strong>conjuncts</strong>.</li>
+<li><span class="math-inline">$\lor$</span> (or): A sentence whose main connective is <span class="math-inline">$\lor$</span> is a <strong>disjunction</strong>; its parts are <strong>disjuncts</strong>.</li>
+<li><span class="math-inline">$\implies$</span> (implies): Implications are also known as <strong>rules</strong> or <strong>if-then</strong> statements.</li>
+<li><span class="math-inline">$\iff$</span> (if and only if): The sentence <span class="math-inline">$A \iff B$</span> is <strong>biconditional</strong>.</li>
+</ul>
+<p>Below gives the grammar of propositional logic.</p>
+<p>A <strong>BNF (Backus–Naur Form) grammar</strong> of sentences in propositional logic, along with operator precedences, from highest to lowest.</p>
+<div class="math-display">$$
+\begin{align*}
+\text{Sentence} &amp;\to \text{AtomicSentence} | \text{ComplexSentence} \\
+\text{AtomicSentence} &amp;\to True | False | P | Q | R | \cdots \\
+\text{ComplexSentence} &amp;\to (\text{Sentence}) \\
+&amp;\ \ \ | \ \   \neg \text{Sentence} \\
+&amp;\ \ \ | \ \    \text{Sentence} \land \text{Sentence} \\
+&amp;\ \ \ | \ \  \text{Sentence} \lor \text{Sentence} \\
+&amp;\ \ \ | \ \  \text{Sentence} \implies \text{Sentence} \\
+&amp;\ \ \ | \ \  \text{Sentence} \iff \text{Sentence} \\
+\text{Operator Precedence} &amp;\ \ : \ \ \neg, \land, \lor, \implies, \iff
+\end{align*}
+$$</div>
+<h2 id="semantics">Semantics</h2>
+<p>In propositional logic, a model simply set the <strong>truth value</strong> —— true or false —— for every proposition symbol. The semantics for propositional logic must specify how to compute the truth value of any sentence, given a model.</p>
+<p>Rules for evaluating atomic sentences.</p>
+<ul>
+<li><code>True</code> is true in every model and <code>False</code> is false in every model.</li>
+<li>The truth value of every other proposition symbol must be specified directly in the model.</li>
+</ul>
+<p>For complex sentences, the following rules hold for subsentences <span class="math-inline">$P$</span> and <span class="math-inline">$Q$</span> in any model <span class="math-inline">$m$</span>.</p>
+<ul>
+<li><span class="math-inline">$\neg P$</span> is true iff <span class="math-inline">$P$</span> is false in <span class="math-inline">$m$</span>.</li>
+<li><span class="math-inline">$P \land Q$</span> is true iff both <span class="math-inline">$P$</span> and <span class="math-inline">$Q$</span> are true in <span class="math-inline">$m$</span>.</li>
+<li><span class="math-inline">$P \lor Q$</span> is true iff either <span class="math-inline">$P$</span> or <span class="math-inline">$Q$</span> are true in <span class="math-inline">$m$</span>.</li>
+<li><span class="math-inline">$P \implies Q$</span> is true unless <span class="math-inline">$P$</span> is true and <span class="math-inline">$Q$</span> is false in <span class="math-inline">$m$</span>.</li>
+<li><span class="math-inline">$P \iff Q$</span> is true iff <span class="math-inline">$P$</span> and <span class="math-inline">$Q$</span> are both true or both false in <span class="math-inline">$m$</span>.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><span class="math-inline">$P$</span></th>
+<th><span class="math-inline">$Q$</span></th>
+<th><span class="math-inline">$\neg P$</span></th>
+<th><span class="math-inline">$P \land Q$</span></th>
+<th><span class="math-inline">$P \lor Q$</span></th>
+<th><span class="math-inline">$P \implies Q$</span></th>
+<th><span class="math-inline">$P \iff Q$</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>false</td>
+<td>false</td>
+<td>true</td>
+<td>false</td>
+<td>false</td>
+<td>true</td>
+<td>true</td>
+</tr>
+<tr>
+<td>false</td>
+<td>true</td>
+<td>true</td>
+<td>false</td>
+<td>true</td>
+<td>true</td>
+<td>false</td>
+</tr>
+<tr>
+<td>true</td>
+<td>false</td>
+<td>false</td>
+<td>false</td>
+<td>true</td>
+<td>false</td>
+<td>false</td>
+</tr>
+<tr>
+<td>true</td>
+<td>true</td>
+<td>false</td>
+<td>true</td>
+<td>true</td>
+<td>true</td>
+<td>true</td>
+</tr>
+</tbody>
+</table></div>
+<p>Truth tables for the five logical connectives. To use the table to compute, forexample, the value of <em>P</em> ∨ <em>Q</em> when <em>P</em> is true and <em>Q</em> is false, first look on the left for the row where <em>P</em> is <em>true</em> and <em>Q</em> is <em>false</em> (the third row). Then look in that row under the <em>P</em> ∨ <em>Q</em> column to see the result: <em>true</em>.</p>
+<h2 id="a-simple-knowledge-base">A Simple Knowledge Base</h2>
+<p>For the wumpus world, define the following symbols for each <span class="math-inline">$[x, y]$</span> location:</p>
+<ul>
+<li><span class="math-inline">$P_{x, y}$</span> is true if there is a pit in <span class="math-inline">$[x, y]$</span>.</li>
+<li><span class="math-inline">$W_{x, y}$</span> is true if there is a wumpus in <span class="math-inline">$[x, y]$</span>, dead or alive.</li>
+<li><span class="math-inline">$B_{x, y}$</span> is true if there is a breeze in <span class="math-inline">$[x, y]$</span>.</li>
+<li><span class="math-inline">$S_{x, y}$</span> is true if there is a stench in <span class="math-inline">$[x, y]$</span>.</li>
+<li><span class="math-inline">$L_{x, y}$</span> is true if the agent is in location <span class="math-inline">$[x, y]$</span>.</li>
+</ul>
+<p>Sentences in the knowledge base of the wumpus world are something like</p>
+<ul>
+<li>There is no pit in <span class="math-inline">$[1, 1]$</span>:</li>
+</ul>
+<div class="math-display">$$
+    R_1: \neg P_{1, 1}
+    $$</div>
+<ul>
+<li>A square is breezy if and only if there is a pit in a neighboring square.</li>
+</ul>
+<div class="math-display">$$
+    \begin{align*}
+    R_2 &amp;: B_{1, 1} \iff (P_{1, 2} \lor P_{2, 1}) \\
+    R_3 &amp;: B_{2, 1} \iff (P_{1, 1} \lor P_{2, 2} \lor P_{3, 1})  \\
+    \end{align*}
+    $$</div>
+<ul>
+<li>The breeze percepts for the first two squares visisted in the specific world the agent is in, leading up to the situation in the above figure (b).</li>
+</ul>
+<div class="math-display">$$
+    \begin{align*}
+    R_4 &amp;: \neg B_{1, 1} \\
+    R_5 &amp;: B_{2, 1}
+    \end{align*}
+    $$</div>
+<h2 id="a-simple-inference-procedure">A Simple Inference Procedure</h2>
+<p>The goal now is to decide whether <span class="math-inline">$KB \models \alpha$</span> for some sentence <span class="math-inline">$\alpha$</span>. A basic algorithm for inference is a model-checking approach that is a direct implementation of the definition of entailment: enumerate the models, and check that <span class="math-inline">$\alpha$</span> is true in every model in which <span class="math-inline">$KB$</span> is true. Models are assignments of true or false to every proposition symbol.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><span class="math-inline">$B_{1, 1}$</span></th>
+<th><span class="math-inline">$B_{2, 1}$</span></th>
+<th><span class="math-inline">$P_{1, 1}$</span></th>
+<th><span class="math-inline">$P_{1, 2}$</span></th>
+<th><span class="math-inline">$P_{2, 1}$</span></th>
+<th><span class="math-inline">$P_{2, 2}$</span></th>
+<th><span class="math-inline">$P_{3, 1}$</span></th>
+<th><span class="math-inline">$R_1$</span></th>
+<th><span class="math-inline">$R_2$</span></th>
+<th><span class="math-inline">$R_3$</span></th>
+<th><span class="math-inline">$R_4$</span></th>
+<th><span class="math-inline">$R_5$</span></th>
+<th>KB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>false</td>
+<td>false</td>
+<td>false</td>
+<td>false</td>
+<td>false</td>
+<td>false</td>
+<td>false</td>
+<td>true</td>
+<td>true</td>
+<td>true</td>
+<td>true</td>
+<td>false</td>
+<td>false</td>
+</tr>
+<tr>
+<td>false</td>
+<td>false</td>
+<td>false</td>
+<td>false</td>
+<td>false</td>
+<td>false</td>
+<td>true</td>
+<td>true</td>
+<td>true</td>
+<td>false</td>
+<td>true</td>
+<td>false</td>
+<td>false</td>
+</tr>
+<tr>
+<td><span class="math-inline">$\vdots$</span></td>
+<td><span class="math-inline">$\vdots$</span></td>
+<td><span class="math-inline">$\vdots$</span></td>
+<td><span class="math-inline">$\vdots$</span></td>
+<td><span class="math-inline">$\vdots$</span></td>
+<td><span class="math-inline">$\vdots$</span></td>
+<td><span class="math-inline">$\vdots$</span></td>
+<td><span class="math-inline">$\vdots$</span></td>
+<td><span class="math-inline">$\vdots$</span></td>
+<td><span class="math-inline">$\vdots$</span></td>
+<td><span class="math-inline">$\vdots$</span></td>
+<td><span class="math-inline">$\vdots$</span></td>
+<td><span class="math-inline">$\vdots$</span></td>
+</tr>
+<tr>
+<td>false</td>
+<td>true</td>
+<td>false</td>
+<td>false</td>
+<td>false</td>
+<td>false</td>
+<td>true</td>
+<td>true</td>
+<td>true</td>
+<td>false</td>
+<td>true</td>
+<td>true</td>
+<td>false</td>
+</tr>
+<tr>
+<td>false</td>
+<td>true</td>
+<td>false</td>
+<td>false</td>
+<td>false</td>
+<td>false</td>
+<td>true</td>
+<td>true</td>
+<td>true</td>
+<td>true</td>
+<td>true</td>
+<td>true</td>
+<td><strong>true</strong></td>
+</tr>
+<tr>
+<td>false</td>
+<td>true</td>
+<td>false</td>
+<td>false</td>
+<td>false</td>
+<td>true</td>
+<td>false</td>
+<td>true</td>
+<td>true</td>
+<td>true</td>
+<td>true</td>
+<td>true</td>
+<td><strong>true</strong></td>
+</tr>
+<tr>
+<td>false</td>
+<td>true</td>
+<td>false</td>
+<td>false</td>
+<td>false</td>
+<td>true</td>
+<td>true</td>
+<td>true</td>
+<td>true</td>
+<td>true</td>
+<td>true</td>
+<td>true</td>
+<td><strong>true</strong></td>
+</tr>
+<tr>
+<td>false</td>
+<td>true</td>
+<td>false</td>
+<td>false</td>
+<td>true</td>
+<td>false</td>
+<td>false</td>
+<td>true</td>
+<td>false</td>
+<td>false</td>
+<td>true</td>
+<td>true</td>
+<td>false</td>
+</tr>
+<tr>
+<td><span class="math-inline">$\vdots$</span></td>
+<td><span class="math-inline">$\vdots$</span></td>
+<td><span class="math-inline">$\vdots$</span></td>
+<td><span class="math-inline">$\vdots$</span></td>
+<td><span class="math-inline">$\vdots$</span></td>
+<td><span class="math-inline">$\vdots$</span></td>
+<td><span class="math-inline">$\vdots$</span></td>
+<td><span class="math-inline">$\vdots$</span></td>
+<td><span class="math-inline">$\vdots$</span></td>
+<td><span class="math-inline">$\vdots$</span></td>
+<td><span class="math-inline">$\vdots$</span></td>
+<td><span class="math-inline">$\vdots$</span></td>
+<td><span class="math-inline">$\vdots$</span></td>
+</tr>
+<tr>
+<td>true</td>
+<td>true</td>
+<td>true</td>
+<td>true</td>
+<td>true</td>
+<td>true</td>
+<td>true</td>
+<td>false</td>
+<td>true</td>
+<td>true</td>
+<td>false</td>
+<td>true</td>
+<td>false</td>
+</tr>
+</tbody>
+</table></div>
+<p>A truth table constructed for the knowledge base given in the text. <em>KB</em> is true if <em>R</em>1 through <em>R</em>5 are true, which occurs in just 3 of the 128 rows (the ones underlined in the right-hand column). In all 3 rows, <em>P</em>1,2 is false, so there is no pit in [1,2]. On the other hand, there might (or might not) be a pit in [2,2].</p>
+<div class="code-block" data-lang="typescript"><div class="code-block-header"><span class="code-lang">typescript</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-typescript"><span class="hljs-keyword">function</span> <span class="hljs-title function_">TT_Entails</span>(<span class="hljs-params">
+    <span class="hljs-comment">// knowledge base, a sentence in propositional logic</span>
+    <span class="hljs-attr">KB</span>: <span class="hljs-title class_">KnowledgeBase</span>,
+    <span class="hljs-comment">// the query, a sentence in propositional logic</span>
+    <span class="hljs-attr">a</span>: <span class="hljs-title class_">Query</span>
+</span>): <span class="hljs-built_in">boolean</span> {
+    <span class="hljs-keyword">const</span> symbols = [
+        ...<span class="hljs-variable constant_">KB</span>.<span class="hljs-title function_">propositionSymbols</span>(),
+        ...a.<span class="hljs-title function_">propositionalSymbols</span>()
+    ]
+    <span class="hljs-keyword">return</span> <span class="hljs-title function_">TT_CheckAll</span>(<span class="hljs-variable constant_">KB</span>, a, symbols, <span class="hljs-keyword">new</span> <span class="hljs-title class_">Set</span>())
+}
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">TT_CheckAll</span>(<span class="hljs-params"><span class="hljs-attr">KB</span>: <span class="hljs-title class_">KnowledgeBase</span>, <span class="hljs-attr">a</span>: <span class="hljs-title class_">Query</span>, symbols, model</span>): <span class="hljs-built_in">boolean</span> {
+    <span class="hljs-keyword">if</span> (symbols.<span class="hljs-property">length</span> === <span class="hljs-number">0</span>) {
+        <span class="hljs-keyword">if</span> (<span class="hljs-title function_">PL_True</span>(<span class="hljs-variable constant_">KB</span>, model)) <span class="hljs-keyword">return</span> <span class="hljs-title function_">PL_True</span>(a, model)
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span> <span class="hljs-comment">// when KB is false, always return true</span>
+    } <span class="hljs-keyword">else</span> {
+        <span class="hljs-keyword">const</span> [P, ...rest] = symbols
+        <span class="hljs-keyword">return</span> <span class="hljs-title function_">TT_CheckAll</span>(<span class="hljs-variable constant_">KB</span>, a, rest, <span class="hljs-title function_">AND</span>(model, <span class="hljs-title class_">True</span>(P)))
+            &amp;&amp; <span class="hljs-title function_">TT_CheckAll</span>(<span class="hljs-variable constant_">KB</span>, a, rest, <span class="hljs-title function_">AND</span>(model, <span class="hljs-title class_">False</span>(P)))
+    }
+}
+</code></pre></div>
+<p>A <strong>truth-table enumeration algorithm</strong> for deciding propositional entailment. (TT stands for truth table.) <code>PL-TRUE?</code> returns <em><code>true</code></em> if a sentence holds within a model. The variable <em>model</em> represents a partial model —— an assignment to some of the symbols. The keyword <strong>and</strong> here is an infix function symbol in the pseudocode programming language, not an operator in propositional logic; it takes two arguments and returns <em><code>true</code></em> or <em><code>false</code></em>.</p>
+<aside class="editorial-aside"><p>💡 Every known inference algorithm for propositional logic has a worst-case complexity that is exponential in the size of the input.</p>
+</aside>
+<h1 id="propositional-theorem-proving">Propositional Theorem Proving</h1>
+<p>Entailment can be done by <strong>theorem proving</strong> —— applying rules of inference directly to the sentences in our knowledge base to construct a proof of the desired sentence without consulting models. If the number of models is large but the length of the proof is short, then theorem proving can be more efficient than model checking.</p>
+<p>Two sentences <span class="math-inline">$\alpha$</span> and <span class="math-inline">$\beta$</span> are <strong>logically equivalent</strong> if they are true in the same set of models. We write this as <span class="math-inline">$\alpha \equiv \beta$</span>. Any two sentences <span class="math-inline">$\alpha$</span> and <span class="math-inline">$\beta$</span> are equivalent if and only if each of them entails the other:</p>
+<div class="math-display">$$
+\alpha \equiv \beta \text{ if and only if } \alpha \models \beta \text{ and } \beta \models \alpha
+$$</div>
+<p>A sentence is <strong>valid</strong> if it is true in all models. For example, the sentence <span class="math-inline">$P \lor \neg P$</span> is valid. Valid sentences are also known as <strong>tautologies</strong> —— they are necessarily true.</p>
+<p>Deduction theorem:</p>
+<div class="math-display">$$
+\forall \alpha,  \forall \beta, \alpha \models \beta \text{ if and only if the sentence } (\alpha \implies \beta) \text{ is valid.}
+$$</div>
+<p>Hence, we can decide if <span class="math-inline">$\alpha \models \beta$</span> by checking that <span class="math-inline">$(\alpha \implies \beta)$</span> is true in every model.</p>
+<p>A sentence is <strong>satisfiable</strong> if it is true in, or satisfied by, some model. Satisfiability can be checked by enumerating the possible models until one is found that satisfies the sentence. The problem of determining the satisfiability of sentences in propositional logic —— the SAT problem —— was the first problem proved to be NP-complete.</p>
+<p>Validity and satisfiability are connected: <span class="math-inline">$\alpha$</span> is valid iff <span class="math-inline">$\neg \alpha$</span> is unsatisfiable. A useful result is given below:</p>
+<div class="math-display">$$
+\alpha \models \beta \text{ if and only if the sentence} (\alpha \land \neg \beta) \text{ is unsatisfiable.}
+$$</div>
+<p>Proving <span class="math-inline">$\beta$</span> from <span class="math-inline">$\alpha$</span> by checking the unsatisfiability of <span class="math-inline">$(\alpha \land \neg \beta)$</span> corresponds exactly to the standard mathematical proof technique of <strong>refutation</strong> or proof by <strong>contradiction</strong>.</p>
+<h2 id="inference-and-proofs">Inference and Proofs</h2>
+<p><strong>Inference rules</strong> can be applied to derive a <strong>proof</strong> —— a chain of conclusions that leads to the desired goal. The best-known rule is called <strong>Modus Ponens</strong> and is written</p>
+<div class="math-display">$$
+\frac{\alpha \implies \beta, \alpha}{\beta}
+$$</div>
+<p>which means that, whenever any sentences of the form <span class="math-inline">$\alpha \implies \beta$</span> and <span class="math-inline">$\alpha$</span> is given, then the sentence <span class="math-inline">$\beta$</span> can be inferred.</p>
+<p>Another useful inference rule is <strong>And-Elimination</strong>, which says that, from a conjunction, any of the conjuncts can be inferred.</p>
+<div class="math-display">$$
+\frac{\alpha \land \beta}{\alpha}
+$$</div>
+<p>Standard logical equivalences are shown as below</p>
+<div class="math-display">$$
+\begin{align*}
+(\alpha \land \beta) &amp;\equiv (\beta \land \alpha) &amp;\text{ community of } \land \\
+(\alpha \lor \beta) &amp;\equiv (\beta \lor \alpha) &amp;\text{ community of } \lor \\
+((\alpha \land \beta) \land \gamma) &amp;\equiv (\alpha \land (\beta \land \gamma)) &amp;\text{ associativity of } \land \\
+((\alpha \lor \beta) \lor \gamma) &amp;\equiv (\alpha \lor (\beta \lor \gamma)) &amp;\text{ associativity of } \lor \\
+\neg(\neg \alpha) &amp;\equiv \alpha &amp;\text{ double-negation elimination} \\
+(\alpha \implies \beta) &amp;\equiv (\neg \beta \implies \neg \alpha) &amp;\text{ contraposition} \\
+(\alpha \implies \beta) &amp;\equiv (\neg \alpha \lor \beta) &amp;\text{ implication elimination} \\
+(\alpha \iff \beta) &amp;\equiv ((\alpha \implies \beta) \land (\beta \implies \alpha)) &amp;\text{ biconditional elimination} \\
+\neg (\alpha \land \beta) &amp;\equiv (\neg \alpha \lor \neg \beta) &amp;\text{De Morgan} \\
+\neg (\alpha \lor \beta) &amp;\equiv (\neg \alpha \land \neg \beta) &amp;\text{De Morgan} \\
+(\alpha \land (\beta \lor \gamma)) &amp;\equiv ((\alpha \land \beta) \lor (\beta \land \gamma)) &amp;\text{distributivity of } \land \text{ over } \lor \\
+(\alpha \lor (\beta \land \gamma)) &amp;\equiv ((\alpha \lor \beta) \land (\beta \lor \gamma)) &amp;\text{distributivity of } \lor \text{ over } \land
+\end{align*}
+$$</div>
+<p>The symbols <span class="math-inline">$\alpha$</span>, <span class="math-inline">$\beta$</span> and <span class="math-inline">$\gamma$</span> stand for arbitrary sentences of propositional logic. All the logical equivalences can be used as inference rules.</p>
+<p>Any of the search algorithms can be used to find a sequence of steps that constitutes the proof. The proof problem can be defined as:</p>
+<ul>
+<li><strong>Initial State</strong>: the initial knowledge base.</li>
+<li><strong>Actions</strong>: the set of actions consists of all the inference rules applied to all the sentences that match the top half of the inference rule.</li>
+<li><strong>Result</strong>: the result of an action is to add the sentence in the bottom half of the inference rule.</li>
+<li><strong>Goal</strong>: the goal is a state that contains the sentence we are trying to prove.</li>
+</ul>
+<p>One final property of logical systems is monotonicity, which says that the set of entailed sentences can only increase as information is added to the knowledge base. For any sentences <span class="math-inline">$\alpha$</span> and <span class="math-inline">$\beta$</span>,</p>
+<div class="math-display">$$
+\text{ if } KB \models \alpha \text{ then } KB \land \beta \models \alpha
+$$</div>
+<p>Monotonicity means that inference rules can be applied whenever suitable premises are found in the knowledge base —— the conclusion of the rule must folow regardless of what else is in the knowledge base.</p>
+<h2 id="proof-by-resolution">Proof by Resolution</h2>
+<p>A inference rule, <strong>resolution</strong>, that can yield a complete inference algorithm when coupled with any complete search algorithm.</p>
+<p>The <strong>unit resolution inference rule</strong> is defined as below:</p>
+<div class="math-display">$$
+\frac{l_1 \lor \cdots \lor l_k, \ m}{l_1 \lor \cdots \lor l_{i - 1} \lor l_{i + 1} \lor \cdots \lor l_k}
+$$</div>
+<p>where each <span class="math-inline">$l$</span> is a literal and <span class="math-inline">$l_i$</span> and <span class="math-inline">$m$</span> are complementary literals (one is the negation of the other). The unit resolution rule can be generalized to the full resolution rule.</p>
+<div class="math-display">$$
+\frac{l_1 \lor \cdots \lor l_k, \ m_1 \lor \cdots m_n}{l_1 \lor \cdots \lor l_{i - 1} \lor l_{i + 1} \lor \cdots \lor l_k \lor m_1 \lor \cdots \lor m_{j - 1} \lor m_{j + 1} \lor \cdots \lor m_n}
+$$</div>
+<p>where <span class="math-inline">$l_i$</span> and <span class="math-inline">$m_j$</span> are complementary literals. The resulting clause should contain only one copy of each literal. The removal of multiple copies of literals is called <strong>factoring</strong>. For example, if we resolve <span class="math-inline">$(A \lor B)$</span> with <span class="math-inline">$(A \lor \neg B)$</span>, we obtain <span class="math-inline">$(A \lor A )$</span>, which is reduced to just <span class="math-inline">$A$</span> by factoring.</p>
+<h3 id="conjunctive-normal-form">Conjunctive Normal Form</h3>
+<p>Every sentence of propositional logic (that is, disjunctions of literals) is logically equivalent to a conjunction of clauses. A sentence expressed as a conjunction of clauses is said to be in <strong>conjunctive normal form</strong> or <strong>CNF</strong>.</p>
+<div class="math-display">$$
+\begin{align*}
+\text{CNFSentence} &amp;\to \text{Clause}_1 \land \cdots \land \text{Clause}_n \\
+\text{Clause} &amp;\to \text{Literal}_1 \lor \cdots \lor \text{Literal}_m \\
+\text{Fact} &amp;\to \text{Symbol} \\
+\text{Literal} &amp;\to \text{Symbol} \ | \  \neg \text{Symbol} \\
+\text{Symbol} &amp;\to P \ |\  Q \ |\  R \\
+\text{HornClauseForm} &amp;\to \text{DefiniteClauseForm} \ | \  \text{GoalClauseForm} \\
+\text{DefiniteClauseForm} &amp;\to \text{Fact} \ | \  (\text{Symbol}_1 \land \cdots \land \text{Symbol}_l) \implies \text{Symbol} \\
+\text{GoalClauseForm} &amp;\to (\text{Symbol}_1 \land \cdots \land \text{Symbol}_l) \implies \text{False} \\
+\end{align*}
+$$</div>
+<p>A grammar for conjunctive normal form, Horn clauses, and definite clauses. A CNF clause such as <span class="math-inline">$\neg A \lor \neg B \lor C$</span> can be written in definite clause form as <span class="math-inline">$A \land B \implies C$</span>.</p>
+<blockquote>
+<p><strong>Example: converting the sentence <span class="math-inline">$B_{1, 1} \iff (P_{1, 2} \lor P_{2, 1})$</span> into CNF.</strong></p>
+</blockquote>
+<ol>
+<li>
+<p>Eliminate <span class="math-inline">$\iff$</span>, replacing <span class="math-inline">$\alpha \iff \beta$</span> with <span class="math-inline">$(\alpha \implies \beta) \land (\beta \implies \alpha)$</span>:</p>
+<p><span class="math-inline">$(B_{1, 1} \implies (P_{1, 2} \lor P_{2, 1})) \land ((P_{1, 2} \lor P_{2, 1}) \implies B_{1, 1})$</span></p>
+</li>
+<li>
+<p>Eliminate <span class="math-inline">$\implies$</span>, replacing <span class="math-inline">$\alpha \implies \beta$</span> with <span class="math-inline">$\neg \alpha \lor \beta$</span>:</p>
+<p><span class="math-inline">$(\neg B_{1, 1} \lor P_{1, 2} \lor P_{2, 1}) \land (\neg(P_{1, 2} \lor P_{2, 1}) \lor B_{1, 1})$</span></p>
+</li>
+<li>
+<p>CNF requires <span class="math-inline">$\neg$</span> to appear only in literals, so repeatedly using double-negation elimination and De Morgan to move <span class="math-inline">$\neg$</span> inwards.</p>
+<p><span class="math-inline">$(\neg B_{1, 1} \lor P_{1, 2} \lor P_{2, 1}) \land ((\neg P_{1, 2} \land \neg P_{2, 1}) \lor B_{1, 1})$</span></p>
+</li>
+<li>
+<p>Then apply the distributivity law to further reduce nested <span class="math-inline">$\lor$</span> and <span class="math-inline">$\land$</span>.</p>
+<p><span class="math-inline">$(\neg B_{1, 1} \lor P_{1, 2} \lor P_{2, 1}) \land (\neg P_{1, 2} \lor B_{1, 1}) \land (\neg P_{2, 1} \lor B_{1, 1})$</span></p>
+</li>
+</ol>
+<blockquote></blockquote>
+<h3 id="a-resolution-algorithm">A Resolution Algorithm</h3>
+<p>Inference procedures based on resolution work by using the principle of proof by contradiction. That is, to show that <span class="math-inline">$KB \models \alpha$</span>, we show that <span class="math-inline">$(KB \land \neg \alpha)$</span> is unsatisfiable.</p>
+<p>First, <span class="math-inline">$(KB \land \neg \alpha)$</span> is converted to CNF. Then, the resolution rule is applied to the resulting clauses. Each pair that contains complementary literals is resolved to produce a new clause, which is added to the set if it is not already present. The process continues until one of the two things happens:</p>
+<ul>
+<li>there are no new clauses that can be added, in which case <span class="math-inline">$KB$</span> does not entail <span class="math-inline">$\alpha$</span>.</li>
+<li>two clauses resolve to yield the empty clause, in which case <span class="math-inline">$KB$</span> entails <span class="math-inline">$\alpha$</span>.</li>
+</ul>
+<div class="code-block" data-lang="typescript"><div class="code-block-header"><span class="code-lang">typescript</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-typescript"><span class="hljs-keyword">function</span> <span class="hljs-title function_">PL_Resolution</span>(<span class="hljs-params"><span class="hljs-attr">KB</span>: <span class="hljs-title class_">KnowledgeBase</span>, <span class="hljs-attr">a</span>: <span class="hljs-title class_">Query</span></span>): <span class="hljs-built_in">boolean</span> {
+    <span class="hljs-comment">// the set of clauses in the CNF representation of KB ∧ ¬α</span>
+    <span class="hljs-keyword">let</span> clauses = <span class="hljs-keyword">new</span> <span class="hljs-title function_">CNF</span>(<span class="hljs-title function_">AND</span>(<span class="hljs-variable constant_">KB</span>, <span class="hljs-title function_">NOT</span>(a))).<span class="hljs-title function_">clauses</span>()
+    <span class="hljs-keyword">let</span> sentences = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Set</span>()
+
+    <span class="hljs-keyword">while</span> (<span class="hljs-literal">true</span>) {
+        clauses.<span class="hljs-title function_">forEach</span>(<span class="hljs-function">(<span class="hljs-params"><span class="hljs-title class_">Ci</span>, <span class="hljs-title class_">Cj</span></span>) =&gt;</span> {
+            <span class="hljs-keyword">const</span> resolvents = <span class="hljs-title function_">PL_Resolve</span>(<span class="hljs-title class_">Ci</span>, <span class="hljs-title class_">Cj</span>)
+            <span class="hljs-keyword">if</span> (<span class="hljs-title class_">Resolvents</span>.<span class="hljs-title function_">includes</span>(<span class="hljs-title class_">EmptyClause</span>)) <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>
+            sentences = <span class="hljs-title class_">Union</span>(sentences, resolvents)
+        })
+
+        <span class="hljs-keyword">if</span> (clauses.<span class="hljs-title function_">contains</span>(sentences)) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
+        clauses = <span class="hljs-title class_">Union</span>(clauses, sentences)
+    }
+}
+</code></pre></div>
+<p><code>PL-RESOLVE</code> returns the set of all possible clauses obtained by resolving its two inputs.</p>
+<p><img src="/assets/images/2023-05-10-logical-agent/pl-resolve-example.png" alt="Partial application of PL-RESOLUTION to a simple inference in the wumpus world to prove the query ¬P1,2. Each of the leftmost four clauses in the top row is paired with each of the other three, and the resolution rule is applied to yield the clauses on the bottom row. We see that the third and fourth clauses on the top row combine to yield the clause ¬P1,2, which is then resolved with P1,2 to yield the empty clause, meaning that the query is proven." loading="lazy"></p>
+<h3 id="completeness-of-resolution">Completeness of Resolution</h3>
+<p>The algorithm <code>PL-RESOLUTION</code> is complete. Define resolution closure <span class="math-inline">$RC(S)$</span> of a set of clauses <span class="math-inline">$S$</span>, which is the set of all clauses derivable by repeated application of the resolution rule to clauses in <span class="math-inline">$S$</span> or their derivatives. The <strong>resolution closure</strong> is what <code>PL-RESOLUTION</code> computes as the final value of the variable clauses. Thanks to the factoring step, there are only finitely many distinct clauses that can be constructed out of the symbols <span class="math-inline">$P_1, \dots, P_k$</span> that appear in <span class="math-inline">$S$</span>. Hance, <code>PL-RESOLUTION</code> always terminates.</p>
+<p>The completeness theorem for resolution in propositional logic is called the ground resolution theorem:</p>
+<div class="math-display">$$
+\text{ If a set of clauses is unsatisfiable, then the} \\ \text{ resolution closure of those clauses contains the empty clause}
+$$</div>
+<h2 id="horn-clauses-and-definite-clauses">Horn Clauses and Definite Clauses</h2>
+<p><strong>Definite clause</strong> is a disjunction of literals of which exactly one is positive. Slightly more general is the <strong>Horn clause</strong>, which is a disjunction of literals of which at most one is positive. So all definite clauses are Horn clauses. <strong>Goal clauses</strong> are those with no positive literals. <span class="math-inline">$k$</span>-CNF sentence is a CNF sentence where each clause has at most <span class="math-inline">$k$</span> literals.</p>
+<p>Knowledge bases containing only definite clauses are interesting for three reasons:</p>
+<ol>
+<li>Every definite clause can be written as an implication whose premise is a conjunction of positive literals and whose conclusion is a single positive literal. For example, the definite clause <span class="math-inline">$(\neg L_{1, 1} \lor \neg Breeze \lor B_{1, 1})$</span> can be written as the implication <span class="math-inline">$(L_{1, 1} \land Breeze) \implies B_{1, 1}$</span>. In Horn form, the premise is called the <strong>body</strong> and the conclusion is called the <strong>head</strong>. A sentence consisting of a single positive literal is called a <strong>fact</strong>.</li>
+<li>Inference with Horn clauses can be done throught the <strong>forward-chaining</strong> and <strong>backward-chaining</strong>.</li>
+<li>Deciding entailment with Horn clauses can be done in time that is linear in the size of the knowledge base.</li>
+</ol>
+<h2 id="forward-and-backward-chaining">Forward and Backward Chaining</h2>
+<p>The forward-chaining algorithm <code>PL-FC-ENTAILS?(KB, q)</code> determines if a single proposition symbol <span class="math-inline">$q$</span> —— the query —— is entail by a knowledge base of definite clauses.</p>
+<div class="code-block" data-lang="typescript"><div class="code-block-header"><span class="code-lang">typescript</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-typescript"><span class="hljs-comment">// Forward-chaining Algorithm</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">PL_FC_Entails</span>(<span class="hljs-params"><span class="hljs-attr">KB</span>: <span class="hljs-title class_">KnowledgeBase</span>, <span class="hljs-attr">q</span>: <span class="hljs-title class_">Query</span></span>): <span class="hljs-built_in">boolean</span> {
+    <span class="hljs-comment">// a table, where count[c] is initially the number of</span>
+    <span class="hljs-comment">// symbols in clause c’s premise</span>
+    <span class="hljs-keyword">const</span> count = {}
+    <span class="hljs-comment">// a table, where inferred[s] is initially false for all symbols</span>
+    <span class="hljs-keyword">const</span> inferred = {}
+    <span class="hljs-comment">// a queue of symbols, initially symbols known to be true in KB </span>
+    <span class="hljs-keyword">const</span> queue = <span class="hljs-variable constant_">KB</span>.<span class="hljs-title function_">trueSymbols</span>()
+
+    <span class="hljs-keyword">while</span> (queue.<span class="hljs-property">length</span> &gt; <span class="hljs-number">0</span>) {
+        <span class="hljs-keyword">const</span> p = queue.<span class="hljs-title function_">pop</span>()
+        <span class="hljs-keyword">if</span> (p === q) <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>
+        <span class="hljs-keyword">if</span> (!inferred[p]) {
+            inferred[p] = <span class="hljs-literal">true</span>
+            <span class="hljs-variable constant_">KB</span>.<span class="hljs-property">clauses</span>.<span class="hljs-title function_">forEach</span>(<span class="hljs-function"><span class="hljs-params">clause</span> =&gt;</span> {
+                <span class="hljs-keyword">if</span> (clause.<span class="hljs-property">premise</span>.<span class="hljs-title function_">includes</span>(p)) {
+                    count[clause] -= <span class="hljs-number">1</span>
+                    <span class="hljs-keyword">if</span> (count[clause] === <span class="hljs-number">0</span>) {
+                        queue.<span class="hljs-title function_">push</span>(c.<span class="hljs-property">conclusion</span>)
+                    }
+                }
+            })
+        }
+    }
+
+    <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
+}
+</code></pre></div>
+<p>The forward-chaining algorithm for propositional logic. The <em><code>queue</code></em> keeps track of symbols known to be true but not yet “processed.” The <em><code>count</code></em> table keeps track of how many premises of each implication are not yet proven. Whenever a new symbol <em><code>p</code></em> from the agenda is processed, the count is reduced by one for each implication in whose premise <em><code>p</code></em> appears (easily identified in constant time with appropriate indexing.) If a count reaches zero, all the premises of the implication are known, so its conclusion can be added to the agenda. Finally, we need to keep track of which symbols have been processed; a symbol that is already in the set of inferred symbols need not be added to the agenda again. This avoids redundant work and prevents loops caused by implications such as <span class="math-inline">$p \implies Q$</span> and <span class="math-inline">$Q \implies P$</span>.</p>
+<p><img src="/assets/images/2023-05-10-logical-agent/set-of-horn-clauses.png" alt="(a) A set of Horn clauses. (b) The corresponding AND–OR graph." loading="lazy"></p>
+<p>(a) A set of Horn clauses. (b) The corresponding AND–OR graph.</p>
+<p>Forward chaining is an example of the general concept of <strong>data-driven</strong> reasoning —— that is, reasoning in which the focus of attention starts with the known data. It can be used within an agent to derive conclusions from incoming percepts, often without a specific query in mind.</p>
+<h1 id="effective-propositional-model-checking">Effective Propositional Model Checking</h1>
+<h2 id="a-complete-backtracking-algorithm">A Complete Backtracking Algorithm</h2>
+<p>DPLL takes an input a sentence in conjunctive normal form —— a set of clauses. It embodies three improvements over the simple scheme of <code>TT-ENTAILS?</code>.</p>
+<ul>
+<li><strong>Early termination</strong>: The algorithm detects whether the sentence must be true or false, even with a partially completed model.</li>
+<li><strong>Pure symbol heuristic</strong>: A pure symbol is a symbol that always appears with the same “sign” in all clauses.</li>
+<li><strong>Unit clause heuristic</strong>: A unit clause was defined earlier as a clause with just one literal. In the context of DPLL, it also means clauses in which all literals but one are already assigned false by the model.</li>
+</ul>
+<div class="code-block" data-lang="typescript"><div class="code-block-header"><span class="code-lang">typescript</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-typescript"><span class="hljs-comment">// Forward-chaining Algorithm</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">DPLL_Statisfiable</span>(<span class="hljs-params"><span class="hljs-attr">s</span>: <span class="hljs-title class_">Sentence</span></span>): <span class="hljs-built_in">boolean</span> {
+    <span class="hljs-keyword">const</span> clauses = <span class="hljs-keyword">new</span> <span class="hljs-title function_">CNF</span>(s).<span class="hljs-title function_">clauses</span>()
+    <span class="hljs-keyword">const</span> symbols = s.<span class="hljs-title function_">propositionSymbols</span>()
+    <span class="hljs-keyword">return</span> <span class="hljs-title function_">DPLL</span>(clauses, symbols, <span class="hljs-keyword">new</span> <span class="hljs-title class_">Set</span>())
+}
+
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">DPLL</span>(<span class="hljs-params">clauses, symbols, model</span>): <span class="hljs-built_in">boolean</span> {
+    <span class="hljs-keyword">const</span> allTrue = _.<span class="hljs-title function_">every</span>(clauses, <span class="hljs-function"><span class="hljs-params">clause</span> =&gt;</span> model.<span class="hljs-title function_">check</span>(clause))
+    <span class="hljs-keyword">if</span> (allTrue) <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>
+    <span class="hljs-keyword">const</span> someFalse = _.<span class="hljs-title function_">some</span>(clauses, <span class="hljs-function"><span class="hljs-params">clause</span> =&gt;</span> !model.<span class="hljs-title function_">check</span>(clause))
+    <span class="hljs-keyword">if</span> (someFalse) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
+
+    <span class="hljs-keyword">let</span> [P, value] = <span class="hljs-title class_">FindPureSymbol</span>(symbols, clauses, model)
+    <span class="hljs-keyword">if</span> (P) <span class="hljs-keyword">return</span> <span class="hljs-title function_">DPLL</span>(clauses, _.<span class="hljs-title function_">omit</span>(symbols, P), <span class="hljs-title class_">Union</span>(model, <span class="hljs-title class_">Value</span>(P)))
+
+    <span class="hljs-keyword">let</span> [P, value] = <span class="hljs-title class_">FindUnitClause</span>(clauses, model)
+    <span class="hljs-keyword">if</span> (P) <span class="hljs-keyword">return</span> <span class="hljs-title function_">DPLL</span>(clauses, _.<span class="hljs-title function_">omit</span>(symbols, P), <span class="hljs-title class_">Union</span>(model, <span class="hljs-title class_">Value</span>(P)))
+
+    <span class="hljs-keyword">let</span> [P, ...rest] = symbols
+    <span class="hljs-keyword">return</span> <span class="hljs-title function_">DPLL</span>(clauses, rest, <span class="hljs-title class_">Union</span>(model, <span class="hljs-title class_">True</span>(P)))
+        || <span class="hljs-title function_">DPLL</span>(clauses, rest, <span class="hljs-title class_">Union</span>(model, <span class="hljs-title class_">False</span>(P)))
+}
+</code></pre></div>
+<h1 id="agents-based-on-propositional-logic">Agents based on Propositional Logic</h1>
+<h2 id="the-current-state-of-the-world">The Current State of the World</h2>
+<p>The knowledge base is composed of axioms —— general knowledge about how the world works —— and percept sentences obtained from the agent’s experience in a particular world.</p>
+<p>For each square, it knows that the square is breezy if and only if a neighboring square has a pit; and a square is smelly if and only if a neighboring square has a wumpus. In such a way, a large collection of axioms can be included.</p>
+<div class="math-display">$$
+\begin{align*}
+B_{1, 1} &amp;\iff (P_{1, 2} \lor P_{2, 1}) \\
+S_{1, 1} &amp;\iff (W_{1, 2} \lor W_{2, 1}) \\
+&amp;\ \ \ \ \ \vdots
+\end{align*}
+$$</div>
+<p>The agent also knows that there is exactly one wumpus. First, we have to say that there is at least one wumpus.</p>
+<div class="math-display">$$
+W_{1, 1} \lor W_{1, 2} \lor \cdots \lor W_{4, 3} \lor W_{4, 4}
+$$</div>
+<p>Then we have to say that there is at most one wumpus.</p>
+<div class="math-display">$$
+\begin{align*}
+\neg W_{1, 1} &amp;\lor \neg W_{1, 2} \\
+\neg W_{1, 1} &amp;\lor \neg W_{1, 3} \\
+&amp;\ \vdots \\
+\neg W_{4, 3} &amp;\lor \neg W_{4, 4} \\
+\end{align*}
+$$</div>
+<p>The idea of associating propositions with time steps extends to any aspect of the world that changes over time. For example, the initial knowledge base includes <span class="math-inline">$L^0_{1, 1}$</span> —— the agent is in square <span class="math-inline">$[1, 1]$</span> at time 0 —— as well as <span class="math-inline">$FacingEast^0$</span>, <span class="math-inline">$HaveArrow^0$</span>, and <span class="math-inline">$WumpusAlive^0$</span>. We use the noun <strong>fluent</strong> to refer to an aspect of the world that changes. “Fluent” is a synonym for “state variable”.</p>
+<p>We can connect stench and breeze percepts directly to the properties of the squares where they are experienced as follows. For any time step <span class="math-inline">$t$</span> and any square <span class="math-inline">$[x, y]$</span>, we assert</p>
+<div class="math-display">$$
+L^t_{x, y} \implies (Breeze^t \iff B_{x, y}) \\
+L^t_{x, y} \implies (Stench^t \iff S_{x, y})
+$$</div>
+<p>Then we need axioms that allow the agent to keep track of fluents such as <span class="math-inline">$L^t_{x, y}$</span>. These fluents change as the result of actions taken by the agent. To describe how the world changes, we can try writing <strong>effect axioms</strong> that specify the outcome of an action at the next time step. For example, if the agent is at location <span class="math-inline">$[1, 1]$</span> facing east at time 0 and goes <span class="math-inline">$Forward$</span>, the result is that the agent is in square <span class="math-inline">$[2, 1]$</span>:</p>
+<div class="math-display">$$
+L^0_{1, 1} \land FacingEast^0 \land Forward^0 \implies (L^1_{2, 1} \land \neg L^1_{1, 1})
+$$</div>
+<p>We would need one such sentence for each possible time step, for each of the 16 squares, and each of the four orientations. We would also need similar sentences for the other actions: <span class="math-inline">$Grab$</span>, <span class="math-inline">$Shoot$</span>, <span class="math-inline">$Climb$</span>, <span class="math-inline">$TurnLeft$</span>, <span class="math-inline">$TurnRight$</span>.</p>
+<p>There is some information that remains unchanged as the result of an action. The need to do this gives rise to the <strong>frame problem</strong>. One possible solution to the frame problem would be to add frame axioms explicitly asserting all propositions that remain the same. For example, for each time <span class="math-inline">$t$</span> we have</p>
+<div class="math-display">$$
+\begin{align*}
+Forward^t &amp;\implies (HaveArrow^t \iff HaveArrow^{t + 1}) \\
+Forward^t &amp;\implies (WumpusAlive^t \iff WumpusAlive^{t + 1}) \\
+&amp;\ \ \ \ \ \vdots
+\end{align*}
+$$</div>
+<p>In a world with <span class="math-inline">$m$</span> different actions and <span class="math-inline">$n$</span> fluents, the set of frame axioms will be of size <span class="math-inline">$O(mn)$</span>. The solution to the problem involves changing one’s focus from writing axioms about actions to writing axioms about fluents.</p>
+<p>For each fluent <span class="math-inline">$F$</span>, we will have an axiom that defines the truth value of <span class="math-inline">$F^{t + 1}$</span> in terms of fluents at time <span class="math-inline">$t$</span> and the actions that may have occurred as time <span class="math-inline">$t$</span>. The following is a <strong>successor-state axiom</strong>:</p>
+<div class="math-display">$$
+F^{t + 1} \iff ActionCausesF^t \lor (F^t \land \neg ActionCausesNotF^t)
+$$</div>
+<p>The successor-state axiom for <span class="math-inline">$HaveArrow$</span> is as follows.</p>
+<div class="math-display">$$
+HaveArrow^{t + 1} \iff (HaveArrow^t \land \neg Shoot^t)
+$$</div>
+<p>For the agent’s location, the successor-state axioms are more elaborate.</p>
+<div class="math-display">$$
+\begin{align*}
+L^{t+1}_{1, 1} &amp;\iff (L^t_{1, 1} \land (\neg Forward^t \lor Bump^{t + 1})) \\
+&amp;\lor (L^t_{1, 2} \land (FacingSouth^t \land Forward^t)) \\
+&amp;\lor (L^t_{2, 1} \land (FacingWest^t \land Forward^t)) \\
+\end{align*}
+$$</div>
+<p>The most important question for the agent is whether a square is OK to move into —— that is, whether the square is free of a pit or live wumpus. It’s coinvenient to add axioms for this</p>
+<div class="math-display">$$
+OK^t_{x, y} \iff \neg P_{x, y} \land \neg(W_{x, y} \land WumpusAlive^t)
+$$</div>
+<p>So finally, the agent can move into any square where <span class="math-inline">$\text{ASK}(KB, OK^t_{x, y}) = true$</span>.</p>
+<h2 id="a-hybrid-agent">A hybrid agent</h2>
+<p>The agent program maintains and updates a knowledge base as well as a current plan. The initial knowledge base contains atemporal axioms —— those that don’t depend on <span class="math-inline">$t$</span>, such as the successor-state axioms. At each time step, the new percept sentence is added along with all the axioms that depend on <span class="math-inline">$t$</span>, such as the successor-state axioms.</p>
+<p><img src="/assets/images/2023-05-10-logical-agent/hybrid-agent.png" alt="A hybrid agent program for the wumpus world. It uses a propositional knowl- edge base to infer the state of the world, and a combination of problem-solving search and domain-specific code to choose actions. Each time HYBRID-WUMPUS-AGENT is called, it adds the percept to the knowledge base, and then either relies on a previously-defined plan or creates a new plan, and pops off the first step of the plan as the action to do next." loading="lazy"></p>
+<p>The main body of the agent program constructs a plan based on a decreasing priority of goals. First, if there is a glitter, the program constructs a plan to grab the gold, follow a route back to the initial location, and climb out of the cave. Otherwise, if there is no current plan, the program plans a route to the closest safe square that it has not visited yet, making sure the route goes through only safe squares.</p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/AI/">#AI</a><a class="tag-inline" href="/tags/%E6%96%B9%E6%B3%95%E8%AE%BA/">#方法论</a><a class="tag-inline" href="/tags/%E9%80%BB%E8%BE%91/">#逻辑</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2023/04/23/reading/ai-a-modern-approach/2023-04-23-first-order-logic/"><span class="pager-dir">← 上一篇</span><span class="pager-title">First-Order Logic</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2023/05/18/reading/ai-a-modern-approach/2023-05-18-inference-in-first-order-logic/"><span class="pager-dir">下一篇 →</span><span class="pager-title">Inference in First-Order Logic</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2023/03/08/reading/ai-a-modern-approach/2023-03-08-intelligent-agents/">
+          <span class="related-date">2023.03.08</span>
+          <span class="related-title">Intelligent Agents</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/06/13/reading/ai-a-modern-approach/2023-06-13-quantifying-uncertainty/">
+          <span class="related-date">2023.06.13</span>
+          <span class="related-title">Quantifying Uncertainty</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/04/23/reading/ai-a-modern-approach/2023-04-23-first-order-logic/">
+          <span class="related-date">2023.04.23</span>
+          <span class="related-title">First-Order Logic</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/05/18/reading/ai-a-modern-approach/2023-05-18-inference-in-first-order-logic/">
+          <span class="related-date">2023.05.18</span>
+          <span class="related-title">Inference in First-Order Logic</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/03/23/reading/ai-a-modern-approach/2023-03-23-solving-problems-by-searching/">
+          <span class="related-date">2023.03.23</span>
+          <span class="related-title">Solving Problems by Searching</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/03/08/reading/ai-a-modern-approach/index/">
+          <span class="related-date">2023.03.08</span>
+          <span class="related-title">AI: A Modern Approach</span>
+          <span class="related-cat">Reading</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2023/05/10/reading/ai-a-modern-approach/2023-05-10-logical-agent/" data-page-id="2023/05/10/reading/ai-a-modern-approach/2023-05-10-logical-agent/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 21</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#knowledge-based-agents">Knowledge-Based Agents</a></li>
+<li class="toc-item toc-depth-0"><a href="#the-wumpus-world">The Wumpus World</a></li>
+<li class="toc-item toc-depth-0"><a href="#logic">Logic</a></li>
+<li class="toc-item toc-depth-0"><a href="#propositional-logic-a-very-simple-logic">Propositional Logic: A Very Simple Logic</a></li>
+<li class="toc-item toc-depth-1"><a href="#syntax">Syntax</a></li>
+<li class="toc-item toc-depth-1"><a href="#semantics">Semantics</a></li>
+<li class="toc-item toc-depth-1"><a href="#a-simple-knowledge-base">A Simple Knowledge Base</a></li>
+<li class="toc-item toc-depth-1"><a href="#a-simple-inference-procedure">A Simple Inference Procedure</a></li>
+<li class="toc-item toc-depth-0"><a href="#propositional-theorem-proving">Propositional Theorem Proving</a></li>
+<li class="toc-item toc-depth-1"><a href="#inference-and-proofs">Inference and Proofs</a></li>
+<li class="toc-item toc-depth-1"><a href="#proof-by-resolution">Proof by Resolution</a></li>
+<li class="toc-item toc-depth-2"><a href="#conjunctive-normal-form">Conjunctive Normal Form</a></li>
+<li class="toc-item toc-depth-2"><a href="#a-resolution-algorithm">A Resolution Algorithm</a></li>
+<li class="toc-item toc-depth-2"><a href="#completeness-of-resolution">Completeness of Resolution</a></li>
+<li class="toc-item toc-depth-1"><a href="#horn-clauses-and-definite-clauses">Horn Clauses and Definite Clauses</a></li>
+<li class="toc-item toc-depth-1"><a href="#forward-and-backward-chaining">Forward and Backward Chaining</a></li>
+<li class="toc-item toc-depth-0"><a href="#effective-propositional-model-checking">Effective Propositional Model Checking</a></li>
+<li class="toc-item toc-depth-1"><a href="#a-complete-backtracking-algorithm">A Complete Backtracking Algorithm</a></li>
+<li class="toc-item toc-depth-0"><a href="#agents-based-on-propositional-logic">Agents based on Propositional Logic</a></li>
+<li class="toc-item toc-depth-1"><a href="#the-current-state-of-the-world">The Current State of the World</a></li>
+<li class="toc-item toc-depth-1"><a href="#a-hybrid-agent">A hybrid agent</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

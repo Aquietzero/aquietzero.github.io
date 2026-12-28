@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Predicting the best states and actions: Deep Q-networks — NullSpace</title>
+  <meta name="description" content="The Q function The value function is defined as below, which is the weighted sum of all future rewards from the given state. This weighted sum is an expected value and it’s often concisely denoted as…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2023/10/29/reading/deep-reinforcement-learning-in-action/2023-10-29-predicting-the-best-states-and-actions/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="Predicting the best states and actions: Deep Q-networks — NullSpace" />
+  <meta property="og:description" content="The Q function The value function is defined as below, which is the weighted sum of all future rewards from the given state. This weighted sum is an expected value and it’s often concisely denoted as…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2023/10/29/reading/deep-reinforcement-learning-in-action/2023-10-29-predicting-the-best-states-and-actions/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Reading/">Reading</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2023-10-29T00:00:00.000Z">2023.10.29</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.5k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 6 分钟</span>
+      </div>
+      <h1 class="article-title">Predicting the best states and actions: Deep Q-networks</h1>
+    </header>
+
+    <div class="prose post-body">
+      <h1 id="the-q-function">The Q function</h1>
+<p>The value function is defined as below, which is the weighted sum of all future rewards from the given state.</p>
+<div class="math-display">$$
+V_\pi(s) = \sum^t_{i=1} w_i R_i = w_1 R_1 + w_2 R_2 + \cdots + w_t R_t
+$$</div>
+<p>This weighted sum is an expected value and it’s often concisely denoted as <span class="math-inline">$E[R|\pi, s]$</span>. Similarly, the action-value function <span class="math-inline">$Q_\pi(s, a)$</span> is denoted as <span class="math-inline">$E[R|\pi, s, a]$</span>.</p>
+<h1 id="navigate-with-q-learning">Navigate with Q-learning</h1>
+<h2 id="q-learning">Q-learning</h2>
+<p>Q-learning is a particular method of learning optimal action values, but there are other methods. The main idea of Q-learning is that your algorithm predicts the value of a state-action pair, and then you compare this prediction to the observed accumulated rewards at some later time and update the parameters of the algorithm, so that next time it will make better predictions.</p>
+<div class="math-display">$$
+\overbrace{Q(S_t, A_t)}^\text{Updated Q value} 
+= 
+\overbrace{Q(S_t, A_t)}^\text{Current Q value} +
+\alpha[
+\underbrace{R_{t+1}}_\text{Reward} + 
+\gamma \underbrace{\max Q(S_{t+1}, a)}_\text{Max Q value for all actions} -
+Q(S_t, A_t)
+]
+$$</div>
+<p>where <span class="math-inline">$\alpha$</span> is learning rate and <span class="math-inline">$\gamma$</span> is discount factor.</p>
+<h2 id="building-the-network">Building the network</h2>
+<p>Generally, we want to use the Q function because it can tell us the value of taking an action in some state, so we can take the action that has the highest predicted value. <em>But it would be rather wasteful to separately compute the Q values for every possible action given the state</em>. A much more efficient procedure presented by DeepMind is to instead recast the Q function as a vector-valued function, it will compute the Q values for all actions, given some state, and return the vector of all those Q values. The new version of the Q function is denoted as <span class="math-inline">$Q_A(s)$</span>.</p>
+<p><img src="/assets/images/2023-10-29-predicting-the-best-states-and-actions/q-function.png" alt="" loading="lazy"></p>
+<p>Once we have the output of the network, we can use it directly to decide what action to take using some action selection procedure, such as a simple epsilon-greedy approach or a softmax selection policy.</p>
+<p><img src="/assets/images/2023-10-29-predicting-the-best-states-and-actions/q-function-2.png" alt="" loading="lazy"></p>
+<p>The whole neural network is shown as follows.</p>
+<p><img src="/assets/images/2023-10-29-predicting-the-best-states-and-actions/deep-q.png" alt="" loading="lazy"></p>
+<h2 id="learning-process">Learning process</h2>
+<ol>
+<li>Setup a <code>for</code> loop for the number of epochs.</li>
+<li>In the loop, we setup a <code>while</code> loop (while the game is in progress).</li>
+<li>Run the Q-network forward.</li>
+<li>Using an epsilon-greedy implementation, so at time <span class="math-inline">$t$</span> with probability <span class="math-inline">$\varepsilon$</span> we will choose a random action. With probability <span class="math-inline">$1 - \varepsilon$</span>, we will choose the action associated with the highest Q value from our network.</li>
+<li>Take action <span class="math-inline">$a$</span> as determined in the preceding step, and observe the new state <span class="math-inline">$s&#39;$</span> and reward <span class="math-inline">$r_{t + 1}$</span>.</li>
+<li>Run the network forward using <span class="math-inline">$s&#39;$</span>. Store the highest Q value, which we’ll call max Q.</li>
+<li>Our target value for training the network is <span class="math-inline">$r_{t+1} + \gamma \max Q_A(S_{t+1})$</span>. If after taking action <span class="math-inline">$a_t$</span> the game is over, there is no legitimate <span class="math-inline">$s_{t+1}$</span>, we can set <span class="math-inline">$\gamma \max Q_A(S_{t+1})$</span> as 0. The target becomes just <span class="math-inline">$r_{t + 1}$</span>.</li>
+<li>Given that we have four outputs and we only want to update the output associated with the action we just took, our target output vector is the same as the output vector from the first run, <strong>except we change the one output associated with our action to the result we computed using the Q-learning formula.</strong></li>
+<li>Train the model on this one sample. Then repeat steps 2-9.</li>
+</ol>
+<h1 id="preventing-catastrophic-forgetting-experience-replay">Preventing catastrophic forgetting: Experience replay</h1>
+<h2 id="catastrophic-forgetting">Catastrophic forgetting</h2>
+<p>It’s a very important issue associated with gradient descent-based training methods in online training.</p>
+<p><img src="/assets/images/2023-10-29-predicting-the-best-states-and-actions/forgetting.png" alt="" loading="lazy"></p>
+<p>The idea of catastrophic forgetting is that when two game states are very similar and yet lead to very different outcomes, the Q function will get “confused” and won’t be able to learn what to do. In this example, the catastrophic forgetting happens because the Q function learns from game 1 that moving right leads to a +1 reward, but in game 2, which looks very similar, it gets a reward of –1 after moving right. <strong>As a result, the algorithm forgets what it previously learned about game 1, resulting in essentially no significant learning at all.</strong></p>
+<h2 id="experience-replay">Experience replay</h2>
+<p>Experience replay basically gives us batch updating in an online learning scheme.</p>
+<ol>
+<li>In state <span class="math-inline">$s$</span>, take action <span class="math-inline">$a$</span>, and observe the new state <span class="math-inline">$s_{t+1}$</span> and reward <span class="math-inline">$r_{t+1}$</span>.</li>
+<li>Store this as a tuple <span class="math-inline">$(s, a, s_{t+1}, r_{t+1})$</span> in a list.</li>
+<li>Continue to store each experience in this list until you have filled the list to a specific length.</li>
+<li>Once the experience replay memory is filled, randomly select a subset.</li>
+<li>Iterate through this subset and calculate value updates for each subset; store these in a target array (such as <span class="math-inline">$Y$</span>) and store the state, <span class="math-inline">$s$</span>, of each memory in <span class="math-inline">$X$</span>.</li>
+<li>Use <span class="math-inline">$X$</span> and <span class="math-inline">$Y$</span> as a mini-batch for batch training. For subsequent epochs where the array is full, just overwrite old values in your experience replay memory array.</li>
+</ol>
+<p><img src="/assets/images/2023-10-29-predicting-the-best-states-and-actions/experience-replay.png" alt="" loading="lazy"></p>
+<p><strong>The idea is to employ mini-batching by storing past experiences and then using a random subset of these experiences to update the Q-network, rather than using just the single most recent experience.</strong></p>
+<h2 id="learning-instability">Learning instability</h2>
+<p>One potential problem that DeepMind identified when they published their deep Q-network paper was that if you keep updating the Q-network’s parameters after each move, you might cause instabilities to arise. The idea is that since the reward may be sparse, updating on every single step, where most steps don’t get any significant reward, may cause the algorithm to start behaving erratically.</p>
+<p>The solution is to <strong>duplicate the Q-network into two copies</strong>, each with its own model parameters. The regular Q-network and a copy called the <strong>target network</strong>.</p>
+<p>The learning sequence is as follows:</p>
+<ol>
+<li>Initialize the Q-network with parameters <span class="math-inline">$\theta_Q$</span>.</li>
+<li>Initialize the target network as a copy of the Q-network, but with separate parameters <span class="math-inline">$\theta_T$</span>, and set <span class="math-inline">$\theta_T = \theta_Q$</span>.</li>
+<li>Use the epsilon-greedy strategy with the Q-network’s Q values to selection action <span class="math-inline">$a$</span>.</li>
+<li>Observe the reward and new state <span class="math-inline">$r_{t + 1}, s_{t+1}$</span>.</li>
+<li>The target network’s Q value will be set to <span class="math-inline">$r_{t+1}$</span> if the episode has just been terminated or to <span class="math-inline">$r_{t+1} + \gamma \max Q_{\theta_r}(S_{t+1})$</span> otherwise.</li>
+<li>Backpropagate the target network’s Q value through the Q-network.</li>
+<li>Every <span class="math-inline">$C$</span> number of iterations, set <span class="math-inline">$\theta_T = \theta_Q$</span>.</li>
+</ol>
+<p><img src="/assets/images/2023-10-29-predicting-the-best-states-and-actions/q-learning-with-target-network.png" alt="" loading="lazy"></p>
+<p>This is the general overview for Q-learning with a target network. It’s a fairly straightforward extension of the normal Q-learning algorithm, except that you have a second Q-network called <strong>the target network whose predicted Q values are used to backpropagate through and train the main Q-network</strong>. The target network’s parameters are not trained, but they are periodically synchronized with the Q-network’s parameters. The idea is that using the target network’s Q values to train the Q-network will improve the stability of the training.</p>
+<h1 id="summary">Summary</h1>
+<ul>
+<li>A <strong>state-space</strong> is the set of all possible states that the environment can be in. Usually the states are encoded as tensors, so the state space may be a vector of type <span class="math-inline">$\mathbb{R}^n$</span> or a matrix in <span class="math-inline">$\mathbb{R}^{n \times m}$</span>.</li>
+<li>An <strong>action-space</strong> is the set of all possible actions given a state; for example, the action space for the game chess would be the set of all legal moves given some state of the game.</li>
+<li>A <strong>state-value</strong> is the expected sum of discounted rewards for a state given we follow some policy. If a state has a high state-value, that means that starting from this state will likely lead to high rewards.</li>
+<li>An <strong>action-value</strong> is the expected rewards for taking an action in a particular state. It is the value of a state-action pair. If you know the action-values for all possible actions for a state, you can decide to take the action with the highest action-value, and you would expect to receive the highest reward as a result.</li>
+<li>A <strong>policy function</strong> is a function that maps states to actions. It is the function that “decides” which actions to take given some input state.</li>
+<li><strong>Q function</strong> **is a function that takes a state-action pair and returns the action-value.</li>
+<li><strong>Q-learning</strong> is a form of reinforcement learning where we attempt to model the Q function; in other words, we attempt to learn how to predict the expected rewards for each action given a state.</li>
+<li>A <strong>deep Q-network (DQN)</strong> is simply where we use a deep learning algorithm as the model in Q-learning.</li>
+<li><strong>Off-policy learning</strong> is when we learn a policy while collecting data using a different policy.</li>
+<li><strong>On-policy learning</strong> **is when we learn a policy while also simultaneously using it to collect data for learning.</li>
+<li><strong>Catastrophic forgetting</strong> is a big problem that machine learning algorithms face when training with small batches of data at a time, where the new data being learned erases or corrupts the old information already learned.</li>
+<li><strong>Experience replay</strong> is a mechanism to allow batch training of reinforcement learning algorithms in order to mitigate catastrophic forgetting and allow stable training.</li>
+<li>A <strong>target network</strong> is a copy of the main DQN that we use to stabilize the update rule for training the main DQN.</li>
+</ul>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">#深度学习</a><a class="tag-inline" href="/tags/%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0/">#强化学习</a><a class="tag-inline" href="/tags/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/">#人工智能</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2023/10/29/notebooks/2023-10-29-gridworld-with-deep-q/"><span class="pager-dir">← 上一篇</span><span class="pager-title">使用深度 Q 网络求解 GridWorld</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2023/11/09/reading/deep-reinforcement-learning-in-action/2023-11-09-learning-to-pick-the-best-policy/"><span class="pager-dir">下一篇 →</span><span class="pager-title">Learning to pick the best policy: Policy gradient methods</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2023/10/28/reading/deep-reinforcement-learning-in-action/index/">
+          <span class="related-date">2023.10.28</span>
+          <span class="related-title">Deep Reinforcement Learning in Action</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/10/28/reading/deep-reinforcement-learning-in-action/2023-10-28-modeling-reinforcement-learning-problems/">
+          <span class="related-date">2023.10.28</span>
+          <span class="related-title">Modeling reinforcement learning problems: Markov decision processes</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/10/28/reading/deep-reinforcement-learning-in-action/2023-10-28-introduction/">
+          <span class="related-date">2023.10.28</span>
+          <span class="related-title">Introduction</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/11/27/reading/deep-reinforcement-learning-in-action/2023-11-27-curiosity-driven-exploration/">
+          <span class="related-date">2023.11.27</span>
+          <span class="related-title">Curiosity-driven exploration</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/11/12/reading/deep-reinforcement-learning-in-action/2023-11-12-tackling-more-complex-problems-with-actor-critic-methods/">
+          <span class="related-date">2023.11.12</span>
+          <span class="related-title">Tackling more complex problems with actor-critic methods</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/11/09/reading/deep-reinforcement-learning-in-action/2023-11-09-learning-to-pick-the-best-policy/">
+          <span class="related-date">2023.11.09</span>
+          <span class="related-title">Learning to pick the best policy: Policy gradient methods</span>
+          <span class="related-cat">Reading</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2023/10/29/reading/deep-reinforcement-learning-in-action/2023-10-29-predicting-the-best-states-and-actions/" data-page-id="2023/10/29/reading/deep-reinforcement-learning-in-action/2023-10-29-predicting-the-best-states-and-actions/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 10</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#the-q-function">The Q function</a></li>
+<li class="toc-item toc-depth-0"><a href="#navigate-with-q-learning">Navigate with Q-learning</a></li>
+<li class="toc-item toc-depth-1"><a href="#q-learning">Q-learning</a></li>
+<li class="toc-item toc-depth-1"><a href="#building-the-network">Building the network</a></li>
+<li class="toc-item toc-depth-1"><a href="#learning-process">Learning process</a></li>
+<li class="toc-item toc-depth-0"><a href="#preventing-catastrophic-forgetting-experience-replay">Preventing catastrophic forgetting: Experience replay</a></li>
+<li class="toc-item toc-depth-1"><a href="#catastrophic-forgetting">Catastrophic forgetting</a></li>
+<li class="toc-item toc-depth-1"><a href="#experience-replay">Experience replay</a></li>
+<li class="toc-item toc-depth-1"><a href="#learning-instability">Learning instability</a></li>
+<li class="toc-item toc-depth-0"><a href="#summary">Summary</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

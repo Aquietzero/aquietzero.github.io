@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI学习时间 03 - 深度学习 — NullSpace</title>
+  <meta name="description" content="#深度学习 #训练 #数据集 #损失函数 #优化器 复习 - 大模型 ：一个将输入转换为输出的函数，本质是一系列向量变换的组合 - 层 ：大模型的基本计算单元，包含权重矩阵（\textbf{W}）和偏置（\textbf{b}），然后通过激活函数处理输出 - 参数 ：大模型的参数就是权重矩阵（\textbf{W}）和偏置（\textbf{b}），参数量决定了模型的规模和能力 深度学习 深度学习是一种…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2025/04/02/computer/AI%E5%AD%A6%E4%B9%A0/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="AI学习时间 03 - 深度学习 — NullSpace" />
+  <meta property="og:description" content="#深度学习 #训练 #数据集 #损失函数 #优化器 复习 - 大模型 ：一个将输入转换为输出的函数，本质是一系列向量变换的组合 - 层 ：大模型的基本计算单元，包含权重矩阵（\textbf{W}）和偏置（\textbf{b}），然后通过激活函数处理输出 - 参数 ：大模型的参数就是权重矩阵（\textbf{W}）和偏置（\textbf{b}），参数量决定了模型的规模和能力 深度学习 深度学习是一种…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2025/04/02/computer/AI%E5%AD%A6%E4%B9%A0/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/AI/">AI</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2025-04-02T00:00:00.000Z">2025.04.02</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>2.7k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 8 分钟</span>
+      </div>
+      <h1 class="article-title">AI学习时间 03 - 深度学习</h1>
+    </header>
+
+    <div class="prose post-body">
+      <div class="theme-color-blue"><p><code>#深度学习</code> <code>#训练</code> <code>#数据集</code> <code>#损失函数</code> <code>#优化器</code></p>
+</div>
+<h1 id="复习">复习</h1>
+<ul>
+<li>
+<p><strong>大模型</strong>：一个将输入转换为输出的函数，本质是一系列向量变换的组合</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> output = <span class="hljs-title class_">Model</span>(input)
+</code></pre></div>
+</li>
+<li>
+<p><strong>层</strong>：大模型的基本计算单元，包含权重矩阵（<span class="math-inline">$\textbf{W}$</span>）和偏置（<span class="math-inline">$\textbf{b}$</span>），然后通过激活函数处理输出</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-title function_">Layer</span> = (<span class="hljs-params">X</span>) =&gt; {
+    <span class="hljs-keyword">const</span> Y = <span class="hljs-title function_">activate</span>(W * X + b)
+    <span class="hljs-keyword">return</span> Y
+}
+</code></pre></div>
+</li>
+<li>
+<p><strong>参数</strong>：大模型的参数就是权重矩阵（<span class="math-inline">$\textbf{W}$</span>）和偏置（<span class="math-inline">$\textbf{b}$</span>），参数量决定了模型的规模和能力</p>
+</li>
+</ul>
+<h1 id="深度学习">深度学习</h1>
+<p>深度学习是一种<strong>建模方法</strong>，里面有两个重要部分：</p>
+<ul>
+<li><strong>深度</strong>：是指这个模型有很多层</li>
+<li><strong>学习</strong>：是指这个模型可以通过数据来学习</li>
+</ul>
+<h1 id="建模方法">建模方法</h1>
+<p>传统的建模方法</p>
+<div class="mermaid-block"><pre class="mermaid">graph LR
+    Rules[规则] --&gt; Model[传统编程方法]
+    Data[数据] --&gt; Model
+    Model --&gt; Answer[回答]
+</pre></div>
+<p>深度学习的建模方法</p>
+<div class="mermaid-block"><pre class="mermaid">graph LR
+    Data[数据] --&gt; Model
+    Answer[回答] --&gt; Model[深度学习模型]
+    Model --&gt; Rules[规则]
+</pre></div>
+<blockquote>
+<p>那这个规则是什么？</p>
+</blockquote>
+<h1 id="例子">例子</h1>
+<p>之前提到大模型实际上是一个函数，而这个函数的输入是一个向量，输出也是一个向量。</p>
+<ul>
+<li>
+<p>假设有一张动物的图片，我们希望有一个模型来识别这个图片里的动物，那么对于这个模型来说，输入就是这张图片，输出就是这个图片里的动物的名称。</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-attr">animal</span>: <span class="hljs-title class_">String</span> = <span class="hljs-title class_">ClassifierModel</span>(<span class="hljs-attr">image</span>: <span class="hljs-title class_">Image</span>)
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">String</span> = <span class="hljs-title class_">Number</span>[]
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">Image</span> = <span class="hljs-title class_">Number</span>[][][]
+</code></pre></div>
+</li>
+<li>
+<p>假设输入一个上文，我们希望大语言模型给出这个问题的回答，当然，大语言模型是一个字一个字回答的，所以对于大语言模型来说，输入是上文（一个句子），输出是一个字。</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-attr">answer</span>: <span class="hljs-title class_">String</span> = <span class="hljs-title class_">LargeLanguageModel</span>(<span class="hljs-attr">context</span>: <span class="hljs-title class_">String</span>)
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">String</span> = <span class="hljs-title class_">Number</span>[]
+</code></pre></div>
+</li>
+<li>
+<p>假如我们希望有一个模型来帮我们下棋，它主要是为了帮我们寻找下一步棋的最佳位置，那么对于这个模型来说，输入是当前的棋盘状态，输出是下一步棋的最佳位置。</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-attr">bestPosition</span>: <span class="hljs-title class_">Position</span> = <span class="hljs-title class_">PlayerModel</span>(<span class="hljs-attr">board</span>: <span class="hljs-title class_">Board</span>)
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">Position</span> = <span class="hljs-title class_">Number</span>[]
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">Board</span> = <span class="hljs-title class_">Number</span>[][][]
+</code></pre></div>
+</li>
+</ul>
+<p>通过这三个例子我们可以看到，这个所谓的“规则”，实际上已经<strong>隐含在了模型里面</strong>，我们把问题抛给模型，模型就给我们答案。模型内部帮我们解决了问题。再深一层考虑，这个模型内化的规则，并不是一个显式的规则，而是一个隐式的规则，我们只能通过某些手段观测，但很难对其做出解释。</p>
+<h1 id="另一个例子">另一个例子</h1>
+<blockquote>
+<p>考虑一个场景：我们希望有一个模型来帮我们判断一个句子是否是一个疑问句</p>
+</blockquote>
+<h2 id="传统方法">传统方法</h2>
+<p>按照常规思路来考虑，要判断一个句子是否为一个问句，我们实际上只需要判断句子末尾是不是问号就可以了，如果使用传统的编程方法，我们可以这样实现。</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-title class_">Model</span> = (<span class="hljs-attr">sentence</span>: <span class="hljs-title class_">String</span>): <span class="hljs-function"><span class="hljs-params">Boolean</span> =&gt;</span> {
+    <span class="hljs-keyword">return</span> sentence[sentence.<span class="hljs-property">length</span> - <span class="hljs-number">1</span>] === <span class="hljs-string">&#x27;？&#x27;</span>
+}
+</code></pre></div>
+<h2 id="深度学习方法">深度学习方法</h2>
+<p>但我们现在开始用深度学习的思路来建模。对于这个模型来说，输入是一个句子，输出是一个布尔值。而布尔值也可以看成是一个向量，我们按照下面的方式来定义输出。</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">False</span> = [<span class="hljs-number">0</span>]
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">True</span> = [<span class="hljs-number">1</span>]
+</code></pre></div>
+<p>而输入的句子，也是一个向量。我们先定一个单词表，这个单词表的 <code>key</code> 为中文字以及标点符号，<code>value</code> 为一个数字。然后我们把句子中的每个字都转换成数字，然后把这些数字拼接起来，就得到了一个向量。</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-variable constant_">DICTIONARY</span> = {
+    <span class="hljs-string">&#x27;你&#x27;</span>: <span class="hljs-number">1</span>,
+    <span class="hljs-string">&#x27;好&#x27;</span>: <span class="hljs-number">2</span>,
+    <span class="hljs-string">&#x27;吗&#x27;</span>: <span class="hljs-number">3</span>,
+    <span class="hljs-string">&#x27;？&#x27;</span>: <span class="hljs-number">4</span>,
+    <span class="hljs-string">&#x27;。&#x27;</span>: <span class="hljs-number">5</span>,
+    <span class="hljs-string">&#x27;！&#x27;</span>: <span class="hljs-number">6</span>,
+}
+</code></pre></div>
+<p>那么“你好。”这句话就是 <code>[1, 2, 5]</code>，而“你好吗？”这句话就是 <code>[1, 2, 3, 4]</code>。</p>
+<p>这时候我们所希望模型的行为是这样的：</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-title class_">Model</span>(<span class="hljs-string">&#x27;你好。&#x27;</span>) = <span class="hljs-title class_">False</span>
+<span class="hljs-title class_">Model</span>(<span class="hljs-string">&#x27;你好吗？&#x27;</span>) = <span class="hljs-title class_">True</span>
+</code></pre></div>
+<p>更进一步，我们实际上希望得到的是：</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-title class_">Model</span>([<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">5</span>]) = [<span class="hljs-number">0</span>]
+<span class="hljs-title class_">Model</span>([<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>]) = [<span class="hljs-number">1</span>]
+</code></pre></div>
+<p>所以从形状上来说，我们需要一个“运算”，将一个多个元素的数组，变成一个元素的数组。而矩阵乘法可以做到这一点，对于形状分别为 <span class="math-inline">$a \times b$</span> 和 <span class="math-inline">$b \times c$</span> 的矩阵，它们的矩阵乘法结果为 <span class="math-inline">$a \times c$</span> 。所以在这个场景里，我们需要一个 <span class="math-inline">$1 \times n$</span> 的矩阵，与 <span class="math-inline">$n \times 1$</span> 的矩阵相乘，结果为 <span class="math-inline">$1 \times 1$</span> 的矩阵。</p>
+<p>我们先固定输入的维度上限，为了方便，我们就假设上限长度是 5，如果不足的话就补全 0，对于上面两个输入来说，会转化为</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-comment">// Size(1 x n)</span>
+<span class="hljs-comment">// &#x27;你好。&#x27;</span>
+<span class="hljs-keyword">const</span> x1 = [<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">5</span>]
+<span class="hljs-comment">// &#x27;你好吗？&#x27;</span>
+<span class="hljs-keyword">const</span> x2 = [<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>]
+</code></pre></div>
+<p>基于上述讨论，我们假设我们需要求的矩阵参数为</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-comment">// Size(n x 1)</span>
+<span class="hljs-keyword">const</span> W = [
+  w1,
+  w2,
+  w3,
+  w4,
+  w5
+]
+</code></pre></div>
+<p>用参数乘以输入，可以看到</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-comment">// Size(1 x n) x Size(n x 1) = Size(1 x 1)</span>
+
+<span class="hljs-comment">// &#x27;你好。&#x27;</span>
+<span class="hljs-keyword">const</span> y1 = [
+  w1,
+  w2,
+  w3,
+  w4,
+  w5
+] * [<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">5</span>] = w3 + 2w4 + 5w5
+
+<span class="hljs-comment">// &#x27;你好吗？&#x27;</span>
+<span class="hljs-keyword">const</span> y2 = [
+  w1,
+  w2,
+  w3,
+  w4,
+  w5
+] * [<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>] = w2 + 2w3 + 3w4 + 4w5
+</code></pre></div>
+<p>这时候，聪明的同学可能会发现，0 起到了“掩码”的作用，乘以一个 0 之后就忽略了对应元素了，在我们这个场景下，我们希望判断句子最后一位是不是问号，那么其实我们可以忽略前面所有的元素，也就是一个理想的参数应该是</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> W = [<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">1</span>]
+</code></pre></div>
+<p>这样，每个输入乘上这个参数，就能得到最后一个字符对应的 id。</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-comment">// &#x27;你好。&#x27;</span>
+<span class="hljs-keyword">const</span> y1 = [<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">1</span>] * [<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">5</span>] = [<span class="hljs-number">5</span>]
+<span class="hljs-comment">// &#x27;你好吗？&#x27;</span>
+<span class="hljs-keyword">const</span> y2 = [<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">1</span>] * [<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>] = [<span class="hljs-number">4</span>]
+</code></pre></div>
+<p>经过这步处理，我们便把最后一个元素取出来了，此时我们需要对其进行“判断”，如果是 4，那就是问号结尾，如果不是，就不是。但因为单词表里，问号对应的 id 是 4, 小于 4 的 id 和大于 4 的 id 我们都要判断为 <code>False</code>，<strong>这样一个函数并不能是一个线性函数</strong>（想想为什么）。</p>
+<p>考虑下面这个二次函数，其特点是 <span class="math-inline">$f(4) = 1$</span>，当 <span class="math-inline">$x \neq 4$</span> 的时候，<span class="math-inline">$f(x) &lt; 1$</span>，更进一步，如果我们对这个函数值进行向下取整的话，有</p>
+<div class="math-display">$$
+\begin{cases}
+\lfloor f(x) \rfloor = 1, x = 4 \\
+\lfloor f(x) \rfloor &lt; 1, x \neq 4
+\end{cases}
+$$</div>
+<p>下面是其函数图像，这个图像的具体方程为 <span class="math-inline">$f(x) = -(x - 4)^2 + 1$</span>。</p>
+<p><img src="/assets/images/2025-04-02-AI%E5%AD%A6%E4%B9%A0-%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/%E4%BA%8C%E6%AC%A1%E5%87%BD%E6%95%B0.png" alt="二次函数作为激活函数" loading="lazy"></p>
+<p>这样做的好处是，这个函数是一个连续函数，我们可以很方便用这个函数来模拟“概率”，越趋近于 1，就表明得到该结果的概率越大，否则就越小。这里是为了方便，用了大家熟悉的二次函数，更好的模拟是采用高斯分布函数，可以通过调节高斯分布的方差和标准差来使得钟形曲线极值为 1，中轴线对应的 x 值为 4。</p>
+<p>回到例子中，这样我们得到一个“完美的”模型，其定义如下。</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Model</span> {
+    <span class="hljs-attr">W</span>: <span class="hljs-title class_">Number</span>[] = [<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">1</span>]
+    <span class="hljs-attr">activate</span>: <span class="hljs-function">(<span class="hljs-params"><span class="hljs-attr">x</span>: <span class="hljs-title class_">Number</span></span>) =&gt;</span> <span class="hljs-title class_">Number</span> = <span class="hljs-function">(<span class="hljs-params">x</span>) =&gt;</span> {
+        <span class="hljs-keyword">return</span> -(x - <span class="hljs-number">4</span>) ** <span class="hljs-number">2</span> + <span class="hljs-number">1</span>
+    }
+
+    <span class="hljs-title function_">forward</span>(<span class="hljs-attr">x</span>: <span class="hljs-title class_">Number</span>[]): <span class="hljs-title class_">Number</span>[] {
+        <span class="hljs-keyword">const</span> y = <span class="hljs-variable language_">this</span>.<span class="hljs-property">W</span> * x
+        <span class="hljs-keyword">return</span> [<span class="hljs-variable language_">this</span>.<span class="hljs-title function_">activate</span>(y)]
+    }
+}
+</code></pre></div>
+<p>这个例子的一个启示是，我们<strong>好像把一个和数学没太大关系的问题，转化为矩阵运算了</strong>，而事实上，很多问题都可以被抽象为矩阵运算来建模。这个例子想说明另的一个问题是，模型的规则被内化在 <code>W</code> 和 <code>activate</code> 函数中了，我们无法直接观察到这个模型的规则，只能通过模型的输出来观察到模型的规则。我们直接交给模型的是我们的数据，以及我们希望得到的结果，而模型自己学习这两个参数。在这个例子里，这两者还是通过我们<strong>思考</strong>出来的，而实际上，这两者是可以<strong>学习</strong>出来的。</p>
+<h1 id="训练">训练</h1>
+<p>有了上面的认识基础，我们就可以将目光聚焦在以下问题：如何得到 <code>W</code> 和 <code>activate</code> 函数？<strong>训练</strong> 就是得到这两者的过程。</p>
+<p>与人学习技能的“训练”进行类比，实际上这是一个“试错”的过程，我们在学习新技能的时候，会不断进行尝试，导师给我们反馈，我们根据反馈来调整自己的技能，直到我们达到我们的目标。而在深度学习中，我们也会不断进行尝试，我们根据尝试的结果来调整我们的模型，直到我们的模型达到我们的目标。</p>
+<p>我们可以把这个过程分为以下几个步骤：</p>
+<ol>
+<li>我们需要一个<strong>模型</strong>，这个模型可以接受输入，然后输出一个结果</li>
+<li>我们需要一个<strong>损失函数</strong>，这个损失函数可以接受模型的输出和我们期望的输出，然后输出一个损失值</li>
+<li>我们需要一个<strong>优化器</strong>，这个优化器可以接受损失函数的输出，然后输出一个新的模型</li>
+<li>我们需要一个<strong>数据集</strong>，这个数据集包含了我们希望模型学习的样本</li>
+</ol>
+<div class="mermaid-block"><pre class="mermaid">graph LR
+    Data[训练数据] --&gt; Model[模型]
+    Model --&gt; Output[模型输出]
+    Target[期望输出] --&gt; Loss[损失函数]
+    Output --&gt; Loss
+    Loss --&gt; Optimizer[优化器]
+    Optimizer --&gt;|更新参数| Model
+</pre></div>
+<h2 id="数据集">数据集</h2>
+<p>继续沿用上面的例子，我们的数据集就是一些句子，以及这些句子的期望输出（是否为问号结尾）。</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> dataset = [
+    [<span class="hljs-string">&#x27;你好。&#x27;</span>, <span class="hljs-title class_">False</span>],
+    [<span class="hljs-string">&#x27;你好吗？&#x27;</span>, <span class="hljs-title class_">True</span>],
+    [<span class="hljs-string">&#x27;你好吗。&#x27;</span>, <span class="hljs-title class_">False</span>],
+]
+</code></pre></div>
+<p>经过向量化预处理，真正输入模型的是这样的训练数对。</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> preprocessedDataset = [
+    [[<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">5</span>], [<span class="hljs-number">0</span>]],
+    [[<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>], [<span class="hljs-number">1</span>]],
+    [[<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">5</span>], [<span class="hljs-number">0</span>]],
+]
+</code></pre></div>
+<h2 id="模型">模型</h2>
+<p>从上面的例子出发，我们的模型可以是一个很简单的一层模型，其定义如下。</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Model</span> {
+    <span class="hljs-attr">W</span>: <span class="hljs-title class_">Number</span>[]
+    <span class="hljs-attr">activate</span>: (<span class="hljs-attr">x</span>: <span class="hljs-title class_">Number</span>): <span class="hljs-title class_">Number</span>
+}
+</code></pre></div>
+<p>当然，模型还需要一些工具函数，比如把输入字符串转化为向量的函数，这个函数就是逐字进行字典查询，得到那个字对应的 id，然后组成一个向量，如果长度不够 5，则往前面补充 0。对于布尔值，也需要转化为 <code>[0]</code> 或者 <code>[1]</code>。</p>
+<h2 id="损失函数">损失函数</h2>
+<p>损失函数指导优化器的优化方向，其思路其实很简单，假设目前模型的行为是</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> model = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Model</span>()
+<span class="hljs-keyword">const</span> output = model.<span class="hljs-title function_">forward</span>(<span class="hljs-string">&#x27;你好。&#x27;</span>)
+</code></pre></div>
+<p>那么我们希望模型的输出是 <code>[0]</code>，如果此时模型输出了 <code>[1]</code>，那就是误判了，我们希望损失函数有比较大的差值，如果模型确实输出 <code>[0]</code>，那么我们希望损失函数几乎没有差值。从这个角度来看，我们可以把损失函数定义为</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-title class_">Loss</span> = (<span class="hljs-attr">output</span>: <span class="hljs-title class_">Number</span>, <span class="hljs-attr">target</span>: <span class="hljs-title class_">Number</span>): <span class="hljs-function"><span class="hljs-params">Number</span> =&gt;</span> {
+    <span class="hljs-keyword">return</span> output - target
+}
+</code></pre></div>
+<p>这种定义的直观理解就是，如果实际输出离期望输出越大，那么误差就越大。</p>
+<h2 id="优化器">优化器</h2>
+<p>优化器的作用是根据损失函数的输出，来更新模型的参数。优化器的思路也很简单，我们可以把模型的参数看成是一个向量，我们希望这个向量的每个元素都尽可能地接近期望的输出。</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-title class_">Optimizer</span> = (<span class="hljs-attr">model</span>: <span class="hljs-title class_">Model</span>, <span class="hljs-attr">loss</span>: <span class="hljs-title class_">Number</span>): <span class="hljs-function"><span class="hljs-params">Model</span> =&gt;</span> {
+    <span class="hljs-keyword">const</span> newModel = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Model</span>()
+    newModel.<span class="hljs-property">W</span> = model.<span class="hljs-property">W</span> - loss
+}
+</code></pre></div>
+<p>实际情况下，只要不是线性关系的话（实际也不是），我们不太可能一步到位直接把参数调整正确，此时我们需要每次改一点点，而这个改动的比率就称为<strong>学习率（learning rate）</strong>。</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> <span class="hljs-title class_">Optimizer</span> = (<span class="hljs-attr">model</span>: <span class="hljs-title class_">Model</span>, <span class="hljs-attr">loss</span>: <span class="hljs-title class_">Number</span>): <span class="hljs-function"><span class="hljs-params">Model</span> =&gt;</span> {
+    <span class="hljs-keyword">const</span> newModel = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Model</span>()
+    newModel.<span class="hljs-property">W</span> = model.<span class="hljs-property">W</span> - learningRate * loss
+}
+</code></pre></div>
+<h2 id="训练过程">训练过程</h2>
+<p>训练过程就是不断地进行尝试，直到模型的输出接近期望输出。当然，这里需要一个终止条件，那就是误差在我们允许的范围内，我们就可以不继续进行优化了。</p>
+<div class="code-block" data-lang="ts"><div class="code-block-header"><span class="code-lang">ts</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-ts"><span class="hljs-keyword">const</span> train = (<span class="hljs-attr">dataset</span>: [<span class="hljs-title class_">String</span>, <span class="hljs-title class_">Boolean</span>][]): <span class="hljs-function"><span class="hljs-params">Model</span> =&gt;</span> {
+    <span class="hljs-keyword">let</span> model = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Model</span>()
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> [input, target] <span class="hljs-keyword">of</span> dataset) {
+        <span class="hljs-comment">// 使用当前模型计算输出</span>
+        <span class="hljs-keyword">const</span> output = model.<span class="hljs-title function_">forward</span>(input)
+        <span class="hljs-comment">// 计算损失</span>
+        <span class="hljs-keyword">const</span> loss = <span class="hljs-title class_">Loss</span>(output, target)
+
+        <span class="hljs-comment">// 如果误差已经很小，就可以结束训练了</span>
+        <span class="hljs-keyword">if</span> (loss &lt; <span class="hljs-variable constant_">LOSS_THRESHOLD</span>) {
+            <span class="hljs-keyword">break</span>
+        }
+
+        <span class="hljs-comment">// 根据损失优化模型</span>
+        <span class="hljs-keyword">const</span> newModel = <span class="hljs-title class_">Optimizer</span>(model, loss)
+        <span class="hljs-comment">// 下一个循环使用新的模型</span>
+        model = newModel
+    }
+
+    <span class="hljs-keyword">return</span> model
+}
+</code></pre></div>
+<h1 id="小结">小结</h1>
+<ul>
+<li><strong>深度学习</strong>：一种建模方式，通过多层网络来表征模型，然后每层网络的参数都是可以通过学习得到的。</li>
+<li><strong>训练</strong>：通过不断地尝试，来得到模型的参数。</li>
+<li><strong>数据集</strong>：包含了我们希望模型学习的样本。</li>
+<li><strong>损失函数</strong>：接受模型的输出和我们期望的输出，然后输出一个损失值。</li>
+<li><strong>优化器</strong>：接受损失函数的输出，然后输出一个新的模型。</li>
+</ul>
+<h1 id="实践时刻">实践时刻</h1>
+<ul>
+<li>思考一下如何建模布尔运算</li>
+<li>思考如何训练出一个能做布尔运算的模型</li>
+</ul>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/AI/">#AI</a><a class="tag-inline" href="/tags/%E5%AD%A6%E4%B9%A0/">#学习</a><a class="tag-inline" href="/tags/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">#深度学习</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2025/03/25/computer/AI%E5%AD%A6%E4%B9%A0/%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B/"><span class="pager-dir">← 上一篇</span><span class="pager-title">AI学习时间 02 - 大语言模型</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2025/04/15/computer/AI%E5%AD%A6%E4%B9%A0/%E8%AE%AD%E7%BB%83/"><span class="pager-dir">下一篇 →</span><span class="pager-title">AI学习时间 04 - 训练</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2025/03/25/computer/AI%E5%AD%A6%E4%B9%A0/%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B/">
+          <span class="related-date">2025.03.25</span>
+          <span class="related-title">AI学习时间 02 - 大语言模型</span>
+          <span class="related-cat">AI</span>
+        </a>
+        <a class="related-row" href="/2025/04/15/computer/AI%E5%AD%A6%E4%B9%A0/%E8%AE%AD%E7%BB%83/">
+          <span class="related-date">2025.04.15</span>
+          <span class="related-title">AI学习时间 04 - 训练</span>
+          <span class="related-cat">AI</span>
+        </a>
+        <a class="related-row" href="/2025/06/17/computer/AI%E5%AD%A6%E4%B9%A0/%E6%B7%B1%E5%BA%A6Q%E5%AD%A6%E4%B9%A0/">
+          <span class="related-date">2025.06.17</span>
+          <span class="related-title">AI学习时间 12 - 深度Q学习</span>
+          <span class="related-cat">AI</span>
+        </a>
+        <a class="related-row" href="/2025/03/18/computer/AI%E5%AD%A6%E4%B9%A0/AI%E5%AD%A6%E4%B9%A0%E6%97%B6%E9%97%B4/">
+          <span class="related-date">2025.03.18</span>
+          <span class="related-title">AI学习时间</span>
+          <span class="related-cat">Computer</span>
+        </a>
+        <a class="related-row" href="/2025/06/04/computer/AI%E5%AD%A6%E4%B9%A0/%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0%E5%88%9D%E6%AD%A5/">
+          <span class="related-date">2025.06.04</span>
+          <span class="related-title">AI学习时间 10 - 强化学习初步</span>
+          <span class="related-cat">AI</span>
+        </a>
+        <a class="related-row" href="/2025/05/21/computer/AI%E5%AD%A6%E4%B9%A0/%E6%8C%87%E4%BB%A4%E5%BE%AE%E8%B0%83%E4%B8%8E%E4%BA%BA%E7%B1%BB%E5%AF%B9%E9%BD%90/">
+          <span class="related-date">2025.05.21</span>
+          <span class="related-title">AI学习时间 09 - 指令微调与人类对齐</span>
+          <span class="related-cat">AI</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2025/04/02/computer/AI%E5%AD%A6%E4%B9%A0/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/" data-page-id="2025/04/02/computer/AI学习/深度学习/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 15</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#复习">复习</a></li>
+<li class="toc-item toc-depth-0"><a href="#深度学习">深度学习</a></li>
+<li class="toc-item toc-depth-0"><a href="#建模方法">建模方法</a></li>
+<li class="toc-item toc-depth-0"><a href="#例子">例子</a></li>
+<li class="toc-item toc-depth-0"><a href="#另一个例子">另一个例子</a></li>
+<li class="toc-item toc-depth-1"><a href="#传统方法">传统方法</a></li>
+<li class="toc-item toc-depth-1"><a href="#深度学习方法">深度学习方法</a></li>
+<li class="toc-item toc-depth-0"><a href="#训练">训练</a></li>
+<li class="toc-item toc-depth-1"><a href="#数据集">数据集</a></li>
+<li class="toc-item toc-depth-1"><a href="#模型">模型</a></li>
+<li class="toc-item toc-depth-1"><a href="#损失函数">损失函数</a></li>
+<li class="toc-item toc-depth-1"><a href="#优化器">优化器</a></li>
+<li class="toc-item toc-depth-1"><a href="#训练过程">训练过程</a></li>
+<li class="toc-item toc-depth-0"><a href="#小结">小结</a></li>
+<li class="toc-item toc-depth-0"><a href="#实践时刻">实践时刻</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script src="https://unpkg.com/mermaid@11.5.0/dist/mermaid.min.js"></script>
+  <script>
+    (function () {
+      if (!window.mermaid) return;
+      var theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'neutral';
+      mermaid.initialize({ startOnLoad: true, theme: theme, flowchart: { curve: 'basis' } });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>概述 — NullSpace</title>
+  <meta name="description" content="不同游戏类型的引擎差异 第一人称射击（FPS，first person shooting） - 高效地渲染大型三维虚拟世界 - 快速反应的摄像机控制和瞄准机制 - 玩家的虚拟手臂和武器的逼真动画 - 各式各样的手持武器 - 宽容的玩家角色运动级碰撞模型 - 非玩家角色有逼真的动画及智能 - 小规模在线多人游戏的能力，及无处不在的死亡竞赛游戏模式 平台及其他第三人称游戏（Platformer） -…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2022/02/17/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-02-17-%E6%A6%82%E8%BF%B0/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="概述 — NullSpace" />
+  <meta property="og:description" content="不同游戏类型的引擎差异 第一人称射击（FPS，first person shooting） - 高效地渲染大型三维虚拟世界 - 快速反应的摄像机控制和瞄准机制 - 玩家的虚拟手臂和武器的逼真动画 - 各式各样的手持武器 - 宽容的玩家角色运动级碰撞模型 - 非玩家角色有逼真的动画及智能 - 小规模在线多人游戏的能力，及无处不在的死亡竞赛游戏模式 平台及其他第三人称游戏（Platformer） -…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2022/02/17/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-02-17-%E6%A6%82%E8%BF%B0/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        
+        <time datetime="2022-02-17T00:00:00.000Z">2022.02.17</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.2k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 4 分钟</span>
+      </div>
+      <h1 class="article-title">概述</h1>
+    </header>
+
+    <div class="prose post-body">
+      <h1 id="不同游戏类型的引擎差异">不同游戏类型的引擎差异</h1>
+<h2 id="第一人称射击fpsfirst-person-shooting">第一人称射击（FPS，first person shooting）</h2>
+<ul>
+<li>高效地渲染大型三维虚拟世界</li>
+<li>快速反应的摄像机控制和瞄准机制</li>
+<li>玩家的虚拟手臂和武器的逼真动画</li>
+<li>各式各样的手持武器</li>
+<li>宽容的玩家角色运动级碰撞模型</li>
+<li>非玩家角色有逼真的动画及智能</li>
+<li>小规模在线多人游戏的能力，及无处不在的死亡竞赛游戏模式</li>
+</ul>
+<h2 id="平台及其他第三人称游戏platformer">平台及其他第三人称游戏（Platformer）</h2>
+<ul>
+<li>移动平台，梯子，绳子，棚架及其他有趣的运动模式</li>
+<li>用来解谜的环境元素</li>
+<li>第三人称的“跟踪摄像机”会一直注视玩家角色，也通常会让玩家用手柄右摇杆或者鼠标旋转摄像机</li>
+<li>复杂的摄像机碰撞系统，以保证视点不会穿过背景几何无题或动态的前景物体</li>
+</ul>
+<h2 id="格斗游戏fighting-game">格斗游戏（Fighting game）</h2>
+<ul>
+<li>丰富的格斗动画</li>
+<li>准确的攻击判定</li>
+<li>能侦测复杂按钮及摇杆的玩家输入系统</li>
+<li>人群，或相对静态的背景</li>
+</ul>
+<h2 id="竞速游戏racing-game">竞速游戏（Racing game）</h2>
+<ul>
+<li>使用多种“窍门”去渲染遥远的背景，例如二维纸板形式的树木，山脉</li>
+<li>赛道通常切开成较为简单的二维区域</li>
+<li>第三人称视觉摄像机通常跟随在车辆背后，第一人称摄像机有时候会放置在驾驶舱里</li>
+<li>如果赛道经过天桥底及其他狭窄空间，必须花精力防止摄像机和背景几何体碰撞</li>
+</ul>
+<h2 id="实时策略游戏rtsreal-time-strategy">实时策略游戏（RTS，real-time strategy）</h2>
+<ul>
+<li>每个作战单元使用相对较低解释度的模型，是游戏能支持同时显示大量单元</li>
+<li>游戏的设计和进行多是在高度场地形画面上展开的</li>
+<li>除了部署兵力，游戏通常准许玩家在地形上兴建新的建筑物</li>
+<li>用户互动方式通常为单击以及范围选取单元，再加上包含指令，装备，作战单元种类，建筑种类等的菜单及工具栏</li>
+</ul>
+<h2 id="大型多人在线游戏mmogmassively-multiplayer-online-game">大型多人在线游戏（MMOG，massively multiplayer online game）</h2>
+<ul>
+<li>一组非常强大的服务器</li>
+<li>这些服务器维护游戏世界的权威状态，管理用户登入登出</li>
+</ul>
+<h2 id="其他游戏类型">其他游戏类型</h2>
+<ul>
+<li>体育游戏</li>
+<li>角色扮演游戏</li>
+<li>上帝模拟游戏</li>
+<li>环境和社会模拟游戏（模拟城市）</li>
+<li>解谜游戏（俄罗斯方块）</li>
+<li>非电子游戏移植（象棋，围棋，卡牌游戏）</li>
+</ul>
+<h1 id="游戏引擎概观">游戏引擎概观</h1>
+<p>以下为整个游戏引擎的架构图。</p>
+<p><img src="/assets/images/2022-02-17-%E6%A6%82%E8%BF%B0/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84.png" alt="" loading="lazy"></p>
+<h2 id="第三方软件开发包">第三方软件开发包</h2>
+<ul>
+<li>数据结构相关
+<ul>
+<li><strong>STL</strong>：C++ 标准模板库</li>
+<li><strong>STLport</strong>：可移植的经过优化的 STL 实现</li>
+<li><strong>Boost</strong>：非常强大的数据结构和算法库</li>
+<li><strong>Loki</strong>：泛型编程模板库</li>
+</ul>
+</li>
+<li>图形
+<ul>
+<li><strong>OpenGL</strong>：跨平台三维图形 SDK</li>
+<li><strong>DirectX</strong>：微软的三维图形 SDK</li>
+<li><strong>libgcm</strong>：索尼提供给 PS 的图形硬件低阶直接接口，在 PS 上比 OpenGL 更为高效</li>
+</ul>
+</li>
+<li>碰撞和物理
+<ul>
+<li><strong>Havok</strong>：工业级物理及碰撞引擎</li>
+<li><strong>PhysX</strong>：也是一个工业级的物理及碰撞引擎</li>
+<li><strong>Open Dynamic Engine（ODE）</strong>：开源物理及碰撞引擎包</li>
+</ul>
+</li>
+<li>角色动画
+<ul>
+<li><strong>Granny</strong>：包含健壮的三维模型导出器，也包括负责读取及操作导出模型和动画数据的运行时库，以及强大的运行时动画系统</li>
+<li><strong>Havok Animation</strong>：物理和动画之间的界限变得模糊，所以 Havok 也出了一个动画 SDK</li>
+<li><strong>Edge</strong>：为 PS 而设的动画引擎，以及几何处理引擎</li>
+</ul>
+</li>
+<li>人工智能
+<ul>
+<li><strong>Kynapse</strong>：提供低阶 AI 构建，比如路径搜寻，静态和动态物体回避，空间内的脆弱点</li>
+</ul>
+</li>
+<li>生物力学角色模型
+<ul>
+<li><strong>Endorphin 和 Euphoria</strong>：利用了真实的人类运动和高阶生物力学模型，去产生角色动作</li>
+</ul>
+</li>
+</ul>
+<h2 id="工具及资产管道">工具及资产管道</h2>
+<p>游戏引擎都需要读取大量数据，数据形式包括游戏资产，配置文件，脚本等。下图指明数据如何从制作原始资产的工具一直流到游戏引擎本身。</p>
+<p><img src="/assets/images/2022-02-17-%E6%A6%82%E8%BF%B0/%E5%B7%A5%E5%85%B7%E5%8F%8A%E8%B5%84%E4%BA%A7%E7%AE%A1%E9%81%93.png" alt="浅灰色箭头表明各类资源会参考或应用到其他资源" loading="lazy"></p>
+<p>浅灰色箭头表明各类资源会参考或应用到其他资源</p>
+<p>所有源数据皆由美术人员使用<strong>数字内容创作（DCC，digital content creation）<strong>应用软件制作。但 DCC 应用软件所使用的数据格式，鲜有适合直接用于游戏的，所以需要</strong>资产调节管道（asset conditioning pipeline）</strong>，来对数据格式进行处理。</p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E/">#游戏引擎</a><a class="tag-inline" href="/tags/%E6%9E%B6%E6%9E%84/">#架构</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2022/01/23/math/%E6%95%B0%E5%AD%A6%E6%BC%AB%E6%AD%A5/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E6%A6%82%E8%A7%88/2022-01-23-%E5%A4%9A%E5%85%83%E5%87%BD%E6%95%B0/"><span class="pager-dir">← 上一篇</span><span class="pager-title">多元函数</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2022/02/17/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/index/"><span class="pager-dir">下一篇 →</span><span class="pager-title">游戏引擎架构</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2022/02/17/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/index/">
+          <span class="related-date">2022.02.17</span>
+          <span class="related-title">游戏引擎架构</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2022/03/11/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-03-11-%E6%B8%B8%E6%88%8F%E6%80%A7%E7%B3%BB%E7%BB%9F/">
+          <span class="related-date">2022.03.11</span>
+          <span class="related-title">游戏性系统</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/03/04/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-03-04-%E5%8A%A8%E7%94%BB%E7%B3%BB%E7%BB%9F/">
+          <span class="related-date">2022.03.04</span>
+          <span class="related-title">动画系统</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/03/12/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-03-12-%E8%BF%90%E8%A1%8C%E6%97%B6%E6%B8%B8%E6%88%8F%E6%80%A7%E5%9F%BA%E7%A1%80%E7%B3%BB%E7%BB%9F/">
+          <span class="related-date">2022.03.12</span>
+          <span class="related-title">运行时游戏性基础系统</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/02/23/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-02-23-%E6%B8%B2%E6%9F%93%E5%BC%95%E6%93%8E/">
+          <span class="related-date">2022.02.23</span>
+          <span class="related-title">渲染引擎</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/02/18/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-02-18-%E6%B8%B8%E6%88%8F%E5%BE%AA%E7%8E%AF%E5%8F%8A%E5%AE%9E%E6%97%B6%E6%A8%A1%E6%8B%9F/">
+          <span class="related-date">2022.02.18</span>
+          <span class="related-title">游戏循环及实时模拟</span>
+          <span class="related-cat"></span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2022/02/17/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-02-17-%E6%A6%82%E8%BF%B0/" data-page-id="2022/02/17/reading/游戏引擎架构/2022-02-17-概述/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 11</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#不同游戏类型的引擎差异">不同游戏类型的引擎差异</a></li>
+<li class="toc-item toc-depth-1"><a href="#第一人称射击fpsfirst-person-shooting">第一人称射击（FPS，first person shooting）</a></li>
+<li class="toc-item toc-depth-1"><a href="#平台及其他第三人称游戏platformer">平台及其他第三人称游戏（Platformer）</a></li>
+<li class="toc-item toc-depth-1"><a href="#格斗游戏fighting-game">格斗游戏（Fighting game）</a></li>
+<li class="toc-item toc-depth-1"><a href="#竞速游戏racing-game">竞速游戏（Racing game）</a></li>
+<li class="toc-item toc-depth-1"><a href="#实时策略游戏rtsreal-time-strategy">实时策略游戏（RTS，real-time strategy）</a></li>
+<li class="toc-item toc-depth-1"><a href="#大型多人在线游戏mmogmassively-multiplayer-online-game">大型多人在线游戏（MMOG，massively multiplayer online game）</a></li>
+<li class="toc-item toc-depth-1"><a href="#其他游戏类型">其他游戏类型</a></li>
+<li class="toc-item toc-depth-0"><a href="#游戏引擎概观">游戏引擎概观</a></li>
+<li class="toc-item toc-depth-1"><a href="#第三方软件开发包">第三方软件开发包</a></li>
+<li class="toc-item toc-depth-1"><a href="#工具及资产管道">工具及资产管道</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

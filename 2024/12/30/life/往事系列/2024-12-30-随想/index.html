@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>随想 - 2024/12/30 — NullSpace</title>
+  <meta name="description" content="最近打球有点接近疯狂的状态，究其原因估计还是今年发生比较多的事情，心情难以平静，无论练琴和看书都不能像以前那样长时间呆着，时不时就想着要不要去打球。而打球这个事情，只要投入时间就会产生一定的进步，从而建立良性的正向循环。 虽然我接触台球很早，可以说是初中的时候就开始看ESPN，当时大部分时间都在播九球，所以我接触最早的当然也是九球。无论是初中和朋友在台球桌上用乒乓球来打，还是暑假去球房，都是很久远…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2024/12/30/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2024-12-30-%E9%9A%8F%E6%83%B3/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="随想 - 2024/12/30 — NullSpace" />
+  <meta property="og:description" content="最近打球有点接近疯狂的状态，究其原因估计还是今年发生比较多的事情，心情难以平静，无论练琴和看书都不能像以前那样长时间呆着，时不时就想着要不要去打球。而打球这个事情，只要投入时间就会产生一定的进步，从而建立良性的正向循环。 虽然我接触台球很早，可以说是初中的时候就开始看ESPN，当时大部分时间都在播九球，所以我接触最早的当然也是九球。无论是初中和朋友在台球桌上用乒乓球来打，还是暑假去球房，都是很久远…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2024/12/30/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2024-12-30-%E9%9A%8F%E6%83%B3/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Life/">Life</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2024-12-30T00:00:00.000Z">2024.12.30</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.7k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 5 分钟</span>
+      </div>
+      <h1 class="article-title">随想 - 2024/12/30</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>最近打球有点接近疯狂的状态，究其原因估计还是今年发生比较多的事情，心情难以平静，无论练琴和看书都不能像以前那样长时间呆着，时不时就想着要不要去打球。而打球这个事情，只要投入时间就会产生一定的进步，从而建立良性的正向循环。</p>
+<p>虽然我接触台球很早，可以说是初中的时候就开始看ESPN，当时大部分时间都在播九球，所以我接触最早的当然也是九球。无论是初中和朋友在台球桌上用乒乓球来打，还是暑假去球房，都是很久远很久远的台球回忆。虽然接触很早，然而却没有形成系统的训练，也没有跟很多对手进行对抗，以至于我对自己的实力一直有一个极大的误区，说白了就是以为自己很厉害。</p>
+<p>在进入腾讯之前，其实并没有过多地打球，也没有在这个事情上追求什么，频率甚至连一个月一次都不会有。直至有机会在滨海大厦工作，我才开始认识到一些球友，才有机会非常方便地打球。刚到运动区的台球区域的时候，碰到的对手也都是比较一般，以至于我对自己的实力一直还存在误解。直到有一个晚上，我碰到了大白，我还记得那天他一个人在练五分点，看他打了几个，非常稳，于是便上前询问能否一起打打，结果他欣然答应了。结果那是我终身难忘的一个晚上，他的实力远在我之上，每个球都给我巨大的压力，只要我失误，他便可以一杆致胜。</p>
+<p>桌球，无论是中式八球还是斯诺克，都是一个人的游戏，和大多数一来一回的对抗竞技不同，即使对方状态不好，也不意味着一定会赢，分数是需要自己争取的，在任何时刻，只要放松一口气，就有可能给回对手机会，因为桌球也是一个可以“主动丢分”的游戏，和羽毛球篮球这种“得分”游戏不一样。</p>
+<p>而所谓状态，是此起彼伏的，当你的台面时长足够长，进球数足够多，就有可能把状态打出来。在球房的对抗中，我无数次看到，甚至经历到这样的场景，当一方以为对方毫无状态，可以随便取的胜利的时候，他自己就会放松，只要给到对手机会，对手的状态完全可以通过脚踏实地的进球慢慢找回，而逆风球一般更难打，因为当你看着自己积累的优势慢慢被对手追回，你会产生一种额外的焦虑与恐惧，这同时会影响你的出杆以及球的选择。所以说，只要自己在台面上，就必须全神贯注，直到胜利。</p>
+<p>上两周小超推荐了一个黑八比赛，抱着尝试和锻炼心态的想法报名了。果不其然，刚上场就不受控制地紧张，基本上一次只能进两三个球，当然这也和桌子有一定关系，公司的桌子摩擦力大，袋口容错高，而这些球房的桌子，基本上都比较滑，半贴库球基本打歪一点点就不可能进了。头两轮的对手都没有一杆清的能力，我还是能靠准度以及战术取胜，但是到了八进四，对手开始厉害起来了，即使没有一杆清，也有接清的能力，基本上在我失误之后，都能比较好地抓住机会直接取胜，我只能承认他的实力确实在我之上，把我压制到无法发挥实力，也是他实力的一部分。经过这次比赛我认识到，通过比赛来锻炼也非常重要，和无数其他项目一样，比如钢琴，比如魔方，想要在比赛和公开正式场合中发挥正常，那平时就少不了这方面的锻炼。而且场外因素也是非常重要的一个因素，比如这次比赛在一个充满二手烟，人来人往的环境进行，而且比赛不间断进行，中午无法正常吃饭，而不能到外面呼吸新鲜空气和走动，这些场外因素都要求选手能在比赛开始的时候立刻进入一个专注的状态。</p>
+<p>最近去豪爵比较多，可能也是因为发现随时去都能有对手吧，以至于斯诺克也有不少的长进。在有了智能系统之后，一切数据都可以很方便跟踪，最明显的一个进步无疑是进球率，从以前的场均50%左右，到目前60%，状态好的场次甚至能到70%+。单杆有了一点点的长进，虽然还无法打出五六十的高分，但是起码20+比较容易能达到，状态好的时候基本可以场均20+，状态一般的时候，也能打出两三杆。至少连杆的概率比之前是大了不少，这点也是得到了球友的认可。当然，我觉得在运动方面我的天赋算是比较一般的，同时期起步的一些朋友已经能打出破百，有不少球龄不长的球友也能轻松达到五六十分，和投入不少时间以及球龄相对较长的我对比起来，确实是比我厉害很多。</p>
+<p>另一点体现在发力上，我打球尚算“斯文”，不会像某些人一样杆杆暴击。其实能“暴击”也是一种能力，求房里不乏长台命中响袋，以及远距离低杆的人，而我打不出这些球，为了打出更精准的击球，我只能保持在一个中等的力量上，归根到底我还是没能找到通透发力的感觉，很多球也有信心上的问题，没有精准的击球点与发力，我就只能中力推杆，这也是目前发现的一个大问题。</p>
+<p>最近打球确实是比较疯狂，但搬家以后，这样打球的机会可能会减少了。</p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E7%94%9F%E6%B4%BB/">#生活</a><a class="tag-inline" href="/tags/%E9%9A%8F%E7%AC%94/">#随笔</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2024/12/19/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2024-12-19-%E9%9A%8F%E6%83%B3/"><span class="pager-dir">← 上一篇</span><span class="pager-title">随想 - 2024/12/19</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2025/02/01/reading/2025-02-01-%E6%97%A5%E6%9C%AC%E4%BA%BA%E3%81%AE%E3%81%9F%E3%82%81%E3%81%AE%E6%97%A5%E6%9C%AC%E8%AA%9E%E6%96%87%E6%B3%95%E5%85%A5%E9%96%80/"><span class="pager-dir">下一篇 →</span><span class="pager-title">日本人のための日本語文法入門</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2024/10/08/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2024-10-08-%E9%9A%8F%E6%83%B3/">
+          <span class="related-date">2024.10.08</span>
+          <span class="related-title">随想 - 2024/10/08</span>
+          <span class="related-cat">Life</span>
+        </a>
+        <a class="related-row" href="/2025/08/11/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2025-08-11-%E9%9A%8F%E6%83%B3/">
+          <span class="related-date">2025.08.11</span>
+          <span class="related-title">随想 - 2025/08/11</span>
+          <span class="related-cat">Life</span>
+        </a>
+        <a class="related-row" href="/2024/12/19/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2024-12-19-%E9%9A%8F%E6%83%B3/">
+          <span class="related-date">2024.12.19</span>
+          <span class="related-title">随想 - 2024/12/19</span>
+          <span class="related-cat">Life</span>
+        </a>
+        <a class="related-row" href="/2025/05/24/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2025-05-24-%E9%9A%8F%E6%83%B3/">
+          <span class="related-date">2025.05.24</span>
+          <span class="related-title">随想 - 2025/05/24</span>
+          <span class="related-cat">Life</span>
+        </a>
+        <a class="related-row" href="/2025/06/30/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2025-06-30-%E9%9A%8F%E6%83%B3/">
+          <span class="related-date">2025.06.30</span>
+          <span class="related-title">随想 - 2025/06/30</span>
+          <span class="related-cat">Life</span>
+        </a>
+        <a class="related-row" href="/2026/01/22/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2026-01-22-%E9%9A%8F%E6%83%B3/">
+          <span class="related-date">2026.01.22</span>
+          <span class="related-title">随想 - 2026/01/22</span>
+          <span class="related-cat">Life</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2024/12/30/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2024-12-30-%E9%9A%8F%E6%83%B3/" data-page-id="2024/12/30/life/往事系列/2024-12-30-随想/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bounding Volumes — NullSpace</title>
+  <meta name="description" content="A bounding volume (BV) is a single volume encapsulating one or more objects of more complex nature. The use of bounding volumes generally results in a significant performance gain, and the elimination…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2022/03/26/reading/realtime-collision-detection/2022-03-26-bounding-volumes/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="Bounding Volumes — NullSpace" />
+  <meta property="og:description" content="A bounding volume (BV) is a single volume encapsulating one or more objects of more complex nature. The use of bounding volumes generally results in a significant performance gain, and the elimination…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2022/03/26/reading/realtime-collision-detection/2022-03-26-bounding-volumes/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        
+        <time datetime="2022-03-26T00:00:00.000Z">2022.03.26</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.7k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 7 分钟</span>
+      </div>
+      <h1 class="article-title">Bounding Volumes</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>A <strong>bounding volume (BV)</strong> is a single volume encapsulating one or more objects of more complex nature. The use of bounding volumes generally results in a significant performance gain, and the elimination of complex objects from further tests well justifies the small additional cost associated with the bounding volume test.</p>
+<h1 id="desirable-bv-characteristics">Desirable BV Characteristics</h1>
+<p>Desirable properties for bounding volumes include:</p>
+<ul>
+<li>Inexpensive intersection tests</li>
+<li>Tight fitting</li>
+<li>Inexpensive to compute</li>
+<li>Easy to rotate and transform</li>
+<li>Use little memory</li>
+</ul>
+<p><img src="/assets/images/2022-03-26-bounding-volumes/bounding-volumes.png" alt="Types of bounding volumes: sphere, axis-aligned bounding box(AABB),oriented bounding box (OBB), eight-direction discrete orientation polytope (8-DOP), and convex hull." loading="lazy"></p>
+<p>Typesofboundingvolumes:sphere,axis-alignedboundingbox(AABB),oriented bounding box (OBB), eight-direction discrete orientation polytope (8-DOP), and convex hull.</p>
+<h1 id="axis-aligned-bounding-boxes-aabbs">Axis-aligned Bounding Boxes (AABBs)</h1>
+<p>The axis-aligned bounding box (AABB) is a rectangular six-sided box categorized by having its faces oriented in such a way that its face normals are at all times parallel with the axes of the given coordinate system.</p>
+<p><img src="/assets/images/2022-03-26-bounding-volumes/aabb.png" alt="The three common AABB representations: (a) min-max, (b) min-widths, and (c) center-radius." loading="lazy"></p>
+<p>The three common AABB representations: (a) min-max, (b) min-widths, and (c) center-radius.</p>
+<aside class="editorial-aside"><p>💡 In terms of storage requirements, <strong>the center-radius representation is the most efficient</strong>, as the halfwidth values can often be stored in fewer bits than the center position values.</p>
+</aside>
+<h2 id="aabb-aabb-intersection">AABB-AABB Intersection</h2>
+<p>Two AABBs only overlap if they overlap on all three axes.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">TestAABBAABB</span><span class="hljs-params">(AABB a, AABB b)</span> </span>{
+	<span class="hljs-keyword">if</span> (<span class="hljs-built_in">Abs</span>(a.c[<span class="hljs-number">0</span>] - b.c[<span class="hljs-number">0</span>]) &gt; (a.r[<span class="hljs-number">0</span>] + b.r[<span class="hljs-number">0</span>])) <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+	<span class="hljs-keyword">if</span> (<span class="hljs-built_in">Abs</span>(a.c[<span class="hljs-number">1</span>] - b.c[<span class="hljs-number">1</span>]) &gt; (a.r[<span class="hljs-number">1</span>] + b.r[<span class="hljs-number">1</span>])) <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+	<span class="hljs-keyword">if</span> (<span class="hljs-built_in">Abs</span>(a.c[<span class="hljs-number">2</span>] - b.c[<span class="hljs-number">2</span>]) &gt; (a.r[<span class="hljs-number">2</span>] + b.r[<span class="hljs-number">2</span>])) <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+	<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+}
+</code></pre></div>
+<h2 id="computing-and-updating-aabbs">Computing and Updating AABBs</h2>
+<p>Bounding volumes are usually specified in the local model space of the objects they bound(which may be world space).To perform an overlap query between two bounding volumes, the volumes must be transformed into a common coordinate system. The choice stands between transforming both bounding volumes into world space and transforming one bounding volume into the local space of the other.</p>
+<p>For updating or reconstructing the AABB, there are four common strategies:</p>
+<ul>
+<li>Utilizing a fixed-size loose AABB that always encloses the object.</li>
+<li>Computing a tight dynamic reconstruction from the original point set.</li>
+<li>Computing a tight dynamic reconstruction using hill climbing.</li>
+<li>Computing an approximate dynamic reconstruction from the rotated AABB.</li>
+</ul>
+<h3 id="aabb-from-the-object-bounding-sphere">AABB from the Object Bounding Sphere</h3>
+<p>The fixed-size encompassing AABB is computed as the bounding box of the bounding sphere of the contained object. <strong>The benefit of this representation is that during update the AABB simply need be translated (by the same translation applied to the bounded object), and any object ortation can be completely ignored.</strong></p>
+<h3 id="aabb-reconstructed-from-the-original-point-set">AABB Reconstructed from the Original Point Set</h3>
+<p>This strategy dynamically resizes the AABB as it is being realigned with the coordiante system axes. The straightforward approach loops through all vertices, keeping track of the vertex most distant along the direction vector. When <span class="math-inline">$n$</span> is large, the tight AABB can be constructed only by the vertices on the convex hull of the object.</p>
+<p><img src="/assets/images/2022-03-26-bounding-volumes/tight-aabb.png" alt="When computing a tight AABB, only the highlighted vertices that lie on the convex hull of the object must be considered." loading="lazy"></p>
+<p>When computing a tight AABB, only the highlighted vertices that lie on the convex hull of the object must be considered.</p>
+<h3 id="aabb-from-hill-climbing-vertices-of-the-object-representation">AABB from Hill-Climbing Vertices of the Object Representation</h3>
+<p>Instead of keeping track of the minimum and maximum extent values along each axis, six vertex pointers are maintained. Corresponding to the same values as before, these now actually point at the (up to six) extremal vertices of the object along each axis direction. The hill-climbing step now proceeds by comparing the referenced vertices against their neighbor vertices to see if they are still extremal in the same direction as before. Those that are not are replaced with one of their more extreme neighbors and the test is repeated until the extremal vertex in that direction is found. <strong>The hill-climbing process requires objects to be convex.</strong></p>
+<p><img src="/assets/images/2022-03-26-bounding-volumes/hill-climbing.png" alt="(a)The extreme vertex E in direction d. (b) After object rotates counterclockwise, the new extreme vertex E in direction d can be obtained by hill climbing along the vertex path highlighted in gray." loading="lazy"></p>
+<h1 id="spheres">Spheres</h1>
+<p>Spheres are defined in terms of a center position and a radius:</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-keyword">struct</span> <span class="hljs-title class_">Sphere</span> {
+	Point c; <span class="hljs-comment">// Sphere center</span>
+	<span class="hljs-type">float</span> r; <span class="hljs-comment">// Sphere radius</span>
+}
+</code></pre></div>
+<h2 id="sphere-sphere-intersection">Sphere-sphere Intersection</h2>
+<p>The Euclidean distance between the sphere centers is computed and compared against the sum of the sphere radii. To avoid an often expensive square root operation, the squared distances are compared.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">TestSphereSphere</span><span class="hljs-params">(Sphere a, Sphere b)</span> </span>{
+	<span class="hljs-comment">// Calculate the squared distance between centers.</span>
+	Vector d = a.c - b.c;
+	<span class="hljs-type">float</span> dist2 = <span class="hljs-built_in">Dot</span>(d, d);
+	<span class="hljs-comment">// Spheres intersect if squared distance is less than squared sum of radii</span>
+	<span class="hljs-type">float</span> radiusSum = a.r + b.r;
+	<span class="hljs-keyword">return</span> dist2 &lt;= radiusSum * radiusSum; 
+}
+</code></pre></div>
+<h2 id="computing-a-bounding-sphere">Computing a Bounding Sphere</h2>
+<p>The algorithm progresses in two passes.</p>
+<ul>
+<li>In the first pass
+<ul>
+<li>Six extremal points along the coordinate system axes are found.</li>
+<li>Out of the six points, the pair of points farthest apart is selected.</li>
+<li>The sphere center is now selected as the midpoint between these two points, and the radius is set to be half the distance between them.</li>
+</ul>
+</li>
+<li>In the second pass
+<ul>
+<li>All points are looped throught again. For all points outside the current sphere, the sphere is updated to be the sphere just encompassing the old sphere and the outside point.</li>
+</ul>
+</li>
+</ul>
+<aside class="editorial-aside"><p>💡 By starting with a better approximation of the true bounding sphere, the resulting sphere could be expected to be even tighter.</p>
+</aside>
+<h3 id="bounding-sphere-from-direction-of-maximum-spread">Bounding Sphere from Direction of Maximum Spread</h3>
+<p>Instead of finding a pair of distant points using an AABB, a suggested approach is to analyze the point cloud using statistical methods to find its direction of maximum spread.</p>
+<p><img src="/assets/images/2022-03-26-bounding-volumes/bounding-sphere-from-direction-of-maximum-spread.png" alt="The same point cloud projected onto two different axes. In (a) the spread on the axis is small. In (b) the spread is much larger. A bounding sphere can be determined from the axis for which the projected point set has the maximum spread." loading="lazy"></p>
+<p>The same point cloud projected onto two different axes. In (a) the spread on the axis is small. In (b) the spread is much larger. A bounding sphere can be determined from the axis for which the projected point set has the maximum spread.</p>
+<p>The <strong>mean</strong> is a measure of the central tendency of all values, <strong>variance</strong> is a messure of their dispersion. They are given by</p>
+<div class="math-display">$$
+u = \frac{1}{n} \sum^n_{i=1} x_i \\
+\sigma^2 = \frac{1}{n}\sum^n_{i = 1}(x_i - u)^2 = \frac{1}{n}\bigg(\sum^n_{i=1} x_i^2\bigg) - u^2
+$$</div>
+<p>For multiple variables, the covariance of the data is conventionally computed and expressed as a matrix, the <strong>covariance matrix</strong>. The covariance matrix <span class="math-inline">$\bold{C} = [c_{ij}]$</span> for a collection of <span class="math-inline">$n$</span> points <span class="math-inline">$P_1, P_2, \dots, P_n$</span> is given by</p>
+<div class="math-display">$$
+c_{ij} = \frac{1}{n}\sum^n_{k = 1}(P_{k, i} - u_i)(P_{k, j} - u_j)
+$$</div>
+<p>or equivalently by</p>
+<div class="math-display">$$
+c_{ij} = \frac{1}{n}\bigg(\sum^n_{k=1}P_{k, i} P_{k, j}\bigg) - u_i u_j
+$$</div>
+<p>where <span class="math-inline">$u_i$</span> is the mean of the <span class="math-inline">$i$</span>-th coordinate value of the points, given by</p>
+<div class="math-display">$$
+u_i = \frac{1}{n}\sum^n_{k=1}P_{k, i}
+$$</div>
+<h3 id="the-minimum-bounding-sphere">The Minimum Bounding Sphere</h3>
+<p>Assume a minimum bounding sphere <span class="math-inline">$S$</span> has been computed for a point set <span class="math-inline">$P$</span>. If a new point <span class="math-inline">$Q$</span> is added to <span class="math-inline">$P$</span>, then only if <span class="math-inline">$Q$</span> lies outside <span class="math-inline">$S$</span> does <span class="math-inline">$S$</span> need to be recomputed. It is not difficult to see that <span class="math-inline">$Q$</span> must lie on the boundary of a new minimum bounding sphere for the point set <span class="math-inline">$P \cup \{ Q\}$</span>.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-function">Sphere <span class="hljs-title">WelzlSphere</span><span class="hljs-params">(
+    Point pt[],
+    <span class="hljs-type">unsigned</span> <span class="hljs-type">int</span> numPts,
+    Point sos[],
+    <span class="hljs-type">unsigned</span> <span class="hljs-type">int</span> numSos
+)</span> </span>{
+    <span class="hljs-comment">// if no input points, the recursion has bottomed out. Now compute an</span>
+    <span class="hljs-comment">// exact sphere based on points in set of support (zero through four points)</span>
+    <span class="hljs-keyword">if</span> (numPts == <span class="hljs-number">0</span>) {
+        <span class="hljs-keyword">switch</span> (numSos) {
+            <span class="hljs-keyword">case</span> <span class="hljs-number">0</span>: <span class="hljs-keyword">return</span> <span class="hljs-built_in">Sphere</span>();
+            <span class="hljs-keyword">case</span> <span class="hljs-number">1</span>: <span class="hljs-keyword">return</span> <span class="hljs-built_in">Sphere</span>(sos[<span class="hljs-number">0</span>]);
+            <span class="hljs-keyword">case</span> <span class="hljs-number">2</span>: <span class="hljs-keyword">return</span> <span class="hljs-built_in">Sphere</span>(sos[<span class="hljs-number">0</span>], sos[<span class="hljs-number">1</span>]);
+            <span class="hljs-keyword">case</span> <span class="hljs-number">3</span>: <span class="hljs-keyword">return</span> <span class="hljs-built_in">Sphere</span>(sos[<span class="hljs-number">0</span>], sos[<span class="hljs-number">1</span>], sos[<span class="hljs-number">2</span>]);
+            <span class="hljs-keyword">case</span> <span class="hljs-number">4</span>: <span class="hljs-keyword">return</span> <span class="hljs-built_in">Sphere</span>(sos[<span class="hljs-number">0</span>], sos[<span class="hljs-number">1</span>], sos[<span class="hljs-number">2</span>], sos[<span class="hljs-number">3</span>]);
+        }
+    }
+    <span class="hljs-comment">// Pick a point at &quot;random&quot; (here just the last point of the input set)</span>
+    <span class="hljs-type">int</span> index = numPts - <span class="hljs-number">1</span>;
+    <span class="hljs-comment">// Recursively compute the smallest bounding sphere of the remaining points</span>
+    Sphere smallestSphere = <span class="hljs-built_in">WelzlSphere</span>(pt, numPts - <span class="hljs-number">1</span>, sos, numSos); <span class="hljs-comment">// (*)</span>
+    <span class="hljs-comment">// If the selected point lies inside this sphere, it is indeed the smallest</span>
+    <span class="hljs-keyword">if</span>(<span class="hljs-built_in">PointInsideSphere</span>(pt[index], smallestSphere))
+        <span class="hljs-keyword">return</span> smallestSphere;
+    <span class="hljs-comment">// Otherwise, update set of support to additionally contain the new point</span>
+    sos[numSos] = pt[index]
+    <span class="hljs-comment">// Recursively compute the smallest sphere of remaining points with new s.o.s.</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">WelzlSphere</span>(pt, numPts - <span class="hljs-number">1</span>, sos, numSos + <span class="hljs-number">1</span>);
+}
+</code></pre></div>
+<h1 id="oriented-bounding-boxes-obbs">Oriented Bounding Boxes (OBBs)</h1>
+<p>An oriented bounding box (OBB) is a rectangular block, much like an AABB but with an arbitrary orientation. There are so many representations of OBB, following is one of them.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-keyword">struct</span> <span class="hljs-title class_">OBB</span> {
+    Point c; <span class="hljs-comment">// OBB center point</span>
+    Vector u[<span class="hljs-number">3</span>]; <span class="hljs-comment">// Local x-, y-, and z-axes</span>
+    Vector e; <span class="hljs-comment">// Positive halfwidth extends of OBB along each axis</span>
+}
+</code></pre></div>
+<h2 id="obb-obb-intersection">OBB-OBB Intersection</h2>
+<h1 id="sphere-swept-volumes">Sphere-swept Volumes</h1>
+<p><img src="/assets/images/2022-03-26-bounding-volumes/sphere-swept-volumes.png" alt="(a) A sphere-swept point(SSP). (b) A sphere-swept line(SSL). (c) A sphere-swept rectangle (SSR)." loading="lazy"></p>
+<p>Sphere-swept points (SSPs), sphere-swept lines (SSLs), and sphere-swept rectangles (SSRs) — are commonly referred to, respectively, as <em>spheres</em>, <em>capsules</em>, and <em>lozenges</em>.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-keyword">struct</span> <span class="hljs-title class_">Capsule</span> {
+    Point a; <span class="hljs-comment">// Medial line segment start point</span>
+    Point b; <span class="hljs-comment">// Medial line segment endpoint</span>
+    <span class="hljs-type">float</span> r; <span class="hljs-comment">// Radius</span>
+}
+   
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">Lozenge</span> {
+    Point a; <span class="hljs-comment">// Origin</span>
+    Vector u[<span class="hljs-number">2</span>]; <span class="hljs-comment">// The two edges axes of the rectangle</span>
+    <span class="hljs-type">float</span> r; <span class="hljs-comment">// Radius</span>
+};
+</code></pre></div>
+<h2 id="sphere-swept-volume-intersection">Sphere-swept Volume Intersection</h2>
+<p>By construction, all sphere-swept volume tests can be formulated in the same way. First, the distance between the inner structures is computed. Then this distance is compared against the sum of the radii.</p>
+<h1 id="halfspace-intersection-volumes">Halfspace Intersection Volumes</h1>
+<p>Although convex hulls form the tightest bounding volumes, they are not neces- sarily the best choice of bounding volume. Some drawbacks of convex hulls include their being expensive and difficult to compute, taking large amounts of memory to represent, and potentially being costly to operate upon. By limiting the number of halfspaces used in the intersection volume, several simpler alternative bounding volumes can be formed.</p>
+<p><img src="/assets/images/2022-03-26-bounding-volumes/stab.png" alt="A slab is the infinite region of space between two planes, defined by a normal n and two signed distances from the origin." loading="lazy"></p>
+<p>A slab is the infinite region of space between two planes, defined by a normal <strong>n</strong> and two signed distances from the origin.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-keyword">struct</span> <span class="hljs-title class_">Slab</span> {
+    <span class="hljs-type">float</span> n[<span class="hljs-number">3</span>]; <span class="hljs-comment">// Normal n = (a, b, c)</span>
+    <span class="hljs-type">float</span> dNear; <span class="hljs-comment">// Signed distance from origin for near plane (dNear)</span>
+    <span class="hljs-type">float</span> dFar; <span class="hljs-comment">// Signed distance from origin for far plane (dFar)</span>
+};
+</code></pre></div>
+<p>To form a bounding volume, a number of normals are chosen. Then, for each normal, pairs of planes are positioned so that they bound the object on both its sides along the direction of the normal. <strong>To form a closed 3D volume, at least three slabs are required.</strong></p>
+<h2 id="discrete-orientation-polytopes-k-dops">Discrete-orientation Polytopes (k-DOPs)</h2>
+<p>These <em>k</em>-DOPs are convex polytopes, almost identical to the slab-based volumes except that <strong>the normals are defined as a fixed set of axes shared among all <em>k</em>-DOP bounding volumes.</strong></p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-keyword">struct</span> <span class="hljs-title class_">DOP8</span> {
+    <span class="hljs-type">float</span> min[<span class="hljs-number">4</span>]; <span class="hljs-comment">// Minimum distance (from origin) along axes 0 to 3</span>
+    <span class="hljs-type">float</span> max[<span class="hljs-number">4</span>]; <span class="hljs-comment">// Maximum distance (from origin) along axes 0 to 3</span>
+}; 
+</code></pre></div>
+<p>An 8-DOP has faces aligned with the eight directions <span class="math-inline">$(\pm1, \pm1, \pm1)$</span> and a 12-DOP with the 12 directions <span class="math-inline">$(\pm1, \pm1, 0)$</span>, <span class="math-inline">$(\pm1, 0, \pm1)$</span> and <span class="math-inline">$(0, \pm1, \pm1)$</span>.</p>
+<p><img src="/assets/images/2022-03-26-bounding-volumes/8-dop.png" alt="8-DOP for triangle (3,1),(5,4),(1,5) is {1,1,4,−4,5,5,9,2} for axes (1,0), (0,1),  (1, 1), (1, −1)." loading="lazy"></p>
+<p>8-DOP for triangle (3,1),(5,4),(1,5) is {1,1,4,−4,5,5,9,2} for axes (1,0), (0,1),  (1, 1), (1, −1).</p>
+<aside class="editorial-aside"><p>💡 Note that the <em>k</em>-DOP is not just any intersection of slabs, but the tightest slabs that
+form the body.</p>
+</aside>
+<h2 id="k-dop-k-dop-overlap-test">k-DOP-k-DOP Overlap Test</h2>
+<p>Due to the fixed set of axes being shared among all objects, the test simply checks the <span class="math-inline">$k/2$</span> intervals for overlap. If any pair of intervals do not overlap, the k-DOPs do not intersect.</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">TestKDOPKDOP</span><span class="hljs-params">(KDOP &amp;a, KDOP &amp;b, <span class="hljs-type">int</span> k)</span> </span>{
+  <span class="hljs-comment">// Check if any intervals are non-overlapping, return if so</span>
+  <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; k / <span class="hljs-number">2</span>; i++)
+    <span class="hljs-keyword">if</span> (a.min[i] &gt; b.max[i] || a.max[i] &lt; b.min[i])
+      <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+
+  <span class="hljs-comment">// All intervals are overlapping, so k-DOPs must intersect</span>
+  <span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+}
+</code></pre></div>
+<h2 id="computing-and-realigning-k-dops">Computing and Realigning k-DOPs</h2>
+<p>Computing the k-DOP for an object can be seen as a generalization of the method for computing an AABB, much as the overlap test for two k-DOPs is really a generalization of the AABB-AABB overlap test. <strong>As such, a k-DOP is simply computed from the projection spread of the object vertices along the defining axes of the k-DOP</strong>.</p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E/">#游戏引擎</a><a class="tag-inline" href="/tags/%E7%A2%B0%E6%92%9E%E6%A3%80%E6%B5%8B/">#碰撞检测</a><a class="tag-inline" href="/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/">#读书笔记</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2022/03/12/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-03-12-%E8%BF%90%E8%A1%8C%E6%97%B6%E6%B8%B8%E6%88%8F%E6%80%A7%E5%9F%BA%E7%A1%80%E7%B3%BB%E7%BB%9F/"><span class="pager-dir">← 上一篇</span><span class="pager-title">运行时游戏性基础系统</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2022/04/05/reading/realtime-collision-detection/2022-04-05-basic-primitive-tests/"><span class="pager-dir">下一篇 →</span><span class="pager-title">Basic Primitive Tests</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2022/04/06/reading/realtime-collision-detection/2022-04-06-bounding-volume-hierarchies/">
+          <span class="related-date">2022.04.06</span>
+          <span class="related-title">Bounding Volume Hierarchies</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/04/13/reading/realtime-collision-detection/2022-04-13-convexity-based-methods/">
+          <span class="related-date">2022.04.13</span>
+          <span class="related-title">Convexity-based Methods</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/04/05/reading/realtime-collision-detection/2022-04-05-basic-primitive-tests/">
+          <span class="related-date">2022.04.05</span>
+          <span class="related-title">Basic Primitive Tests</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/04/14/reading/realtime-collision-detection/2022-04-14-geometrical-robustness/">
+          <span class="related-date">2022.04.14</span>
+          <span class="related-title">Geometrical Robustness</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/04/08/reading/realtime-collision-detection/2022-04-10-spatial-partitioning/">
+          <span class="related-date">2022.04.08</span>
+          <span class="related-title">Spatial Partitioning</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/04/11/reading/realtime-collision-detection/2022-04-11-a-math-and-geometry-primer/">
+          <span class="related-date">2022.04.11</span>
+          <span class="related-title">A Math and Geometry Primer</span>
+          <span class="related-cat"></span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2022/03/26/reading/realtime-collision-detection/2022-03-26-bounding-volumes/" data-page-id="2022/03/26/reading/realtime-collision-detection/2022-03-26-bounding-volumes/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 20</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#desirable-bv-characteristics">Desirable BV Characteristics</a></li>
+<li class="toc-item toc-depth-0"><a href="#axis-aligned-bounding-boxes-aabbs">Axis-aligned Bounding Boxes (AABBs)</a></li>
+<li class="toc-item toc-depth-1"><a href="#aabb-aabb-intersection">AABB-AABB Intersection</a></li>
+<li class="toc-item toc-depth-1"><a href="#computing-and-updating-aabbs">Computing and Updating AABBs</a></li>
+<li class="toc-item toc-depth-2"><a href="#aabb-from-the-object-bounding-sphere">AABB from the Object Bounding Sphere</a></li>
+<li class="toc-item toc-depth-2"><a href="#aabb-reconstructed-from-the-original-point-set">AABB Reconstructed from the Original Point Set</a></li>
+<li class="toc-item toc-depth-2"><a href="#aabb-from-hill-climbing-vertices-of-the-object-representation">AABB from Hill-Climbing Vertices of the Object Representation</a></li>
+<li class="toc-item toc-depth-0"><a href="#spheres">Spheres</a></li>
+<li class="toc-item toc-depth-1"><a href="#sphere-sphere-intersection">Sphere-sphere Intersection</a></li>
+<li class="toc-item toc-depth-1"><a href="#computing-a-bounding-sphere">Computing a Bounding Sphere</a></li>
+<li class="toc-item toc-depth-2"><a href="#bounding-sphere-from-direction-of-maximum-spread">Bounding Sphere from Direction of Maximum Spread</a></li>
+<li class="toc-item toc-depth-2"><a href="#the-minimum-bounding-sphere">The Minimum Bounding Sphere</a></li>
+<li class="toc-item toc-depth-0"><a href="#oriented-bounding-boxes-obbs">Oriented Bounding Boxes (OBBs)</a></li>
+<li class="toc-item toc-depth-1"><a href="#obb-obb-intersection">OBB-OBB Intersection</a></li>
+<li class="toc-item toc-depth-0"><a href="#sphere-swept-volumes">Sphere-swept Volumes</a></li>
+<li class="toc-item toc-depth-1"><a href="#sphere-swept-volume-intersection">Sphere-swept Volume Intersection</a></li>
+<li class="toc-item toc-depth-0"><a href="#halfspace-intersection-volumes">Halfspace Intersection Volumes</a></li>
+<li class="toc-item toc-depth-1"><a href="#discrete-orientation-polytopes-k-dops">Discrete-orientation Polytopes (k-DOPs)</a></li>
+<li class="toc-item toc-depth-1"><a href="#k-dop-k-dop-overlap-test">k-DOP-k-DOP Overlap Test</a></li>
+<li class="toc-item toc-depth-1"><a href="#computing-and-realigning-k-dops">Computing and Realigning k-DOPs</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

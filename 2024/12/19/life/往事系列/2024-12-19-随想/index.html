@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>随想 - 2024/12/19 — NullSpace</title>
+  <meta name="description" content="最近非常忙，自从团队人数进一步缩减之后，事情反而还变多了，每天白天只能在各种会议以及各种救火中结束，之前养成的一些习惯很自然地丢失了。比如早起的练琴，中午吃饭前的看书，甚至周末有时候也需要投入时间在工作中，当我回顾豆瓣阅读记录的时候，惊讶地发现今年就没看什么书，这着实让我非常恐慌。 渐渐能明白到，有时候并不是不想静下心专注地做某件事情，而是根本无法静下心，当自由时间少到一定程度的时候，就只想躺着。…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2024/12/19/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2024-12-19-%E9%9A%8F%E6%83%B3/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="随想 - 2024/12/19 — NullSpace" />
+  <meta property="og:description" content="最近非常忙，自从团队人数进一步缩减之后，事情反而还变多了，每天白天只能在各种会议以及各种救火中结束，之前养成的一些习惯很自然地丢失了。比如早起的练琴，中午吃饭前的看书，甚至周末有时候也需要投入时间在工作中，当我回顾豆瓣阅读记录的时候，惊讶地发现今年就没看什么书，这着实让我非常恐慌。 渐渐能明白到，有时候并不是不想静下心专注地做某件事情，而是根本无法静下心，当自由时间少到一定程度的时候，就只想躺着。…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2024/12/19/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2024-12-19-%E9%9A%8F%E6%83%B3/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Life/">Life</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2024-12-19T00:00:00.000Z">2024.12.19</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>686 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 2 分钟</span>
+      </div>
+      <h1 class="article-title">随想 - 2024/12/19</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>最近非常忙，自从团队人数进一步缩减之后，事情反而还变多了，每天白天只能在各种会议以及各种救火中结束，之前养成的一些习惯很自然地丢失了。比如早起的练琴，中午吃饭前的看书，甚至周末有时候也需要投入时间在工作中，当我回顾豆瓣阅读记录的时候，惊讶地发现今年就没看什么书，这着实让我非常恐慌。</p>
+<p>渐渐能明白到，有时候并不是不想静下心专注地做某件事情，而是根本无法静下心，当自由时间少到一定程度的时候，就只想躺着。所以近几个月甚至有点行尸走肉的感觉，下班回家看看球，周末打打球，其余时间都在上班。当聊以自慰的事情不太多的时候，生活就靠那些事情的进步来支撑了。</p>
+<p>自从厌倦了公司的公杆之后随便买了个两百块的球杆，这个球杆虽然便宜，但是给我的快感却不少。无谓的低级失误骤减，面对本来几乎打成平手的对手，也能有不错的胜率。但这种快乐也没有持续太久，毕竟公司人多，而且中八就只有八个球，不确定性很大，愉悦性比较有限。</p>
+<p>之前的球友走了之后很久没有去球馆打球了，周三的免费活动也没能吸引我，但这两个月百无聊赖的周末，还是迫使我去球馆冒冒脸，重拾了几周斯诺克之后就回到之前的状态，最近明显能感受到斯诺克的稳定性稍微比以前高了点，只要球形较散，也是比较有信心能打20+。当然，其实这只是一个比较初级的水平，昨晚被苗哥教训了一个晚上，其中一局还能近距离欣赏到苗哥的单杆91，敬佩之余按按在想，其实这些需要花时间的技艺均唯手熟尔。只要好好坚持，认真对待每一球，总有一天自己也能达到那个水平。</p>
+<p>眨眼快到年末，装修还没能结束，估计年前也很艰难了，时间太长激情也没有了，更多的是烦躁，给了钱依然无法控制的烦躁。然而面对无法控制的事情，除了平常心又能如何？人总是希望人生过的慢点，然而这几个月是我一点都不想过的时间，如果可以选择，我希望直接跳过这几个月。</p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E7%94%9F%E6%B4%BB/">#生活</a><a class="tag-inline" href="/tags/%E9%9A%8F%E7%AC%94/">#随笔</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2024/11/09/computer/2024-11-09-%E5%85%89%E7%BA%BF%E8%BF%BD%E8%B8%AA%E5%88%9D%E6%AD%A5/"><span class="pager-dir">← 上一篇</span><span class="pager-title">光线追踪初步</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2024/12/30/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2024-12-30-%E9%9A%8F%E6%83%B3/"><span class="pager-dir">下一篇 →</span><span class="pager-title">随想 - 2024/12/30</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2025/05/24/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2025-05-24-%E9%9A%8F%E6%83%B3/">
+          <span class="related-date">2025.05.24</span>
+          <span class="related-title">随想 - 2025/05/24</span>
+          <span class="related-cat">Life</span>
+        </a>
+        <a class="related-row" href="/2024/12/30/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2024-12-30-%E9%9A%8F%E6%83%B3/">
+          <span class="related-date">2024.12.30</span>
+          <span class="related-title">随想 - 2024/12/30</span>
+          <span class="related-cat">Life</span>
+        </a>
+        <a class="related-row" href="/2024/10/08/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2024-10-08-%E9%9A%8F%E6%83%B3/">
+          <span class="related-date">2024.10.08</span>
+          <span class="related-title">随想 - 2024/10/08</span>
+          <span class="related-cat">Life</span>
+        </a>
+        <a class="related-row" href="/2025/02/21/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2025-02-21-%E9%9A%8F%E6%83%B3/">
+          <span class="related-date">2025.02.21</span>
+          <span class="related-title">随想 - 2025/02/21</span>
+          <span class="related-cat">Life</span>
+        </a>
+        <a class="related-row" href="/2025/03/02/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2025-03-02-%E8%A3%85%E4%BF%AE%E8%AE%B0%E5%BD%95-%E6%95%B0%E6%8D%AE/">
+          <span class="related-date">2025.03.02</span>
+          <span class="related-title">装修记录 - 数据</span>
+          <span class="related-cat">Life</span>
+        </a>
+        <a class="related-row" href="/2025/06/30/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2025-06-30-%E9%9A%8F%E6%83%B3/">
+          <span class="related-date">2025.06.30</span>
+          <span class="related-title">随想 - 2025/06/30</span>
+          <span class="related-cat">Life</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2024/12/19/life/%E5%BE%80%E4%BA%8B%E7%B3%BB%E5%88%97/2024-12-19-%E9%9A%8F%E6%83%B3/" data-page-id="2024/12/19/life/往事系列/2024-12-19-随想/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

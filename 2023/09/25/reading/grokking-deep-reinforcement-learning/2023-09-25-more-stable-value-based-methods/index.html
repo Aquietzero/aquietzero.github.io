@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>More stable value-based methods — NullSpace</title>
+  <meta name="description" content="DQN: Making reinforcement learning more like supervised learning Deep Q-network (DQN) is one of the most popular DRL algorithms because it started a series of research innovations that mark the histor…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2023/09/25/reading/grokking-deep-reinforcement-learning/2023-09-25-more-stable-value-based-methods/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="More stable value-based methods — NullSpace" />
+  <meta property="og:description" content="DQN: Making reinforcement learning more like supervised learning Deep Q-network (DQN) is one of the most popular DRL algorithms because it started a series of research innovations that mark the histor…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2023/09/25/reading/grokking-deep-reinforcement-learning/2023-09-25-more-stable-value-based-methods/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        
+        <time datetime="2023-09-25T00:00:00.000Z">2023.09.25</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.3k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 6 分钟</span>
+      </div>
+      <h1 class="article-title">More stable value-based methods</h1>
+    </header>
+
+    <div class="prose post-body">
+      <h1 id="dqn-making-reinforcement-learning-more-like-supervised-learning">DQN: Making reinforcement learning more like supervised learning</h1>
+<p>Deep Q-network (DQN) is one of the most popular DRL algorithms because it started a series of research innovations that mark the history of RL.</p>
+<h2 id="common-problems-in-value-based-deep-reinforcement-learning">Common problems in value-based deep reinforcement learning</h2>
+<p>Two most common problems in value-based deep reinforcement learning:</p>
+<h3 id="the-violation-of-the-iid-assumption">The violation of the IID assumption</h3>
+<p>In supervised learning, we obtain a full dataset in advance. We preprocess it, shuffle it, and then split it into sets for training. One crucial step in this process is the shuffling of the dataset. By doing so, we allow our optimization method to avoid developing overfitting biases.</p>
+<p>In reinforcement learning, data is often gathered online; as a result, the experience sample generated at time step <span class="math-inline">$t+1$</span> correlates with experience sample gathered at time step <span class="math-inline">$t$</span>. Moreover, as the policy is to improve, it changes the underlying data-generating process changes, which means that <strong>new data is locally correlated and not evenly distributed</strong>.</p>
+<h3 id="stationary-of-targets">Stationary of targets</h3>
+<p>The targets we use to train our network are calculated using the network itself. As a result, the function changes with every update, in turn changing the targets.</p>
+<p><img src="/assets/images/2023-09-25-more-stable-value-based-methods/non-stationarity-of-targets.png" alt="" loading="lazy"></p>
+<h2 id="using-target-networks">Using target networks</h2>
+<p>A straightforward way to make target values more stationary is to have a separate network that we can fix for multiple steps and reserve it for calculating more stationary targets. The network with this purpose in DQN is called the <strong>target network</strong>.</p>
+<p><img src="/assets/images/2023-09-25-more-stable-value-based-methods/q-function-optimization-without-target-network.png" alt="" loading="lazy"></p>
+<p>By using a target network to fix targets, we mitigate the issue of “chasing your own tail” by artificially creating several small supervised learning problems presented sequentially to the agent.</p>
+<div class="math-display">$$
+\begin{gather}
+\nabla_{\theta_i} L_i(\theta_i) = \Bbb E_{s, a, r, s&#39;}[(r + \gamma \max_{a&#39;} Q(s&#39;, a&#39;; \theta_i) - Q(s, a; \theta_i))  \nabla_{\theta_i} Q(s, a; \theta_i)] \\
+\downarrow \\
+\nabla_{\theta_i} L_i(\theta_i) = \Bbb E_{s, a, r, s&#39;}[(r + \gamma \max_{a&#39;} Q(s&#39;, a&#39;; \textcolor{blue}{\theta^-}) - Q(s, a; \theta_i)) \nabla_{\theta_i} Q(s, a; \theta_i)]
+\end{gather}
+$$</div>
+<p>The only difference between these two equations is the age of the neural network weights. A target network is a previous instance of the neural network that we freeze for a number of steps. <strong>In practice, we don’t have two “networks”, we have two instances of the neural network weights</strong>.</p>
+<p>By using target networks, we stablize training, but we also slow down learning because you’re no longer training on up-to-date values.</p>
+<h2 id="using-larger-networks">Using larger networks</h2>
+<p>Another way to lessen the non-stationarity issue, to some degree, is to use larger networks.</p>
+<aside class="editorial-aside"><p>💡 To mitigate the non-stationary issue we can</p>
+<ol>
+<li>Create a target network that provides us with a temporarily stationary target value.</li>
+<li>Create large-enough networks so that they can “see” the small differences between similar states (like those temporally correlated)</li>
+</ol>
+</aside>
+<h2 id="using-experience-replay">Using experience replay</h2>
+<p>Experience replay consists of a data structure, often referred to as a replay buffer or a replay memory, that holds experience samples for several steps, allowing the sampling of mini-batches from a broad set of past experiences.</p>
+<p><img src="/assets/images/2023-09-25-more-stable-value-based-methods/dqn-with-replay-buffer.png" alt="" loading="lazy"></p>
+<p>Unfortunately, the implementation becomes a little bit of challenge when working with high-dimensional observations, because poorly implemented replay buffers hit a hardware memory limit quickly in high-dimensional environments.</p>
+<div class="math-display">$$
+\begin{gather}
+\nabla_{\theta_i} L_i(\theta_i) = \Bbb E_{s, a, r, s&#39;}[(r + \gamma \max_{a&#39;} Q(s&#39;, a&#39;; {\theta^-}) - Q(s, a; \theta_i)) \nabla_{\theta_i} Q(s, a; \theta_i)] \\
+\downarrow \\
+\nabla_{\theta_i} L_i(\theta_i) = \Bbb E_{\textcolor{blue}{(s, a, r, s&#39;) \sim U(D)}}[(r + \gamma \max_{a&#39;} Q(s&#39;, a&#39;; {\theta^-}) - Q(s, a; \theta_i)) \nabla_{\theta_i} Q(s, a; \theta_i)]
+\end{gather}
+$$</div>
+<p>The only difference between these two equations is that we’re now obtaining the experiences we use for training by <strong>sampling uniformly at ranom the replay buffer <span class="math-inline">$D$</span>, instead of using the online experiences as before</strong>.</p>
+<aside class="editorial-aside"><p>💡 The best solution to the problem of data not being IID is called experience replay. As the agent collects experiences tuples <span class="math-inline">$e_t = (S_t, A_t, R_{t+1}, S_{t+1})$</span> online, we insert them into a data structure, commonly referred to as the replay buffer <span class="math-inline">$D$</span>, such that <span class="math-inline">$D = \{e_1, e_2, \dots, e_t\}$</span>. The size of the replay buffer depends on the problem.
+Then the agent is trained on mini-batches sampled, usually uniformly at random, from the buffer, so that each sample has equal probability of being selected.</p>
+</aside>
+<h2 id="the-full-deep-q-network-dqn-algorithm">The full deep Q-network (DQN) algorithm</h2>
+<p>Selections we made</p>
+<ul>
+<li>Approximate the action-value function <span class="math-inline">$Q(s, a; \theta)$</span></li>
+<li>Use a state-in-values-out architecture (nodes: 4, 512, 128, 2)</li>
+<li>Optimize the action-value function to approximate the optimal action-value function <span class="math-inline">$q^*(s, a)$</span></li>
+<li>Use off-policy TD targets <span class="math-inline">$(r + \gamma * \max_a&#39; Q(s&#39;, a&#39;; \theta))$</span> to evaluate policies</li>
+<li>Use MSE for loss function</li>
+<li>Use RMSprop as the optimizer with a learning rate of 0.0005</li>
+</ul>
+<p>Some of the differences are that in the DQN implementation we now</p>
+<ul>
+<li>Use an exponentially decaying epsilon-greedy strategy to improve policies, decaying from <span class="math-inline">$1.0$</span> to <span class="math-inline">$0.3$</span> in roughly <span class="math-inline">$20,000$</span> steps.</li>
+<li>Use a replay buffer with <span class="math-inline">$320$</span> samples min, <span class="math-inline">$50,000$</span> max, and mini-batches of <span class="math-inline">$64$</span>.</li>
+<li>Use a target network that updates every <span class="math-inline">$15$</span> steps.</li>
+</ul>
+<p>DQN has three main steps:</p>
+<ol>
+<li>Collect experiences tupes <span class="math-inline">$(s, a, r, s&#39;, d)$</span> and insert it into the replay buffer</li>
+<li>Randomly sample a mini-batch from the buffer, and calculate the off-policy TD targets <span class="math-inline">$(r + \gamma * \max_{a&#39;} Q(s&#39;, a&#39;; \theta))$</span> for the whole batch</li>
+<li>Fit the action-value function <span class="math-inline">$Q(s, a;\theta)$</span> using MSE and RMSprop</li>
+</ol>
+<h1 id="double-dqn-mitigating-the-overestimation-of-action-value-functions">Double DQN: Mitigating the overestimation of action-value functions</h1>
+<p>One of the main improvements to DQN is called <strong>double deep Q-networks (DDQN)</strong>. This improvement consists of adding double learning to our DQN agent.</p>
+<h2 id="separating-action-selection-from-action-evaluation">Separating action selection from action evaluation</h2>
+<p>One way to better understand positive bias and how we can address it when using function approximation is by unwrapping the <span class="math-inline">$**\max**$</span> operator in the target calculations. <strong>The <span class="math-inline">$\max$</span> of a Q-function is the same as the Q-function of the <span class="math-inline">$\arg\max$</span> action.</strong></p>
+<div class="math-display">$$
+\max_{a&#39;} Q(s&#39;, a&#39;; \theta^-) \iff Q(s&#39;, \arg\max_{a&#39;} Q(s&#39;, a&#39;; \theta^-); \theta^-)
+$$</div>
+<p>plugging this equivalence into the DQN function, we have</p>
+<div class="math-display">$$
+\nabla_{\theta_i} L_i(\theta_i) =
+\Bbb E_{
+    {(s, a, r, s&#39;) \sim U(D)}
+}[(r + \gamma \textcolor{blue}{Q(s&#39;, \arg\max_{a&#39;} Q(s&#39;, a&#39;; \theta^-); \theta^-)} - Q(s, a; \theta_i)) \nabla_{\theta_i} Q(s, a; \theta_i)]
+$$</div>
+<p>A way to reduce the chance of positive bias is to have two instances of the action-value function. <strong>In double learning, one estimator selects the index of what is believes to be the highest-valued action, and the other estimator gives the value of this action.</strong></p>
+<p>In practice, we can perform double learning with the other network, the target network. However, instead of training both the online and target networks, we continue training only the online network, but use the target network to help us cross-validate the estimates. <strong>We use the online network to find the index of the best action, then we use the target network to evaluate the previously selected action.</strong></p>
+<p><img src="/assets/images/2023-09-25-more-stable-value-based-methods/selecting-action-evaluating-action.png" alt="" loading="lazy"></p>
+<div class="math-display">$$
+\nabla_{\theta_i} L_i(\theta_i) = \Bbb E_{
+    {(s, a, r, s&#39;) \sim U(D)}
+}[(r + \gamma \textcolor{blue}{Q(s&#39;, \arg\max_{a&#39;} Q(s&#39;, a&#39;; \textcolor{red}{\theta_i}); \theta^-)} - Q(s, a; \theta_i)) \nabla_{\theta_i} Q(s, a; \theta_i)]
+$$</div>
+<p>The only difference in DDQN is now we use the online weights to select the action, but still use the frozen weights to get the estimates.</p>
+<h2 id="a-more-forgiving-loss-function">A more forgiving loss function</h2>
+<p>MSE is a ubiquitous loss fucntion because it’s simple, but one of the issues with using MSE for reinforcement learning is that <strong>it penalizes large errors more than small errors.</strong></p>
+<p><img src="/assets/images/2023-09-25-more-stable-value-based-methods/mse.png" alt="" loading="lazy"></p>
+<p>A more robust to outliers is the <strong>mean absolute error</strong>, also know as <strong>MAE</strong> or <strong>L1 loss</strong>.</p>
+<p><img src="/assets/images/2023-09-25-more-stable-value-based-methods/mae.png" alt="" loading="lazy"></p>
+<p>But MAE does not have its gradients decrease as the loss goes to zero. Combing MSE and MAE we have <strong>Huber loss</strong>. The Huber loss uses a hyperparameter <span class="math-inline">$\delta$</span> to set the threshold in which the loss goes from quadratic to linear.</p>
+<p><img src="/assets/images/2023-09-25-more-stable-value-based-methods/mse-mae-huber-loss.png" alt="" loading="lazy"></p>
+<p>When <span class="math-inline">$\delta = 0$</span>, it equals to MAE while when <span class="math-inline">$\delta = \infty$</span> it’s MSE.</p>
+<h2 id="the-full-double-deep-q-network-ddqn-algorithm">The full double deep Q-network (DDQN) algorithm</h2>
+<p>Selections we made</p>
+<ul>
+<li>Approximate the action-value function <span class="math-inline">$Q(s, a; \theta)$</span></li>
+<li>Use a state-in-values-out architecture (nodes: 4, 512, 128, 2)</li>
+<li>Optimize the action-value function to approximate the optimal action-value function <span class="math-inline">$q^*(s, a)$</span></li>
+<li>Use off-policy TD targets <span class="math-inline">$(r + \gamma * \max_a&#39; Q(s&#39;, a&#39;; \theta))$</span> to evaluate policies</li>
+<li>Use an adjustable Huber loss and set the <code>max_gradient_norm</code> to <span class="math-inline">$\infty$</span>, which is MSE</li>
+<li>Use RMSprop as the optimizer with a learning rate of 0.0007</li>
+</ul>
+<p>In DDQN, we’re still using</p>
+<ul>
+<li>An exponentially decaying epsilon-greedy strategy to improve policies, decaying from <span class="math-inline">$1.0$</span> to <span class="math-inline">$0.3$</span> in roughly <span class="math-inline">$20,000$</span> steps.</li>
+<li>Use a replay buffer with <span class="math-inline">$320$</span> samples min, <span class="math-inline">$50,000$</span> max, and mini-batches of <span class="math-inline">$64$</span>.</li>
+<li>Use a target network that updates every <span class="math-inline">$15$</span> steps.</li>
+</ul>
+<p>DDQN has three main steps:</p>
+<ol>
+<li>Collect experiences tupes <span class="math-inline">$(s, a, r, s&#39;, d)$</span> and insert it into the replay buffer</li>
+<li>Randomly sample a mini-batch from the buffer, and calculate the off-policy TD targets <span class="math-inline">$(r + \gamma * \max_{a&#39;} Q(s&#39;, a&#39;; \theta))$</span> for the whole batch</li>
+<li>Fit the action-value function <span class="math-inline">$Q(s, a;\theta)$</span> using MSE and RMSprop</li>
+</ol>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/AI/">#AI</a><a class="tag-inline" href="/tags/%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0/">#强化学习</a><a class="tag-inline" href="/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/">#读书笔记</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2023/09/25/reading/grokking-deep-reinforcement-learning/2023-09-25-introduction-to-value-based-deep-reinforcement-learning/"><span class="pager-dir">← 上一篇</span><span class="pager-title">Introduction to value-based deep reinforcement learning</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2023/10/10/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-10-10-rnn/"><span class="pager-dir">下一篇 →</span><span class="pager-title">RNN</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2023/09/25/reading/grokking-deep-reinforcement-learning/2023-09-25-introduction-to-value-based-deep-reinforcement-learning/">
+          <span class="related-date">2023.09.25</span>
+          <span class="related-title">Introduction to value-based deep reinforcement learning</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2023/08/25/reading/grokking-deep-reinforcement-learning/2023-08-25-introduction/">
+          <span class="related-date">2023.08.25</span>
+          <span class="related-title">Introduction</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2023/09/20/reading/grokking-deep-reinforcement-learning/2023-09-20-improving-agents-behaviors/">
+          <span class="related-date">2023.09.20</span>
+          <span class="related-title">Improving Agent&#39;s Behaviors</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2023/09/02/reading/grokking-deep-reinforcement-learning/2023-09-02-mathematical-foundations-of-reinforcement-learning/">
+          <span class="related-date">2023.09.02</span>
+          <span class="related-title">Mathematical foundations of reinforcement learning</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2023/09/22/reading/grokking-deep-reinforcement-learning/2023-09-22-achieving-goals-more-effectively-and-efficiently/">
+          <span class="related-date">2023.09.22</span>
+          <span class="related-title">Achieving goals more effectively and efficiently</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2023/09/05/reading/grokking-deep-reinforcement-learning/2023-09-05-balancing-immediate-and-long-term-goals/">
+          <span class="related-date">2023.09.05</span>
+          <span class="related-title">Balancing immediate and long-term goals</span>
+          <span class="related-cat"></span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2023/09/25/reading/grokking-deep-reinforcement-learning/2023-09-25-more-stable-value-based-methods/" data-page-id="2023/09/25/reading/grokking-deep-reinforcement-learning/2023-09-25-more-stable-value-based-methods/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 12</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#dqn-making-reinforcement-learning-more-like-supervised-learning">DQN: Making reinforcement learning more like supervised learning</a></li>
+<li class="toc-item toc-depth-1"><a href="#common-problems-in-value-based-deep-reinforcement-learning">Common problems in value-based deep reinforcement learning</a></li>
+<li class="toc-item toc-depth-2"><a href="#the-violation-of-the-iid-assumption">The violation of the IID assumption</a></li>
+<li class="toc-item toc-depth-2"><a href="#stationary-of-targets">Stationary of targets</a></li>
+<li class="toc-item toc-depth-1"><a href="#using-target-networks">Using target networks</a></li>
+<li class="toc-item toc-depth-1"><a href="#using-larger-networks">Using larger networks</a></li>
+<li class="toc-item toc-depth-1"><a href="#using-experience-replay">Using experience replay</a></li>
+<li class="toc-item toc-depth-1"><a href="#the-full-deep-q-network-dqn-algorithm">The full deep Q-network (DQN) algorithm</a></li>
+<li class="toc-item toc-depth-0"><a href="#double-dqn-mitigating-the-overestimation-of-action-value-functions">Double DQN: Mitigating the overestimation of action-value functions</a></li>
+<li class="toc-item toc-depth-1"><a href="#separating-action-selection-from-action-evaluation">Separating action selection from action evaluation</a></li>
+<li class="toc-item toc-depth-1"><a href="#a-more-forgiving-loss-function">A more forgiving loss function</a></li>
+<li class="toc-item toc-depth-1"><a href="#the-full-double-deep-q-network-ddqn-algorithm">The full double deep Q-network (DDQN) algorithm</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

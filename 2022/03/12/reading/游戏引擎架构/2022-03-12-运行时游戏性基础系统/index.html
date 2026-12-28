@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>运行时游戏性基础系统 — NullSpace</title>
+  <meta name="description" content="游戏性基础系统的组件 多数游戏引擎都会带有一套运行时软件组件，它们合作提供一套框架实现游戏独特的规则，目标，动态世界元素。游戏业界对这些组件无标准命名，但我们把它们总称为引擎的 游戏性基础系统（gameplay foundation system） 。 每个游戏引擎的游戏性软件设计方法都有点不同，但多数引擎都会提供这些主要的子系统。 - 运行时游戏对象模型（runtime game object…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2022/03/12/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-03-12-%E8%BF%90%E8%A1%8C%E6%97%B6%E6%B8%B8%E6%88%8F%E6%80%A7%E5%9F%BA%E7%A1%80%E7%B3%BB%E7%BB%9F/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="运行时游戏性基础系统 — NullSpace" />
+  <meta property="og:description" content="游戏性基础系统的组件 多数游戏引擎都会带有一套运行时软件组件，它们合作提供一套框架实现游戏独特的规则，目标，动态世界元素。游戏业界对这些组件无标准命名，但我们把它们总称为引擎的 游戏性基础系统（gameplay foundation system） 。 每个游戏引擎的游戏性软件设计方法都有点不同，但多数引擎都会提供这些主要的子系统。 - 运行时游戏对象模型（runtime game object…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2022/03/12/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-03-12-%E8%BF%90%E8%A1%8C%E6%97%B6%E6%B8%B8%E6%88%8F%E6%80%A7%E5%9F%BA%E7%A1%80%E7%B3%BB%E7%BB%9F/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        
+        <time datetime="2022-03-12T00:00:00.000Z">2022.03.12</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.2k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 3 分钟</span>
+      </div>
+      <h1 class="article-title">运行时游戏性基础系统</h1>
+    </header>
+
+    <div class="prose post-body">
+      <h1 id="游戏性基础系统的组件">游戏性基础系统的组件</h1>
+<p>多数游戏引擎都会带有一套运行时软件组件，它们合作提供一套框架实现游戏独特的规则，目标，动态世界元素。游戏业界对这些组件无标准命名，但我们把它们总称为引擎的<strong>游戏性基础系统（gameplay foundation system）</strong>。</p>
+<p>每个游戏引擎的游戏性软件设计方法都有点不同，但多数引擎都会提供这些主要的子系统。</p>
+<ul>
+<li><strong>运行时游戏对象模型（runtime game object model）</strong>：抽象游戏对象模型的实现，供游戏设计师在世界编辑器中使用。
+<ul>
+<li><strong>动态地产生及消灭游戏对象</strong>：游戏对象随游戏性创建及消去。</li>
+<li><strong>联系底层引擎系统</strong>：每个游戏对象都会联系至一个或多个下层的引擎系统。</li>
+<li><strong>实时模拟对象行为</strong>：游戏引擎需要随时间更动态地更新所有游戏对象的状态。</li>
+<li><strong>定义新游戏对象类型</strong>：开发过程中，随着需求的变更，对象模型必须要有足够的弹性，可以容易地加入新的对象类型。</li>
+<li><strong>唯一的对象标识符</strong>：每个游戏对象都要有唯一的标识符。</li>
+<li><strong>游戏对象查询</strong>：提供各种方便的高级查询来查询任意的对象。</li>
+<li><strong>游戏对象引用</strong>：当找到了所需的对象，我们需要以某种机制保留其引用。</li>
+<li><strong>有限状态机</strong>：用状态机来控制游戏对象的状态。</li>
+<li><strong>网络复制</strong>：在多人游戏中，对象的状态也必须复制到其他人的机器中<strong>。</strong></li>
+<li><strong>存档及载入游戏，对象持久性</strong>：将游戏对象的当前状态持久化到磁盘，供以后读入。</li>
+</ul>
+</li>
+<li><strong>关卡管理及串流（level management and streaming）</strong>：负责载入及释放游戏性用到的虚拟世界内容。</li>
+<li><strong>更新实时对象模型（realtime object model updating）</strong>：领游戏世界中的游戏对象能有自主的行为，必须定期更新每个对象。</li>
+<li><strong>消息及事件处理（messaging and event handing）</strong>：游戏对象之间或与游戏世界之间的通信。</li>
+<li><strong>脚本（scripting）</strong>：用于编写高级的游戏逻辑。</li>
+<li><strong>目标及游戏流程管理（objectives and game flow management）</strong>：此子系统管理玩家的目标及游戏的整体流程。</li>
+</ul>
+<h1 id="各种运行时对象模型架构">各种运行时对象模型架构</h1>
+<h2 id="以对象为中心的各种架构">以对象为中心的各种架构</h2>
+<p>在以<strong>对象为中心</strong>的各种架构中，每个逻辑游戏对象会实现为类的实例，或一组相互链接的实例。</p>
+<ul>
+<li>简单对象会造成对象爆炸。</li>
+<li>简单集成会导致类型树过深。</li>
+<li>多重集成会导致致命钻石。</li>
+<li>行为混入，合成，聚合方式，就比较灵活。</li>
+</ul>
+<p><img src="/assets/images/2022-03-12-%E8%BF%90%E8%A1%8C%E6%97%B6%E6%B8%B8%E6%88%8F%E6%80%A7%E5%9F%BA%E7%A1%80%E7%B3%BB%E7%BB%9F/%E6%9E%B6%E6%9E%84.png" alt="含 mix-in 类的类层次结构。任何继承 MHealth 的类会增加血量信息，并可以被杀。MCarryable 类可以令其派生类的对象被角色携带。" loading="lazy"></p>
+<p>含 mix-in 类的类层次结构。任何继承 MHealth 的类会增加血量信息，并可以被杀。MCarryable 类可以令其派生类的对象被角色携带。</p>
+<h2 id="以属性为中心的各种架构">以属性为中心的各种架构</h2>
+<p>我们先定义游戏对象可能含有的属性集合，然后为每个属性建表，每个表含有各个对象对应该属性的值，这些属性值以对象唯一标识符为键，这称为以<strong>属性为中心的视图（property-centric view）</strong>。</p>
+<h3 id="通过属性类实现行为">通过属性类实现行为</h3>
+<p>每个属性可以实现为属性类。属性可以是简单的单值，也可以是复杂到如一个渲染用的三角形网络。每个属性类可以通过成员函数来产生行为。某游戏对象的整体行为则是由其全部属性的行为集结而得。</p>
+<h3 id="通过脚本实现行为">通过脚本实现行为</h3>
+<p>把属性值以原始方式存储于一个或多个如数据库的表里，然后用脚本代码实现对象的行为。每个游戏对象可能含有一个名为 <code>ScriptId</code> 的特殊属性，若果对象含该属性，那么它就是用来指定管理对象行为的脚本部分。</p>
+<aside class="editorial-aside"><p>💡 <strong>以属性为中心的设计的优缺点</strong></p>
+<ul>
+<li>趋向于更有效地使用内存，因为只需存储实际上用到的属性。</li>
+<li>更有效地使用数据驱动建模。</li>
+<li>缓存更友好，因为相同类型的数据在内存中是连续存储的。</li>
+</ul>
+</aside>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E/">#游戏引擎</a><a class="tag-inline" href="/tags/%E6%9E%B6%E6%9E%84/">#架构</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2022/03/12/reading/realtime-collision-detection/2022-03-12-collision-detection-design-issues/"><span class="pager-dir">← 上一篇</span><span class="pager-title">Collision Detection Design Issues</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2022/03/26/reading/realtime-collision-detection/2022-03-26-bounding-volumes/"><span class="pager-dir">下一篇 →</span><span class="pager-title">Bounding Volumes</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2022/02/17/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/index/">
+          <span class="related-date">2022.02.17</span>
+          <span class="related-title">游戏引擎架构</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2022/03/11/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-03-11-%E6%B8%B8%E6%88%8F%E6%80%A7%E7%B3%BB%E7%BB%9F/">
+          <span class="related-date">2022.03.11</span>
+          <span class="related-title">游戏性系统</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/02/18/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-02-18-%E6%B8%B8%E6%88%8F%E5%BE%AA%E7%8E%AF%E5%8F%8A%E5%AE%9E%E6%97%B6%E6%A8%A1%E6%8B%9F/">
+          <span class="related-date">2022.02.18</span>
+          <span class="related-title">游戏循环及实时模拟</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/02/18/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-02-18-%E4%BD%8E%E9%98%B6%E5%BC%95%E6%93%8E%E7%B3%BB%E7%BB%9F/">
+          <span class="related-date">2022.02.18</span>
+          <span class="related-title">低阶引擎系统</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/02/17/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-02-17-%E6%A6%82%E8%BF%B0/">
+          <span class="related-date">2022.02.17</span>
+          <span class="related-title">概述</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/03/10/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-03-10-%E7%A2%B0%E6%92%9E%E5%8F%8A%E5%88%9A%E4%BD%93%E5%8A%A8%E5%8A%9B%E5%AD%A6/">
+          <span class="related-date">2022.03.10</span>
+          <span class="related-title">碰撞及刚体动力学</span>
+          <span class="related-cat"></span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2022/03/12/reading/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E%E6%9E%B6%E6%9E%84/2022-03-12-%E8%BF%90%E8%A1%8C%E6%97%B6%E6%B8%B8%E6%88%8F%E6%80%A7%E5%9F%BA%E7%A1%80%E7%B3%BB%E7%BB%9F/" data-page-id="2022/03/12/reading/游戏引擎架构/2022-03-12-运行时游戏性基础系统/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 6</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#游戏性基础系统的组件">游戏性基础系统的组件</a></li>
+<li class="toc-item toc-depth-0"><a href="#各种运行时对象模型架构">各种运行时对象模型架构</a></li>
+<li class="toc-item toc-depth-1"><a href="#以对象为中心的各种架构">以对象为中心的各种架构</a></li>
+<li class="toc-item toc-depth-1"><a href="#以属性为中心的各种架构">以属性为中心的各种架构</a></li>
+<li class="toc-item toc-depth-2"><a href="#通过属性类实现行为">通过属性类实现行为</a></li>
+<li class="toc-item toc-depth-2"><a href="#通过脚本实现行为">通过脚本实现行为</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

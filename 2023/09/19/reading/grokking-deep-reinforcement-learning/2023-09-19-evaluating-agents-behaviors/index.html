@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evaluating Agent&#39;s Behaviors — NullSpace</title>
+  <meta name="description" content="In this chapter, we’ll study agents that can learn to estimate the value of policies, similar to the policy-evaluation method, but this time without the MDP. This is often called the prediction proble…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2023/09/19/reading/grokking-deep-reinforcement-learning/2023-09-19-evaluating-agents-behaviors/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="Evaluating Agent&#39;s Behaviors — NullSpace" />
+  <meta property="og:description" content="In this chapter, we’ll study agents that can learn to estimate the value of policies, similar to the policy-evaluation method, but this time without the MDP. This is often called the prediction proble…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2023/09/19/reading/grokking-deep-reinforcement-learning/2023-09-19-evaluating-agents-behaviors/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        
+        <time datetime="2023-09-19T00:00:00.000Z">2023.09.19</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.6k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 7 分钟</span>
+      </div>
+      <h1 class="article-title">Evaluating Agent&#39;s Behaviors</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>In this chapter, we’ll study agents that can learn to estimate the value of policies, similar to the policy-evaluation method, but this time without the MDP. This is often called the prediction problem because we’re estimating value functions, and these are defined as the expectation of future discounted rewards.</p>
+<h1 id="learning-to-estimate-the-value-of-policies">Learning to estimate the value of policies</h1>
+<h2 id="first-visit-monte-carlo-improving-estimates-after-each-episode">First-visit Monte Carlo: Improving estimates after each episode</h2>
+<p>The goal is to estimate the state-value function <span class="math-inline">$v_\pi(s)$</span> of a policy <span class="math-inline">$\pi$</span>. <strong>Monte Carlo prediction (MC)</strong> run episodes with a given policy and then calculate averages for every state.</p>
+<p>The agent first interact with the environment using policy <span class="math-inline">$\pi$</span> util the agent hits a terminal state <span class="math-inline">$S_T$</span>. The collection of state <span class="math-inline">$S_t$</span>, action <span class="math-inline">$A_t$</span>, reward <span class="math-inline">$R_{t+1}$</span>, and next state <span class="math-inline">$S_{t+1}$</span> is called an <strong>experience tuple</strong>. A sequence of experiences is called a <strong>trajectory</strong>. Once a trajectory is given, returns <span class="math-inline">$G_{t:T}$</span> for every state <span class="math-inline">$S_t$</span> can be calculated. For instance, for state <span class="math-inline">$S_t$</span>, go from time step <span class="math-inline">$t$</span> forward, adding up and discounting the rewards received along the way: <span class="math-inline">$R_{t+1}, R_{t+2}, R_{t+3}, \dots, R_{T}$</span>, until the end of the trajectory at time step <span class="math-inline">$T$</span>. Repeat the process from <span class="math-inline">$S_{t+1}$</span> until the final state <span class="math-inline">$S_T$</span>, which by definition has a value of <span class="math-inline">$0$</span>. Then discount these rewards with an exponentially decaying discount factor: <span class="math-inline">$\gamma^0, \gamma^1, \gamma^2, \dots, \gamma^{T-1}$</span>.</p>
+<p>After generating a trajectory and calculating the returns for all states <span class="math-inline">$S_t$</span>, you can estimate the state-value function <span class="math-inline">$v_\pi(s)$</span> at the end of every episode <span class="math-inline">$e$</span> and final time step <span class="math-inline">$T$</span> by merely averaging the returns obtained from each state <span class="math-inline">$s$</span>.</p>
+<p><img src="/assets/images/2023-09-19-evaluating-agents-behaviors/monte-carlo-prediction.png" alt="monte-carlo-prediction" loading="lazy"></p>
+<p>The action-value function under policy <span class="math-inline">$\pi$</span> is</p>
+<div class="math-display">$$
+v_\pi(s) = \Bbb{E}_\pi[G_{t:T}|S_t=s]
+$$</div>
+<p>and the returns are the total discounted reward</p>
+<div class="math-display">$$
+G_{t:T} = R_{t+1} + \gamma R_{t+2} + \dots + \gamma^{T-1}R_T
+$$</div>
+<p>Sample a trajectory from the policy</p>
+<div class="math-display">$$
+S_t, A_t, R_{t+1}, S_{t+1}, \dots, R_T, S_T \sim \pi_{t:T}
+$$</div>
+<p>Then add up the per-state returns and increment a count</p>
+<div class="math-display">$$
+T_T(S_t) = T_T(S_t) + G_{t:T} \\
+N_T(S_t) = N_T(S_t) + 1
+$$</div>
+<p>Then we can estimate the expectation using the empirial mean, so, the estimated state-value function for a state is the mean return for that state.</p>
+<div class="math-display">$$
+V_T(S_t) = \frac{T_T(S_t)}{N_T(S_t)} \\
+\lim_{N(s) \to \infty} V(s) = v_\pi(s)
+$$</div>
+<p>Notice that means can be calculated incrementally. There is no need to keep track of the sum of returns for all states. This equation is equivalent and more efficient.</p>
+<div class="math-display">$$
+V_T(S_t) = V_{T-1}(S_t) + \frac{1}{N_t(S_t)}[G_{t:T} - V_{T-1}(S_t)]
+$$</div>
+<p>The mean is usually replace for a learning value that can be time dependent or constant.</p>
+<div class="math-display">$$
+V_T(S_t) = V_{T-1}(S_t) + \alpha_t\bigg[
+\overbrace{
+\underbrace{G_{t:T}}_{\text{MC target}} - V_{T-1}(S_t)
+}^{\text{MC error}}
+\bigg]
+$$</div>
+<h2 id="every-visit-monte-carlo-a-different-way-of-handling-state-visits">Every-visit Monte Carlo: A different way of handling state visits</h2>
+<p>There are two different ways of implementing an averaging-of-returns algorithm. This is because a single trajectory may contain multiple visits to the same state. In this case, should we calculate the returns following each of those visits independently and then include all of those targets in the averages, or should we only use the first visit to each state?</p>
+<p>Both are valid approaches, and they have similar theoretical properties. The more “standard” version is <strong>first-visit MC (FVMC)</strong>, and its convergence properties are easy to justify because each trajectory is an independent and identically distributed sample of <span class="math-inline">$v_\pi(s)$</span>. <strong>Every-visit MC (EVMC)</strong> is slightly different because returns are no longer independent and identically distributed when states are visited multiple times in the same trajectory.</p>
+<p><strong>Both method converge given infinite samples.</strong></p>
+<aside class="editorial-aside"><p>💡 MC prediction estimates <span class="math-inline">$v_\pi(s)$</span> **as the average of returns of <span class="math-inline">$\pi$</span>. FVMC uses only one return per state per episode: the return following a first visit. EVMC averages the returns following all visits to a state, even if in the same episode.</p>
+</aside>
+<h2 id="temporal-difference-learning-improving-estimates-after-each-step">Temporal-difference learning: Improving estimates after each step</h2>
+<p>One of the main drawbacks of MC is the fact that the agent has to wait until the end of an episode when it can obtain the actual return <span class="math-inline">$G_{t:T}$</span> before it can update the state-value function estimate <span class="math-inline">$V_T(S_t)$</span>. On the other hand, MC has pretty solid convergence properties because it updates the value function estimate <span class="math-inline">$V_T(S_t)$</span> toward the actual return <span class="math-inline">$G_{t:T}$</span>, which is an unbiased estimate of the true state-value funtion <span class="math-inline">$v_\pi(s)$</span>.</p>
+<p>Also, due to the high variance of the actual returns <span class="math-inline">$G_{t:T}$</span>, MC can be sampled inefficient. All of that randomness becomes noise that can only be alleviated with lots of data.</p>
+<p>Instead of using the actual return <span class="math-inline">$G_{t:T}$</span>, estimate a return. A single-step reward <span class="math-inline">$R_{t + 1}$</span>, and once the next state <span class="math-inline">$S_{t+1}$</span> is observed, the state-value function estimates <span class="math-inline">$V(S_{t+1})$</span> can be used as an estimate of the return at the next step <span class="math-inline">$G_{t+1:T}$</span>. This is the relationship in the equations that <strong>temporal-difference (TD)</strong> methods exploit. These methods, unlike MC, can learn from incomplete episodes by using the one-step actual return, which is the immediate reward <span class="math-inline">$R_{t+1}$</span>, but then an estimate of the return from the next state onwards, which is the state-value function estimate of the next state <span class="math-inline">$V(S_{t+1})$</span>, that is, <span class="math-inline">$R_{t+1} + \gamma V(S_{t+1})$</span>, which is called the <strong>TD target</strong>.</p>
+<p><img src="/assets/images/2023-09-19-evaluating-agents-behaviors/td-prediction.png" alt="td-prediction" loading="lazy"></p>
+<p>Start from the definition of the state-value function</p>
+<div class="math-display">$$
+v_\pi(s) = \Bbb{E}_\pi[G_{t:T}|S_t = s]
+$$</div>
+<p>and the definition of the return in recursive form</p>
+<div class="math-display">$$
+\begin{align*}
+G_{t:T} &amp;= R_{t+1} + \gamma R_{t+2} + \dots + \gamma^{T-1}R_T \\
+&amp;= R_{t+1} + \gamma (R_{t+2} + \dots + \gamma^{T-2}R_T) \\
+&amp;= R_{t+1} + \gamma G_{t+1:T}
+\end{align*}
+$$</div>
+<p>Substitute the recursive form into the state-value function</p>
+<div class="math-display">$$
+\begin{align*}
+v_\pi(s) &amp;= \Bbb{E}_\pi[G_{t:T}|S_t = s] \\
+&amp;= \Bbb{E}_\pi[R_{t+1} + \gamma G_{t+1:T}|S_t = s] \\
+&amp;= \Bbb{E}_\pi[R_{t+1} + \gamma \textcolor{blue}{v_\pi(S_{t+1})}|S_t = s]
+\end{align*}
+$$</div>
+<p>Since the expectation of the returns from the next state is the state-value function of the next state, so the above definition becomes recursive. So the estimate <span class="math-inline">$V(S)$</span> of the true state-value function <span class="math-inline">$v_\pi(s)$</span> can be obtained by</p>
+<div class="math-display">$$
+V_{\textcolor{blue}{t+1}}(S_t) = V_{\textcolor{blue}t}(S_t) + \alpha_t\bigg[
+\overbrace{
+\underbrace{R_{t+1} + \gamma V_t(S_{t+1})}_{\text{TD target}} - V_{t}(S_t)
+}^{\text{TD error}}
+\bigg]
+$$</div>
+<p>A big win is we can make updates to the state-value function estimates <span class="math-inline">$V(S)$</span> every time step.</p>
+<h1 id="learning-to-estimate-from-multiple-steps">Learning to estimate from multiple steps</h1>
+<p>In MC methods, we sample the environment all the way through the end of the episode before we estimate the value function. On the other hand, in TD learning, the agent interacts with the environment only once, and it estimates the expected return to go to, then estimates the target then the value function. As it turns out, there’s a spectrum of algorithms lying in between MC and TD.</p>
+<h2 id="n-step-td-learning-improving-estimates-after-a-couple-of-steps">N-step TD learning: Improving estimates after a couple of steps</h2>
+<p>MC and TD methods can be generalized into an n-step method. Instead of doing a single step as TD or the full episode like MC, <strong>n-step TD</strong> does an n-step bootstrapping.</p>
+<p>The experience sequence is</p>
+<div class="math-display">$$
+S_t, A_t, R_{t+1}, S_{t+1}, \dots, R_{t+n}, S_{t+n} \sim \pi_{t:t+n}
+$$</div>
+<p>In n-step TD we must wait n steps before we can update <span class="math-inline">$v(s)$</span>. In MC, <span class="math-inline">$n$</span> is <span class="math-inline">$\infty$</span> while in TD, <span class="math-inline">$n$</span> is <span class="math-inline">$1$</span>. The total discounted reward from step <span class="math-inline">$t$</span> to <span class="math-inline">$t + n$</span> is given by</p>
+<div class="math-display">$$
+G_{t:t+n} = R_{t+1} + \dots + \gamma^{n-1} R_{t+n} + \gamma^n V_{t + n - 1}(S_{t+n})
+$$</div>
+<p>Then the state value can be estimated by</p>
+<div class="math-display">$$
+V_{t+n}(S_t) = V_{t+n-1}(S_t) + \alpha\bigg[
+\overbrace{
+\underbrace{G_{t:t+n}}_{\text{n-step target}} - V_{t+n-1}(S_t)
+}^{\text{n-step error}}
+\bigg]
+$$</div>
+<h2 id="forward-view-td-improving-estimates-of-all-visited-states">Forward-view TD(<strong>λ</strong>): Improving estimates of all visited states</h2>
+<p><strong>Forward-view TD(<span class="math-inline">$\lambda$</span>)</strong> is a prediction method that combines multiple n-steps into a single update. In this particular version, the agent will have to wait until the end of an episode before it can update the state-value function estimates. However, another method, called, <strong>backward-view TD(<span class="math-inline">$\lambda$</span>)</strong>, can split the corresponding updates into partial updates and apply those partial updates to the state-value function estimates on every step.</p>
+<p><img src="/assets/images/2023-09-19-evaluating-agents-behaviors/generalized-bootstrapping.png" alt="generalized-bootstrapping" loading="lazy"></p>
+<p>In forward view TD(<span class="math-inline">$\lambda$</span>), all n-step returns until the final step <span class="math-inline">$T$</span> are used, and weighting it with an exponentially decaying value <span class="math-inline">$\lambda$</span>.</p>
+<div class="math-display">$$
+G_{t:T}^\lambda = (1 - \lambda)\sum_{n=1}^{T-t-1} \lambda^{n-1} G_{t:t+n} + \underbrace{\lambda^{T-t-1}G_{t:T}}_\text{Weighted final return}
+$$</div>
+<p>The coefficient before the weighted final return is needed so that all weights add up to 1. The above equation says that we use the following way to calculate the n-step return</p>
+<div class="math-display">$$
+\begin{align*}
+G_{t:t+1} &amp;= R_{t+1} + \gamma V_t(S_{t+1}) &amp; 1 - \lambda \\
+G_{t:t+2} &amp;= R_{t+1} + \gamma R_{t+2} + \gamma^2 V_{t+1}(S_{t+2}) &amp; (1 - \lambda)\lambda \\
+G_{t:t+3} &amp;= R_{t+1} + \gamma R_{t+2} + \gamma^2 R_{t+3} + \gamma^3 V_{t+2}(S_{t+3}) &amp; (1 - \lambda)\lambda^2 \\
+\vdots \\
+G_{t:t+n} &amp;= R_{t+1} + \cdots + \gamma^{n-1} R_{t+n} + \gamma^n V_{t+n-1}(S_{t+n}) &amp; (1 - \lambda)\lambda^{n-1} \\
+\end{align*}
+$$</div>
+<p>Until the agent reaches a terminal state, then weight by this normalizing factor</p>
+<div class="math-display">$$
+G_{t:T} = R_{t+1} + \gamma R_{t+2} + \dots + \gamma^{T-1} R_T
+$$</div>
+<p>The final recursive equation for value state function is</p>
+<div class="math-display">$$
+V_{T}(S_t) = V_{T-1}(S_t) + \alpha\bigg[
+\overbrace{
+\underbrace{G_{t:T}^\lambda}_{\lambda \text{-return}} - V_{T-1}(S_t)
+}^{\lambda \text{-error}}
+\bigg]
+$$</div>
+<h2 id="td-improving-estimates-of-all-visited-states-after-each-step">TD(<strong>λ</strong>): Improving estimates of all visited states after each step</h2>
+<p>MC methods are under “<strong>the curse of the time step</strong>” because they can only apply updates to
+the state-value function estimates after reaching a terminal state.</p>
+<p>With n-step bootstrapping, you’re still under “the curse of the time step” because you still have to wait until <span class="math-inline">$n$</span> **interactions with the environment have passed before you can make an update to the state-value function estimates.</p>
+<p>With forward-view TD(<span class="math-inline">$\lambda$</span>), we’re back at MC in terms of the time step.</p>
+<p>In addition to generalizing and unifying MC and TD methods, <strong>backward-view TD(<span class="math-inline">$\lambda$</span>)</strong>, or <strong>TD(<span class="math-inline">$\lambda$</span>)</strong> for short, can still tune the bias/variance trade-off in addition to the ability to apply updates on every time step.</p>
+<p>The mechanism that provides TD(<span class="math-inline">$\lambda$</span>) this advantage is known as <strong>eligibility traces</strong>.  An eligibility trace is a memory vector that keeps track of recently visited states. The basic idea is to track the states that are eligible for an update on every step. We keep track, not only of whether a state is eligible or not, but also by how much, so that the corresponding update is applied correctly to eligible states.</p>
+<p><img src="/assets/images/2023-09-19-evaluating-agents-behaviors/eligibility-traces.png" alt="eligibility-traces" loading="lazy"></p>
+<p>For example, all eligibility traces are initialized to zero, and when you encounter a state, you add a one to its trace. Each time step, you calculate an update to the value function for all states and multiply it by the eligibility trace vector. This way, only eligible states will get updated. After the update, the eligibility trace vector is decayed by the <span class="math-inline">$\lambda$</span> (weight mix-in factor) and <span class="math-inline">$\gamma$</span> (discount factor), so that future reinforcing events have less impact on earlier states. By doing this, the most recent states get more significant credit for a reward encountered in a recent transition than those states visited earlier in the episode, given that <span class="math-inline">$\lambda$</span> isn’t set to one; otherwise, this is similar to an MC update, which gives equal credit (assuming no discounting) to all states visited during the episode.</p>
+<p>Every new episode we set the eligibility vector to <span class="math-inline">$0$</span>.</p>
+<div class="math-display">$$
+E_0 = 0
+$$</div>
+<p>Then, we interact with the environment one cycle: <span class="math-inline">$S_t, A_t, R_{t+1}, S_{t+1} \sim \pi_{t:t+1}$</span>. Then, the eligibility of state <span class="math-inline">$S_t$</span> is incremented.</p>
+<div class="math-display">$$
+E_t(S_t) = E_t(S_t) + 1
+$$</div>
+<p>Then calculate the TD error just as we’ve done so far</p>
+<div class="math-display">$$
+\delta^\text{TD}_{t:t+1}(S_t) = \underbrace{R_{t+1} + \gamma V_t(S_{t+1})}_\text{TD target} - V_t(S_t)
+$$</div>
+<p>But unlike before, we update the estimated the entire state-value function at once.</p>
+<div class="math-display">$$
+V_{t+1} = V_t + \alpha_t \underbrace{\delta^\text{TD}_{t:t+1}(S_t)}_\text{TD error}E_t
+$$</div>
+<p>Then we decay the eligibility</p>
+<div class="math-display">$$
+E_{t+1} = E_t \gamma \lambda
+$$</div>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/AI/">#AI</a><a class="tag-inline" href="/tags/%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0/">#强化学习</a><a class="tag-inline" href="/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/">#读书笔记</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2023/09/13/reading/grokking-deep-reinforcement-learning/2023-09-13-balancing-the-gathering-and-use-of-information/"><span class="pager-dir">← 上一篇</span><span class="pager-title">Balancing the gathering and use of information</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2023/09/20/reading/grokking-deep-reinforcement-learning/2023-09-20-improving-agents-behaviors/"><span class="pager-dir">下一篇 →</span><span class="pager-title">Improving Agent&#39;s Behaviors</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2023/09/20/reading/grokking-deep-reinforcement-learning/2023-09-20-improving-agents-behaviors/">
+          <span class="related-date">2023.09.20</span>
+          <span class="related-title">Improving Agent&#39;s Behaviors</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2023/09/05/reading/grokking-deep-reinforcement-learning/2023-09-05-balancing-immediate-and-long-term-goals/">
+          <span class="related-date">2023.09.05</span>
+          <span class="related-title">Balancing immediate and long-term goals</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2023/09/25/reading/grokking-deep-reinforcement-learning/2023-09-25-introduction-to-value-based-deep-reinforcement-learning/">
+          <span class="related-date">2023.09.25</span>
+          <span class="related-title">Introduction to value-based deep reinforcement learning</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2023/08/25/reading/grokking-deep-reinforcement-learning/2023-08-25-introduction/">
+          <span class="related-date">2023.08.25</span>
+          <span class="related-title">Introduction</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2023/09/22/reading/grokking-deep-reinforcement-learning/2023-09-22-achieving-goals-more-effectively-and-efficiently/">
+          <span class="related-date">2023.09.22</span>
+          <span class="related-title">Achieving goals more effectively and efficiently</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2023/09/02/reading/grokking-deep-reinforcement-learning/2023-09-02-mathematical-foundations-of-reinforcement-learning/">
+          <span class="related-date">2023.09.02</span>
+          <span class="related-title">Mathematical foundations of reinforcement learning</span>
+          <span class="related-cat"></span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2023/09/19/reading/grokking-deep-reinforcement-learning/2023-09-19-evaluating-agents-behaviors/" data-page-id="2023/09/19/reading/grokking-deep-reinforcement-learning/2023-09-19-evaluating-agents-behaviors/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 8</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#learning-to-estimate-the-value-of-policies">Learning to estimate the value of policies</a></li>
+<li class="toc-item toc-depth-1"><a href="#first-visit-monte-carlo-improving-estimates-after-each-episode">First-visit Monte Carlo: Improving estimates after each episode</a></li>
+<li class="toc-item toc-depth-1"><a href="#every-visit-monte-carlo-a-different-way-of-handling-state-visits">Every-visit Monte Carlo: A different way of handling state visits</a></li>
+<li class="toc-item toc-depth-1"><a href="#temporal-difference-learning-improving-estimates-after-each-step">Temporal-difference learning: Improving estimates after each step</a></li>
+<li class="toc-item toc-depth-0"><a href="#learning-to-estimate-from-multiple-steps">Learning to estimate from multiple steps</a></li>
+<li class="toc-item toc-depth-1"><a href="#n-step-td-learning-improving-estimates-after-a-couple-of-steps">N-step TD learning: Improving estimates after a couple of steps</a></li>
+<li class="toc-item toc-depth-1"><a href="#forward-view-td-improving-estimates-of-all-visited-states">Forward-view TD(λ): Improving estimates of all visited states</a></li>
+<li class="toc-item toc-depth-1"><a href="#td-improving-estimates-of-all-visited-states-after-each-step">TD(λ): Improving estimates of all visited states after each step</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Convexity-based Methods — NullSpace</title>
+  <meta name="description" content="Convex objects have certain properties that make them highly suitable for use in collision detection tests. - The existence of a separating plane for nonintersecting convex objects. - The distance bet…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2022/04/13/reading/realtime-collision-detection/2022-04-13-convexity-based-methods/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="Convexity-based Methods — NullSpace" />
+  <meta property="og:description" content="Convex objects have certain properties that make them highly suitable for use in collision detection tests. - The existence of a separating plane for nonintersecting convex objects. - The distance bet…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2022/04/13/reading/realtime-collision-detection/2022-04-13-convexity-based-methods/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        
+        <time datetime="2022-04-13T00:00:00.000Z">2022.04.13</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>2.4k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 10 分钟</span>
+      </div>
+      <h1 class="article-title">Convexity-based Methods</h1>
+    </header>
+
+    <div class="prose post-body">
+      <p>Convex objects have certain properties that make them highly suitable for use in collision detection tests.</p>
+<ul>
+<li>The existence of a separating plane for nonintersecting convex objects.</li>
+<li>The distance between two points — one from each object — is at a local minimum. The distance is also a global minimum.</li>
+</ul>
+<p>Concave objects do not share these characteristics.</p>
+<p><img src="/assets/images/2022-04-13-convexity-based-methods/convex-objects.png" alt="(a)For two convex objects a local minimum distance between two points is always a global minimum. (b) For two concave objects the local minimum distance between two points (in gray) is not necessarily a global minimum (in black)." loading="lazy"></p>
+<p>(a)For two convex objects a local minimum distance between two points is always a global minimum. (b) For two concave objects the local minimum distance between two points (in gray) is not necessarily a global minimum (in black).</p>
+<h1 id="boundary-based-collision-detection">Boundary-based Collision Detection</h1>
+<p>Assuming the polyhedra are both in the same frame of reference (accomplished by, for example, transforming <span class="math-inline">$Q$</span> into the space of <span class="math-inline">$P$</span>), their intersection can be determined as follows.</p>
+<ol>
+<li>Intersect each edge of <span class="math-inline">$P$</span> against polyhedron <span class="math-inline">$Q$</span>. If an edge lies partly or fully inside <span class="math-inline">$Q$</span>, stop and report the polyhedra as intersecting.</li>
+<li>Conversely, intersect each edge of <span class="math-inline">$Q$</span> against polyhedron <span class="math-inline">$P$</span>. If an edge lies partly or fully inside <span class="math-inline">$P$</span>, stop and report <span class="math-inline">$P$</span> and <span class="math-inline">$Q$</span> as intersecting.</li>
+<li>Finally, to deal with the degenerate case of identical objects (such as cubes) passing through each other with their faces aligned, test the centroid of each face of <span class="math-inline">$Q$</span> against all faces of <span class="math-inline">$P$</span>. If a centroid is found contained in <span class="math-inline">$P$</span>, stop and return intersection.</li>
+<li>Return non-intersection.</li>
+</ol>
+<p>For the first two steps, testing against edges are quite expensive, it can be changed to follows:</p>
+<ol>
+<li>Test each vertex <span class="math-inline">$Q$</span> against all faces of <span class="math-inline">$P$</span>. If any vertex is found to lie inside all faces of <span class="math-inline">$P$</span>, stop and return the polyhedra as intersecting.</li>
+<li>Repeat the previous step, but now testing each vertex of <span class="math-inline">$P$</span> against the faces of <span class="math-inline">$Q$</span>.</li>
+</ol>
+<h1 id="closest-features-algorithms">Closest-features Algorithms</h1>
+<p>For polyhedra, rather than tracking the closest points and using the closest points of the previous frame as a starting point a better approach is to trach the closest features (vertices, edges, or faces) from frame to frame. <strong>A pair of features, one from each of the two disjoint polyhedra, are said to be the closest features if they contain a pair of closest points for the polyhedra.</strong></p>
+<h2 id="the-v-clip-algorithm">The V-Clip Algorithm</h2>
+<p><img src="/assets/images/2022-04-13-convexity-based-methods/vclip-algo.png" alt="Two nonintersecting 2D polyhedra A and B. Indicated is the vertex-face feature pair V and F, constituting the closest pair of features and containing the closest pair of points, PA and PB, between the objects." loading="lazy"></p>
+<p>Two nonintersecting 2D polyhedra <em>A</em> and <em>B</em>. Indicated is the vertex-face feature pair <em>V</em> and <em>F</em>, constituting the closest pair of features and containing the closest pair of points,
+<em>PA</em> and <em>PB</em>, between the objects.</p>
+<aside class="editorial-aside"><p>💡 <strong>Theorem</strong>: Let <span class="math-inline">$F_A$</span> and <span class="math-inline">$F_B$</span> be a pair of features from two disjoint convex polyhedra, <span class="math-inline">$A$</span> and <span class="math-inline">$B$</span>, and let <span class="math-inline">$VR(F_A)$</span> and <span class="math-inline">$VR(F_B)$</span> denote their Voronoi regions. Let <span class="math-inline">$P_A \in F_A$</span> and <span class="math-inline">$P_B \in F_B$</span> be a pair of closest points between the features. Then, if <span class="math-inline">$P_A \in VR(F_B)$</span> and <span class="math-inline">$P_B \in VR(F_A)$</span>, <span class="math-inline">$F_A$</span> and <span class="math-inline">$F_B$</span> are a globally closest pair of features and <span class="math-inline">$P_A$</span> and <span class="math-inline">$P_B$</span> are a globally closest pair of points between <span class="math-inline">$A$</span> and <span class="math-inline">$B$</span> (albeit not necessarily unique).</p>
+</aside>
+<p>V-Clip starts with two features, one from each input polyhedron. At each iteration of the algorithm, the features are tested to see if they meet the conditions of the theorem for being a closest pair of features. If so, the algorithm terminates, returning a result of nonintersection along with the pair of closest features. If the conditions are not met, V-Clip updates one of the features to a neighboring feature, where the neighbors of a feature are defined as follows.</p>
+<ul>
+<li>The neighbors of a vertex are the edges incident to the vertex.</li>
+<li>The neighbors of a face are the edges bounding the face.</li>
+<li>The neighbors of an edge are the two vertices and the two faces incident to the edge.</li>
+</ul>
+<p><img src="/assets/images/2022-04-13-convexity-based-methods/feature-pair-transition-chart.png" alt="Feature pair transition chart in which solid arrows indicate strict decrease of interfeature distance and dashed arrows indicate no change." loading="lazy"></p>
+<p>Feature pair transition chart in which solid arrows indicate strict decrease of interfeature distance and dashed arrows indicate no change.</p>
+<h1 id="hierarchical-polyhedron-representations">Hierarchical Polyhedron Representations</h1>
+<p>Most well known of the nested polyhedron representations is the Dobkin-Kirkpatrick hierarchy. The Dobkin-Kirkpatrick hierarchy can be used for queries such as finding an extreme vertex in a given direction, locating the point on a polyhedron closest to a given point, or determining the intersection of two polyhedra.</p>
+<h2 id="the-dobkin-kirkpatrick-hierarchy">The Dobkin-Kirkpatrick Hierarchy</h2>
+<p>The Dobkin-Kirkpatrick (DK) hierarchy of a d-dimensional polyhedron <span class="math-inline">$P$</span> is a sequence <span class="math-inline">$P_0, P_1, \dots, P_k$</span> of nested increasingly smaller polytopal approximations of <span class="math-inline">$P$</span>, where <span class="math-inline">$P = P_0$</span> and <span class="math-inline">$P_{i+1}$</span> is obtained from <span class="math-inline">$P_i$</span> by deletion of a subset of the vertices of <span class="math-inline">$P_i$</span>. The subset of vertices is selected to form a maximal set of independent vertices (that is, such that no two vertices in the set are adjacent to each other). The construction of the hierarchy stops with the innermost polyhedron <span class="math-inline">$P_k$</span> being a d-simplex (a tetrahedron in 3D).</p>
+<div class="code-block" data-lang="cpp"><div class="code-block-header"><span class="code-lang">cpp</span><button class="code-copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="hljs language-cpp"><span class="hljs-comment">// Given a set s of vertices, compute a maximal set of independent vertices</span>
+<span class="hljs-function">Set <span class="hljs-title">IndependentSet</span><span class="hljs-params">(Set s)</span> </span>{
+    <span class="hljs-comment">// Initialize i to the empty set</span>
+    Set i = <span class="hljs-built_in">EmptySet</span>();
+    <span class="hljs-comment">// Loop over all vertices in the input set</span>
+    <span class="hljs-keyword">for</span> (all vertices v in s) {
+        <span class="hljs-comment">// If unmarked and has 8 or fewer neighboring vertices...</span>
+        <span class="hljs-keyword">if</span> (!<span class="hljs-built_in">Marked</span>(v) &amp;&amp; <span class="hljs-built_in">Degree</span>(v) &lt;= <span class="hljs-number">8</span>) {
+            <span class="hljs-comment">// Add v to the independent set and mark all of v’s neighbors</span>
+            i.<span class="hljs-built_in">Add</span>(v);
+            s.<span class="hljs-built_in">MarkAllVerticesAdjacentToVertex</span>(v);
+        }
+    }
+    <span class="hljs-keyword">return</span> i;
+}
+</code></pre></div>
+<p>An example of constructing the DK hierarchy of a polygon.</p>
+<p><img src="/assets/images/2022-04-13-convexity-based-methods/dk-hierarchy.png" alt="The Dobkin–Kirkpatrick hierarchy of the convex polygon P = P0." loading="lazy"></p>
+<p>Given a DK hierarchy, many different queries can be answered in an efficient manner.</p>
+<p><img src="/assets/images/2022-04-13-convexity-based-methods/supporting-plane.png" alt="The supporting plane H, for (a) P2 and (b) P1, through the point on the polyhedron closest to a query point S." loading="lazy"></p>
+<p>The supporting plane <em>H</em>, for (a) <em>P</em>2 and (b) <em>P</em>1, through the point on the poly-
+hedron closest to a query point <em>S</em>.</p>
+<p>Starting at the innermost polyhedra <span class="math-inline">$P_i$</span>, <span class="math-inline">$i = 2$</span>, the closest point <span class="math-inline">$R_i$</span> on <span class="math-inline">$P_i$</span> to <span class="math-inline">$S$</span> is found through straightforward calculation. If <span class="math-inline">$R_i = S$</span>, then <span class="math-inline">$S$</span> is contained in <span class="math-inline">$P$</span> and the algorithm stops. Otherwise, knowing <span class="math-inline">$R_i$</span>, the closest point for <span class="math-inline">$P_{i-1}$</span> is found as follows. Let <span class="math-inline">$H$</span> be the supporting plane for <span class="math-inline">$P_i$</span> through <span class="math-inline">$R_i$</span>. <span class="math-inline">$P_{i - 1}$</span> can now be described as consisting of the part in front of <span class="math-inline">$H$</span> and the part behind <span class="math-inline">$H$</span></p>
+<div class="math-display">$$
+P_{i-1} = (P_{i-1} \cap H^+)\cup(P_{i-1} \cap H^-)
+$$</div>
+<ul>
+<li>The closest point between <span class="math-inline">$P_{i-1} \cap H^-$</span> and <span class="math-inline">$S$</span> is directly given by <span class="math-inline">$R_i$</span>.</li>
+<li>Since <span class="math-inline">$P_{i-1} \cap H^+$</span> is defined by one vertex and two edges, the closest point between <span class="math-inline">$P_{i-1} \cap H^+$</span> and <span class="math-inline">$S$</span> is computed in constant time.</li>
+</ul>
+<h1 id="linear-and-quadratic-programming">Linear and Quadratic Programming</h1>
+<p>Collision detection problems can be expressed as linear and quadratic programming problems.</p>
+<h2 id="linear-programming">Linear Programming</h2>
+<p>The <strong>linear programming problem</strong> is the problem of optimizing (maximizing or minimizing) a linear function with respect to a finite set of linear constraints. The linear function to be optimized is called the <strong>objective function</strong>.</p>
+<p>Without loss of generality, linear programming (LP) problems are here restricted to maximization of the objective function and to involve constraints of the form <span class="math-inline">$f(x_1, x_2, \dots, x_n) \leq c$</span> only.</p>
+<p>A linear inequality of <span class="math-inline">$n$</span> variables geometrically defines a halfspace in <span class="math-inline">$\mathbb{R}^n$</span>. The region of feasible solutions defined by a set of <span class="math-inline">$m$</span> inequalities therefore corresponds to a convex polyhedron <span class="math-inline">$P$</span>, <span class="math-inline">$P = H_1 \cap H_2 \cap \cdots \cap H_m$</span>. Note also that the objective function can be seen as a dot product between the vectors <span class="math-inline">$\textbf{x} = (x_1, x_2, \dots, x_n)$</span> and <span class="math-inline">$\textbf{c} = (c_1, c_2, \dots, c_n)$</span>. <strong>The LP problem is therefore geometrically equivalent to that of finding a supporting point <span class="math-inline">$\textbf{x}$</span> of <span class="math-inline">$P$</span> in direction <span class="math-inline">$\textbf{c}$</span>.</strong></p>
+<aside class="editorial-aside"><p>💡 The intersection problem can be expressed as an LP problem in the following way. Let the two polyhedra be given in terms of their vertices. Now a linear programming problem can be set up to determine whether there exist coefficients for a plane such that it forms a separating plane for the two polyhedra.</p>
+</aside>
+<h3 id="fourier-motzkin-elimination">Fourier-Motzkin Elimination</h3>
+<p>It operates by successive rewrites of the system, eliminating one variable from the system on each rewrite. When only one variable is left, the system is trivially consistent if the largest lower bound for the variable is less than the smallest upper bound for the variable.</p>
+<h3 id="seidels-algorithm">Seidel's Algorithm</h3>
+<p>A simple method for solving linear programming problems in <span class="math-inline">$d$</span> variables and <span class="math-inline">$m$</span> inequality constraints is Seidel’s algorithm. Seidel’s algorithm has an expected running time of <span class="math-inline">$O(d!m)$</span>. Although the algorithm is not practical for large <span class="math-inline">$d$</span> it is quite efficient for small <span class="math-inline">$d$</span>.</p>
+<p><img src="/assets/images/2022-04-13-convexity-based-methods/two-triangles.png" alt="The two triangles A = (1,0), (5,−1), (4,3) and B = (0,0), (4,1), (1,4) defined as the intersection of three halfspaces each." loading="lazy"></p>
+<p>The two triangles <em>A</em> = (1,0), (5,−1), (4,3) and <em>B</em> = (0,0), (4,1), (1,4) defined as the intersection of three halfspaces each.</p>
+<p><img src="/assets/images/2022-04-13-convexity-based-methods/seidels-algo.png" alt="At top left, the six halfspaces from the two triangles given above. Remaining illustrations show Seidel’s algorithm applied to these six halfspaces. The feasible region is shown in light gray and the current halfspace is shown in thick black. Arrows indicate the 1D constraints in the recursive call." loading="lazy"></p>
+<p>At top left, the six halfspaces from the two triangles given above. Remaining illustrations show Seidel’s algorithm applied to these six halfspaces. The feasible region is shown in light gray and the current halfspace is shown in thick black. Arrows indicate the 1D constraints in the recursive call.</p>
+<h1 id="the-gilbert-johnson-keerthi-algorithm">The Gilbert-Johnson-Keerthi Algorithm</h1>
+<p>The GJK algorithm is one of the most effective methods for determining intersection between two polyhedra. GJK is an iterative and simplex-based descent algorithm that given two sets of vertices as inputs finds the Euclidean distance between the convex hulls of these sets.</p>
+<h2 id="the-algorithm">The Algorithm</h2>
+<p>The algorithm is based on the fact that the separation distance between two polyhedra <span class="math-inline">$A$</span> and <span class="math-inline">$B$</span> is equivalent to the distance between their Minkowski difference <span class="math-inline">$C = A \ominus B$</span> and the origin. The key point of the GJK algorithm is that it does not explicitly compute the Minkowski difference <span class="math-inline">$C$</span>. It only samples the Minkowski difference point set using a support mapping of <span class="math-inline">$C = A \ominus B$</span>.</p>
+<p><img src="/assets/images/2022-04-13-convexity-based-methods/distance-between-a-b.png" alt="The distance between A and B is equivalent to the distance between their Minkowski difference and the origin." loading="lazy"></p>
+<p>The distance between <em>A</em> and <em>B</em> is equivalent to the distance between their
+Minkowski difference and the origin.</p>
+<p>A support mapping is a function <span class="math-inline">$s_A(\textbf{d})$</span> that maps a given direction <span class="math-inline">$\textbf{d}$</span> into a supporting point for the convex object <span class="math-inline">$A$</span> in that direction. Because the support mapping function is the maximum over a linear function, the support mapping for <span class="math-inline">$C, s_{A \ominus B}(\textbf{d})$</span>, can be expressed in terms of the support mappings for <span class="math-inline">$A$</span> and <span class="math-inline">$B$</span> as <span class="math-inline">$s_{A \ominus B}(\textbf{d}) = s_A(\textbf{d}) - s_B(-\textbf{d})$</span>. Thus, points from the Minkowski difference can be computed, on demand, from supporting points of the individual polyhedra <span class="math-inline">$A$</span> and <span class="math-inline">$B$</span>.</p>
+<p>The GJK Algorithm is stated as follows:</p>
+<ol>
+<li>Initialize the simplex set <span class="math-inline">$Q$</span> to one or more points (up to <span class="math-inline">$d + 1$</span> points, where <span class="math-inline">$d$</span> is the dimension) from the Minkowski difference of <span class="math-inline">$A$</span> and <span class="math-inline">$B$</span>.</li>
+<li>Compute the point <span class="math-inline">$P$</span> of minimum norm in <span class="math-inline">$CH(Q)$</span>.</li>
+<li>If <span class="math-inline">$P$</span> is the origin itself, the origin is clearly contained in the Minkowski difference of <span class="math-inline">$A$</span> and <span class="math-inline">$B$</span>. Stop and return <span class="math-inline">$A$</span> and <span class="math-inline">$B$</span> as intersecting.</li>
+<li>Reduce <span class="math-inline">$Q$</span> to the smallest subset <span class="math-inline">$Q&#39;$</span> of <span class="math-inline">$Q$</span> such that <span class="math-inline">$P \in CH(Q&#39;)$</span>. That is, remove any points from <span class="math-inline">$Q$</span> not determining the subsimple of <span class="math-inline">$Q$</span> in which <span class="math-inline">$P$</span> lies.</li>
+<li>Let <span class="math-inline">$V = s_{A \ominus B}(-P) = s_A(-P) - s_B(P)$</span> be a supporting point in direction <span class="math-inline">$-P$</span>.</li>
+<li>If <span class="math-inline">$V$</span> is no more extremal in direction <span class="math-inline">$-P$</span> than <span class="math-inline">$P$</span> itself, stop and return <span class="math-inline">$A$</span> and <span class="math-inline">$B$</span> as not intersecting. The length of the vector from the origin to <span class="math-inline">$P$</span> is the separation distance of <span class="math-inline">$A$</span> and <span class="math-inline">$B$</span>.</li>
+<li>Add <span class="math-inline">$V$</span> to <span class="math-inline">$Q$</span> and go to 2.</li>
+</ol>
+<p><img src="/assets/images/2022-04-13-convexity-based-methods/gjk-algo.png" alt="GJK finding the point on a polygon closest to the origin." loading="lazy"></p>
+<p>GJK finding the point on a polygon closest to the origin.</p>
+<h2 id="finding-the-point-of-minimum-norm-in-a-simplex">Finding the Point of Minimum Norm in a Simplex</h2>
+<p>Determining the point <span class="math-inline">$P$</span> of minimum norm in <span class="math-inline">$CH(Q)$</span> for a simplex set <span class="math-inline">$Q = \{Q_1, Q_2, \dots, Q_k\}, k \in [1, 4]$</span> can be done by the distance subalgorithm (Johnson’s algorithm). The distance algorithm reduces the problem to considering all subsets of <span class="math-inline">$Q$</span> separately. For <span class="math-inline">$k = 4$</span> there are 15 subsets.</p>
+<ul>
+<li>4 vertices <span class="math-inline">$(Q_1, Q_2, Q_3, Q_4)$</span></li>
+<li>6 edges <span class="math-inline">$(Q_1Q_2, Q_1Q_3, Q_1Q_4, Q_2Q_3, Q_2Q_4, Q_3Q_4)$</span></li>
+<li>4 faces <span class="math-inline">$(Q_1Q_2Q_3, Q_1Q_2Q_4, Q_1Q_3Q_4, Q_2Q_3Q_4)$</span></li>
+<li>interior <span class="math-inline">$(Q_1Q_2Q_3Q_4)$</span></li>
+</ul>
+<p>Once a feature has been located, the point of minimum norm on the feature is given by the orthogonal projection of the origin onto the feature.</p>
+<h2 id="hill-climbing-for-extreme-vertices">Hill Climbing for Extreme Vertices</h2>
+<p>One of the most expensive steps of the GJK algorithm is finding an extreme vertex in a given direction. Trivially, extreme vertices can be located in <span class="math-inline">$O(n)$</span> time by searching over all <span class="math-inline">$n$</span> vertices. A better approach relis on having a data structure listing all adjacent vertex neighbors for each vertex. Then an extreme vertex can be found through a simple hill-climbing algorithm, greedily visiting more and more extreme vertices until no vertex more extreme can be found.</p>
+<p><img src="/assets/images/2022-04-13-convexity-based-methods/hill-climbing-for-extreme-vertices.png" alt="(a) Hill climbing from V to the most extreme vertex E (in direction d) using adjacent vertices only. (b) Accelerated hill climbing using additional (artificial adjacency) information." loading="lazy"></p>
+<p>For larger polyhedra, the hill climbing can be sped up by adding one or more artificial neighbors to the adjacency list for a vertex. By linking to vertices at a greater distance away from the current vertex, the hill-climbing algorithm is likely to make faster progress toward the most extreme vertex when moving through these artificial vertices.</p>
+<h2 id="gjk-for-moving-objects">GJK for Moving Objects</h2>
+<p>Consider two polyhedra <span class="math-inline">$P$</span> and <span class="math-inline">$Q$</span>, with movements given by the vectors <span class="math-inline">$\textbf{t}_1$</span> and <span class="math-inline">$\textbf{t}_2$</span>, respectively. To simplify the collision test, the problem is recast so that <span class="math-inline">$Q$</span> is stationary. The relative movement of <span class="math-inline">$P$</span> (with respect to <span class="math-inline">$Q$</span>) is now given by <span class="math-inline">$\textbf{t} = \textbf{t}_1 - \textbf{t}_2$</span>. Let <span class="math-inline">$V_i$</span> be the vertices of <span class="math-inline">$P$</span> in its initial position. <span class="math-inline">$V_i + \textbf{t}$</span> describes the location of the vertices of <span class="math-inline">$P$</span> at the end of its translational motion.</p>
+<p>Determining if <span class="math-inline">$P$</span> collides with <span class="math-inline">$Q$</span> during its translational motion is therefore as simple as passing GJK the vertices of <span class="math-inline">$P$</span> at both the start and end of <span class="math-inline">$P$</span>’s motion.</p>
+<h1 id="the-chung-wang-separating-vector-algorithm">The Chung-Wang Separating-vector Algorithm</h1>
+<p>The CW algorithm operates on the vertices of the polyhedra. At each iteration <span class="math-inline">$i$</span>, the main algorithm computes the two vertices <span class="math-inline">$\textbf{p}_i$</span> and <span class="math-inline">$\textbf{q}_i$</span> (<span class="math-inline">$\textbf{p}_i \in P, \textbf{q}_i \in Q$</span>) most extreme with resepect to the current candidate separating-vector <span class="math-inline">$\textbf{s}_i$</span>. If this pair of vertices indicates object separation along <span class="math-inline">$\textbf{s}_i$</span>, the algorithm exits with no intersection. Otherwise, the algorithm computes a new candidate separating vector by reflecting <span class="math-inline">$\textbf{s}_i$</span>  about the perpendicular to the line through to <span class="math-inline">$\textbf{p}_i$</span> and <span class="math-inline">$\textbf{q}_i$</span>. The algorithm is described as below:</p>
+<ol>
+<li>Start with some candidate separating vector <span class="math-inline">$\textbf{s}_0$</span> and let <span class="math-inline">$i = 0$</span>.</li>
+<li>Find extreme vertices <span class="math-inline">$\textbf{p}_i$</span> of <span class="math-inline">$P$</span> and <span class="math-inline">$\textbf{q}_i$</span> of <span class="math-inline">$Q$</span> such that <span class="math-inline">$\textbf{p}_i \cdot \textbf{s}_i$</span> and <span class="math-inline">$\textbf{q}_i \cdot -\textbf{s}_i$</span> are maximized.</li>
+<li>If <span class="math-inline">$\textbf{p}_i \cdot \textbf{s}_i &lt; \textbf{q}_i \cdot -\textbf{s}_i$</span>, then <span class="math-inline">$\textbf{s}_i$</span> is a separating axis. Exit reporting no intersection.</li>
+<li>Otherwise, compute a new separating vector as <span class="math-inline">$\textbf{s}_{i+1} = \textbf{s}_i - 2(\textbf{r}_i \cdot \textbf{s}_i) \textbf{r}_i$</span>, where <span class="math-inline">$\textbf{r}_i = (\textbf{q}_i - \textbf{p}_i)/ \| \textbf{q}_i - \textbf{p}_i\|$</span>.</li>
+<li>Let <span class="math-inline">$i = i + 1$</span> and go to 2.</li>
+</ol>
+<p><img src="/assets/images/2022-04-13-convexity-based-methods/cw-algo.png" alt="(a) The first iteration of the CW algorithm for polygons P and Q. (b) A separating vector is found in the second iteration." loading="lazy"></p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%B8%B8%E6%88%8F%E5%BC%95%E6%93%8E/">#游戏引擎</a><a class="tag-inline" href="/tags/%E7%A2%B0%E6%92%9E%E6%A3%80%E6%B5%8B/">#碰撞检测</a><a class="tag-inline" href="/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/">#读书笔记</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2022/04/13/reading/realtime-collision-detection/2022-04-13-bsp-tree-hierarchies/"><span class="pager-dir">← 上一篇</span><span class="pager-title">BSP Tree Hierarchies</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2022/04/14/reading/realtime-collision-detection/2022-04-14-geometrical-robustness/"><span class="pager-dir">下一篇 →</span><span class="pager-title">Geometrical Robustness</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2022/04/05/reading/realtime-collision-detection/2022-04-05-basic-primitive-tests/">
+          <span class="related-date">2022.04.05</span>
+          <span class="related-title">Basic Primitive Tests</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/04/14/reading/realtime-collision-detection/2022-04-14-geometrical-robustness/">
+          <span class="related-date">2022.04.14</span>
+          <span class="related-title">Geometrical Robustness</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/03/12/reading/realtime-collision-detection/2022-03-12-collision-detection-design-issues/">
+          <span class="related-date">2022.03.12</span>
+          <span class="related-title">Collision Detection Design Issues</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/03/26/reading/realtime-collision-detection/2022-03-26-bounding-volumes/">
+          <span class="related-date">2022.03.26</span>
+          <span class="related-title">Bounding Volumes</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/04/08/reading/realtime-collision-detection/2022-04-10-spatial-partitioning/">
+          <span class="related-date">2022.04.08</span>
+          <span class="related-title">Spatial Partitioning</span>
+          <span class="related-cat"></span>
+        </a>
+        <a class="related-row" href="/2022/04/11/reading/realtime-collision-detection/2022-04-11-a-math-and-geometry-primer/">
+          <span class="related-date">2022.04.11</span>
+          <span class="related-title">A Math and Geometry Primer</span>
+          <span class="related-cat"></span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2022/04/13/reading/realtime-collision-detection/2022-04-13-convexity-based-methods/" data-page-id="2022/04/13/reading/realtime-collision-detection/2022-04-13-convexity-based-methods/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 15</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#boundary-based-collision-detection">Boundary-based Collision Detection</a></li>
+<li class="toc-item toc-depth-0"><a href="#closest-features-algorithms">Closest-features Algorithms</a></li>
+<li class="toc-item toc-depth-1"><a href="#the-v-clip-algorithm">The V-Clip Algorithm</a></li>
+<li class="toc-item toc-depth-0"><a href="#hierarchical-polyhedron-representations">Hierarchical Polyhedron Representations</a></li>
+<li class="toc-item toc-depth-1"><a href="#the-dobkin-kirkpatrick-hierarchy">The Dobkin-Kirkpatrick Hierarchy</a></li>
+<li class="toc-item toc-depth-0"><a href="#linear-and-quadratic-programming">Linear and Quadratic Programming</a></li>
+<li class="toc-item toc-depth-1"><a href="#linear-programming">Linear Programming</a></li>
+<li class="toc-item toc-depth-2"><a href="#fourier-motzkin-elimination">Fourier-Motzkin Elimination</a></li>
+<li class="toc-item toc-depth-2"><a href="#seidels-algorithm">Seidel&#39;s Algorithm</a></li>
+<li class="toc-item toc-depth-0"><a href="#the-gilbert-johnson-keerthi-algorithm">The Gilbert-Johnson-Keerthi Algorithm</a></li>
+<li class="toc-item toc-depth-1"><a href="#the-algorithm">The Algorithm</a></li>
+<li class="toc-item toc-depth-1"><a href="#finding-the-point-of-minimum-norm-in-a-simplex">Finding the Point of Minimum Norm in a Simplex</a></li>
+<li class="toc-item toc-depth-1"><a href="#hill-climbing-for-extreme-vertices">Hill Climbing for Extreme Vertices</a></li>
+<li class="toc-item toc-depth-1"><a href="#gjk-for-moving-objects">GJK for Moving Objects</a></li>
+<li class="toc-item toc-depth-0"><a href="#the-chung-wang-separating-vector-algorithm">The Chung-Wang Separating-vector Algorithm</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attention — NullSpace</title>
+  <meta name="description" content="Attention 的结构 基于 Attention 机制，seq2seq 可以像我们人类一样，将“注意力”集中在必要的信息上。 seq2seq 存在的问题 seq2seq 中使用编码器对时序数据进行编码，然后将编码信息传递给解码器。此时，编码器的输出是固定长度的向量。这个固定长度很有问题，意味着很长的文本都会被压缩到一个固定长度的编码中。 编码器改进 编码器的输出长度应该根据输入文本的长度相应改…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2023/10/12/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-10-12-attention/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="Attention — NullSpace" />
+  <meta property="og:description" content="Attention 的结构 基于 Attention 机制，seq2seq 可以像我们人类一样，将“注意力”集中在必要的信息上。 seq2seq 存在的问题 seq2seq 中使用编码器对时序数据进行编码，然后将编码信息传递给解码器。此时，编码器的输出是固定长度的向量。这个固定长度很有问题，意味着很长的文本都会被压缩到一个固定长度的编码中。 编码器改进 编码器的输出长度应该根据输入文本的长度相应改…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2023/10/12/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-10-12-attention/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Reading/">Reading</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2023-10-12T00:00:00.000Z">2023.10.12</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>1.8k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 5 分钟</span>
+      </div>
+      <h1 class="article-title">Attention</h1>
+    </header>
+
+    <div class="prose post-body">
+      <h1 id="attention-的结构">Attention 的结构</h1>
+<p>基于 Attention 机制，seq2seq 可以像我们人类一样，将“注意力”集中在必要的信息上。</p>
+<h2 id="seq2seq-存在的问题">seq2seq 存在的问题</h2>
+<p>seq2seq 中使用编码器对时序数据进行编码，然后将编码信息传递给解码器。此时，编码器的输出是固定长度的向量。这个固定长度很有问题，意味着很长的文本都会被压缩到一个固定长度的编码中。</p>
+<h2 id="编码器改进">编码器改进</h2>
+<p>编码器的输出长度应该根据输入文本的长度相应改变。</p>
+<p><img src="/assets/images/2023-10-12-attention/%E7%BC%96%E7%A0%81%E5%99%A8%E6%94%B9%E8%BF%9B.png" alt="只要将 LSTM 的中间结果也输出出来，就能得到和输入单词数相同的向量。" loading="lazy"></p>
+<p>只要将 LSTM 的中间结果也输出出来，就能得到和输入单词数相同的向量。</p>
+<p>这个是否带有中间结果的属性在一般的深度学习框架里都有，在 keras 里，这个对应的是初始化 RNN 的参数 <code>return_sequences</code>。</p>
+<p>就上面的例子来说，当输入为“猫”时，LSTM 的输出受到“猫”的影响最大，因此，可以认为此时的隐藏状态里蕴含许多“猫的成分”。按照这样的理解，编码器输出的 <span class="math-inline">$hs$</span> 矩阵就可以视为各个单词的向量集合。</p>
+<img style="width: 65%" src="/assets/images/2023-10-12-attention/improvement-example.png" />
+<h2 id="解码器的改进">解码器的改进</h2>
+<p>对于不输出隐藏状态的编码器来说，解码器一开始接收到的就只有编码器输出的最后那个隐藏状态，如下图所示。</p>
+<p><img src="/assets/images/2023-10-12-attention/%E8%A7%A3%E7%A0%81%E5%99%A8%E6%94%B9%E8%BF%9B.png" alt="" loading="lazy"></p>
+<p>担当我们翻译的时候，肯定要用到诸如“吾輩 = I”或者“猫 = cat”这样的知识，可以认为我们专注于某个单词（或单词集合），随时对这个单词进行转换的。从现在开始，我们的目标是找出与“翻译目标词”有对应关系的“翻译源词”的信息，然后利用这个信息进行翻译。也就是说，我们的目标是仅关注必要的信息，并根据信息进行时序转换，这个机制称为 <strong>Attention</strong>。其整体架构如下所示。</p>
+<p><img src="/assets/images/2023-10-12-attention/%E5%8A%A0%E5%85%A5attention.png" alt="" loading="lazy"></p>
+<p>上面的网络所做的工作是提取单词对齐信息，也就是从 <span class="math-inline">$hs$</span> 中选出与各个时刻解码器输出的单词有对应关系的单词向量。比如，当出现 “I” 的时候，从 <span class="math-inline">$hs$</span> 中选出 “吾輩” 对应的向量。但“选择”这个动作是无法微分的，为了进行反向传播，需要使用一种可微分的方式进行选择。</p>
+<p>与其单选，不如全选。对每个单词向量设定一个重要度的权重，用来表示该单词的重要程度，就能实现这种可微分的选择。</p>
+<p><img src="/assets/images/2023-10-12-attention/%E6%9D%83%E9%87%8Da.png" alt="" loading="lazy"></p>
+<p>有了表示各个单词重要度的权重 <span class="math-inline">$a$</span>，就可以通过加权和获得上下文向量。这个 <span class="math-inline">$a$</span> 是通过学习的方式学习出来的。</p>
+<p><img src="/assets/images/2023-10-12-attention/%E5%AD%A6%E4%B9%A0a.png" alt="" loading="lazy"></p>
+<p>通过内积可以算出 <span class="math-inline">$h$</span> 和 <span class="math-inline">$hs$</span> 的各个单词向量之间的相似度，并将其结果表示为 <span class="math-inline">$s$</span>，然后最后对 <span class="math-inline">$s$</span> 进行 softmax 正规化，得到 <span class="math-inline">$a$</span>。</p>
+<p><img src="/assets/images/2023-10-12-attention/softmax%E6%AD%A3%E8%A7%84%E5%8C%96.png" alt="" loading="lazy"></p>
+<p>整体架构图如下所示，其中 Attention Weight 关注编码器输出的各个单词向量 <span class="math-inline">$hs$</span>，并计算各个单词的权重 <span class="math-inline">$a$</span>，然后，Weight Sum 层计算 <span class="math-inline">$a$</span> 和 <span class="math-inline">$hs$</span> 的加权和，并输出上下文向量 <span class="math-inline">$c$</span>。这整个计算的层称为 Attention 层。</p>
+<p><img src="/assets/images/2023-10-12-attention/%E6%95%B4%E4%BD%93%E6%9E%B6%E6%9E%84.png" alt="" loading="lazy"></p>
+<h1 id="双向-rnn">双向 RNN</h1>
+<p>为了更均衡地获取序列信息，我们可以构造双向 RNN。</p>
+<p><img src="/assets/images/2023-10-12-attention/%E5%8F%8C%E5%90%91rnn.png" alt="" loading="lazy"></p>
+<p>双向 LSTM 拼接各个时刻的两个LSTM 层的隐藏状态，将其作为最后隐藏状态的向量。通过这样双向处理，各个单词对应的隐藏状态向量可以从左右两个方向聚集信息。</p>
+<h1 id="attention-层的使用方式">Attention 层的使用方式</h1>
+<p>最基础的 Attention 层使用的时候会放在 LSTM 与 Affine 层之间。这时候使用上下文信息的是 Affine 层。</p>
+<p><img src="/assets/images/2023-10-12-attention/attention%E7%9A%84%E4%BD%BF%E7%94%A8.png" alt="" loading="lazy"></p>
+<p>如果使用下图的方式，Attention 层的输出直接作为 LSTM 层的输入，则使用上下文信息的就是 LSTM 层了。</p>
+<p><img src="/assets/images/2023-10-12-attention/attention%E7%9A%84%E4%BD%BF%E7%94%A82.png" alt="" loading="lazy"></p>
+<p>多层的时候使用 Attention 层如下图所示。</p>
+<p><img src="/assets/images/2023-10-12-attention/attention%E7%9A%84%E4%BD%BF%E7%94%A83.png" alt="" loading="lazy"></p>
+<h1 id="attention-的应用">Attention 的应用</h1>
+<p>Attention 本身是一个独立的想法，可以在不同的场景下使用。</p>
+<h2 id="gnmt">GNMT</h2>
+<p>机器翻译的历史，从“基于规则 当翻译”到“基于用例的翻译”，再到“基于统计的翻译”。现在，<strong>神经机器翻译（Neural Machine Translation）</strong>取代了这些过去的技术。</p>
+<p>谷歌翻译在 2016 年开始将神经机器翻译用于实际的服务，其系统称为 <strong>GNMT（Google Neural Machine Translation）</strong>。</p>
+<p>其架构图如下所示。</p>
+<p><img src="/assets/images/2023-10-12-attention/gnmt.png" alt="" loading="lazy"></p>
+<p>可以看到许多为提高翻译精度而做的改进，比如 LSTM 的多层化，双向 LSTM（编码器的第一层）和 skip connection 等。为了提高学习速度，还进行了多个 GPU 上的分布式学习。</p>
+<h2 id="transformer">Transformer</h2>
+<p>RNN 需要基于上一个时刻的计算结果逐步进行计算，因此基本不可能在时间方向上并行计算 RNN。在使用了 GPU 的并行计算环境下进行深度学习，这一点会成为很大的瓶颈，于是就有了避开 RNN 的动机。其中一个著名的模型是 <strong>Transformer 模型</strong>。Transformer 不用 RNN，而是使用 RNN 进行处理。</p>
+<p>Transformer 是基于 Attention 构成的，其中使用了 <strong>Self-Attention</strong> 的技巧。</p>
+<p><img src="/assets/images/2023-10-12-attention/self-attention.png" alt="左图为常规 Attention，右图为 Self-Attention" loading="lazy"></p>
+<p>使用 Transformer 架构，翻译问题的模型变为下面的样子。</p>
+<p><img src="/assets/images/2023-10-12-attention/transformer.png" alt="" loading="lazy"></p>
+<p>从图中可以看到是直接使用 Attention 替换了 RNN。图中的 <span class="math-inline">$Nx$</span> 表示灰色部分的元素堆叠了 <span class="math-inline">$N$</span> 次。</p>
+<p>使用 Transformer 可以控制计算量，充分利用 GPU 并行计算带来的好处。</p>
+<h2 id="ntm">NTM</h2>
+<p>利用外部存储装置，神经网络也可以获得额外的能力。这类神经网络称为 <strong>NTM（Neural Turing Machine）</strong>。</p>
+<p>在带 Attention 的 seq2seq 中，编码器对输入语句进行编码，然后，解码器通过 Attention 使用被编码的信息，可以理解为基于 Attention，编码器和解码器实现了计算机中的“内存操作”。也可以解释为，编码器将信息写入内存，解码器从内存中读取必要的信息。</p>
+<p><img src="/assets/images/2023-10-12-attention/ntm.png" alt="" loading="lazy"></p>
+<p>NTM 的层结构里引入了读写头，Write Head 和 Read Head，它们进行内存的读写。为了模仿计算机的内存操作，NTM 的内存操作使用了两个 Attention，分别是“基于内容的 Attention”和“基于位置的 Attention”。</p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">#深度学习</a><a class="tag-inline" href="/tags/%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/">#自然语言处理</a><a class="tag-inline" href="/tags/RNN/">#RNN</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2023/10/10/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-10-12-gated-rnn/"><span class="pager-dir">← 上一篇</span><span class="pager-title">Gated RNN</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2023/10/25/reading/grokking-deep-reinforcement-learning/2023-10-25-toward-artificial-general-intelligence/"><span class="pager-dir">下一篇 →</span><span class="pager-title">Toward artificial general intelligence</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2023/08/05/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/index/">
+          <span class="related-date">2023.08.05</span>
+          <span class="related-title">深度学习进阶-自然语言处理</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/10/10/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-10-10-rnn/">
+          <span class="related-date">2023.10.10</span>
+          <span class="related-title">RNN</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/10/10/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-10-12-gated-rnn/">
+          <span class="related-date">2023.10.10</span>
+          <span class="related-title">Gated RNN</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/08/07/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-08-07-word2vec/">
+          <span class="related-date">2023.08.07</span>
+          <span class="related-title">word2vec</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/08/05/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-08-05-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E4%B8%8E%E5%8D%95%E8%AF%8D%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E8%A1%A8%E7%A4%BA/">
+          <span class="related-date">2023.08.05</span>
+          <span class="related-title">自然语言与单词的分布式表示</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2025/09/03/reading/GANs-in-Action/2025-09-03-%E5%9F%BA%E4%BA%8EVAE%E7%9A%84%E6%95%B0%E5%AD%97%E7%94%9F%E6%88%90/">
+          <span class="related-date">2025.09.03</span>
+          <span class="related-title">基于VAE的数字生成</span>
+          <span class="related-cat">Reading</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2023/10/12/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-10-12-attention/" data-page-id="2023/10/12/reading/深度学习进阶-自然语言处理/2023-10-12-attention/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 10</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#attention-的结构">Attention 的结构</a></li>
+<li class="toc-item toc-depth-1"><a href="#seq2seq-存在的问题">seq2seq 存在的问题</a></li>
+<li class="toc-item toc-depth-1"><a href="#编码器改进">编码器改进</a></li>
+<li class="toc-item toc-depth-1"><a href="#解码器的改进">解码器的改进</a></li>
+<li class="toc-item toc-depth-0"><a href="#双向-rnn">双向 RNN</a></li>
+<li class="toc-item toc-depth-0"><a href="#attention-层的使用方式">Attention 层的使用方式</a></li>
+<li class="toc-item toc-depth-0"><a href="#attention-的应用">Attention 的应用</a></li>
+<li class="toc-item toc-depth-1"><a href="#gnmt">GNMT</a></li>
+<li class="toc-item toc-depth-1"><a href="#transformer">Transformer</a></li>
+<li class="toc-item toc-depth-1"><a href="#ntm">NTM</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>

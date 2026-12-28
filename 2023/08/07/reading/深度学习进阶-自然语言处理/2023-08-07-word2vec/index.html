@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>word2vec — NullSpace</title>
+  <meta name="description" content="基于推理的方法和神经网络 基于计数方法的问题 基于计数的方法根据一个单词周围的单词的出现频数来表示该单词。具体来说，先生成所有单词的共现矩阵，在对这个矩阵进行 SVD，已获得密集向量。但是，基于计数的方法在处理大规模语料库的时候会出现问题。 对于一个 n \times n 的矩阵，SVD 的复杂度为 O(n^3)。 而基于推理的方法使用神经网络，通常在 mini-batch 数据上进行学习，这意味…" />
+  <meta name="author" content="bifnudo" />
+  <link rel="canonical" href="https://aquietzero.github.io/2023/08/07/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-08-07-word2vec/" />
+  <link rel="alternate" type="application/atom+xml" title="NullSpace" href="/atom.xml" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Epath,circle%7Bstroke:%23111;fill:none%7D@media(prefers-color-scheme:dark)%7Bpath,circle%7Bstroke:%23f0f0f0%7D%7D%3C/style%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Cpath d='M23.5 5.5L8.5 26.5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <meta property="og:title" content="word2vec — NullSpace" />
+  <meta property="og:description" content="基于推理的方法和神经网络 基于计数方法的问题 基于计数的方法根据一个单词周围的单词的出现频数来表示该单词。具体来说，先生成所有单词的共现矩阵，在对这个矩阵进行 SVD，已获得密集向量。但是，基于计数的方法在处理大规模语料库的时候会出现问题。 对于一个 n \times n 的矩阵，SVD 的复杂度为 O(n^3)。 而基于推理的方法使用神经网络，通常在 mini-batch 数据上进行学习，这意味…" />
+  <meta property="og:url" content="https://aquietzero.github.io/2023/08/07/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-08-07-word2vec/" />
+  <meta property="og:site_name" content="NullSpace" />
+  <meta property="og:type" content="article" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ns-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="/css/style.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BCZ3TL69CD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BCZ3TL69CD');
+  </script>
+</head>
+<body class="page-post">
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/">
+        <span class="brand-word">NullSpace</span><span class="brand-seal" aria-hidden="true"></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <div class="nav-links">
+          <a class="nav-link" href="/archives/">Archives</a>
+          <a class="nav-link" href="/categories/">Categories</a>
+          <a class="nav-link" href="/tags/">Tags</a>
+          <a class="nav-link" href="/gallery/">Gallery</a>
+          <a class="nav-link" href="/about/">About</a>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn search-trigger" id="search-trigger" type="button" aria-label="Search posts" title="Search (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <span class="kbd-hint">⌘K</span>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle Paper / Nocturne">
+            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    
+  <article class="article-single">
+    <header class="article-header">
+      <div class="article-meta-top">
+        <a class="meta-cat-link" href="/categories/Reading/">Reading</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
+        <time datetime="2023-08-07T00:00:00.000Z">2023.08.07</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>2.2k 字</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span>约 7 分钟</span>
+      </div>
+      <h1 class="article-title">word2vec</h1>
+    </header>
+
+    <div class="prose post-body">
+      <h1 id="基于推理的方法和神经网络">基于推理的方法和神经网络</h1>
+<h2 id="基于计数方法的问题">基于计数方法的问题</h2>
+<p>基于计数的方法根据一个单词周围的单词的出现频数来表示该单词。具体来说，先生成所有单词的共现矩阵，在对这个矩阵进行 SVD，已获得密集向量。但是，基于计数的方法在处理大规模语料库的时候会出现问题。</p>
+<p>对于一个 <span class="math-inline">$n \times n$</span> 的矩阵，SVD 的复杂度为 <span class="math-inline">$O(n^3)$</span>。</p>
+<p>而基于推理的方法使用神经网络，通常在 mini-batch 数据上进行学习，这意味着神经网络一次只需要看一部分学习数据，并反复更新权重。</p>
+<p><img src="/assets/images/2023-08-07-word2vec/%E6%96%B9%E6%B3%95%E5%8C%BA%E5%88%AB.png" alt="" loading="lazy"></p>
+<p>一次性处理全部数据与批量处理小部分数据的区别。</p>
+<h2 id="基于推理的方法的概要">基于推理的方法的概要</h2>
+<p>基于推理的方法的主要操作是“推理”。</p>
+<p><img src="/assets/images/2023-08-07-word2vec/%E5%9F%BA%E4%BA%8E%E4%B8%8A%E4%B8%8B%E6%96%87%E9%A2%84%E6%B5%8B.png" alt="基于两边的单词(上下文)，预测“?”处出现什么单词" loading="lazy"></p>
+<p>基于两边的单词(上下文)，预测“?”处出现什么单词</p>
+<p><img src="/assets/images/2023-08-07-word2vec/%E5%9F%BA%E4%BA%8E%E6%8E%A8%E7%90%86%E7%9A%84%E9%A2%84%E6%B5%8B.png" alt="基于推理的方法:输入上下文，模型输出各个单词的出现概率" loading="lazy"></p>
+<p>基于推理的方法:输入上下文，模型输出各个单词的出现概率</p>
+<h2 id="神经网络中单词的处理方法">神经网络中单词的处理方法</h2>
+<p>要用神经网络来处理单词，就需要将单词转化为 one-hot 的表示。</p>
+<p><img src="/assets/images/2023-08-07-word2vec/%E5%8D%95%E8%AF%8D%E7%9A%84one-hot.png" alt="单词、单词 ID 以及它们的 one-hot 表示" loading="lazy"></p>
+<p>单词、单词 ID 以及它们的 one-hot 表示</p>
+<h1 id="简单的-word2vec">简单的 word2vec</h1>
+<p>原版的 word2vec 提出了名为 <strong>continuous bag-of-words（CBOW）</strong>的模型作为神经网络。</p>
+<h2 id="cbow-模型的推理">CBOW 模型的推理</h2>
+<p>CBOW 的输入是上下文，假设上下文用 <code>['you', 'goodbye']</code> 两个单词，将其转换为 one-hot 表示，如果有 <span class="math-inline">$N$</span> 个单词，则输入层有 <span class="math-inline">$N$</span> 个。</p>
+<p><img src="/assets/images/2023-08-07-word2vec/cbow.png" alt="CBOW 模型的网络结构" loading="lazy"></p>
+<p>CBOW 模型的网络结构</p>
+<p>其中，中间层是输入层各个层做完变换之后得到的平均值。输出层是各个单词的得分，它的值越大，则说明对应单词的出现概率就越高。</p>
+<aside class="editorial-aside"><p>💡 中间层的神经元数量比输入层少这一点很重要。中间层需要将预测 单词所需的信息压缩保存，从而产生密集的向量表示。这时，中间 层被写入了我们人类无法解读的代码，这相当于“编码”工作。而 从中间层的信息获得期望结果的过程则称为“解码”。这一过程将被 编码的信息复原为我们可以理解的形式。</p>
+</aside>
+<h2 id="cbow-模型的学习">CBOW 模型的学习</h2>
+<p>其实就是使用了交叉熵误差来计算误差，然后反向传播进行学习。</p>
+<p><img src="/assets/images/2023-08-07-word2vec/cbow-learning.png" alt="" loading="lazy"></p>
+<h2 id="word2vec-的权重和分布式表示">word2vec 的权重和分布式表示</h2>
+<p>如前所述，word2vec 中使用的网络有两个权重，分别是输入侧的全连接层权重和输出侧的全连接层权重。一般而言，输入侧的权重 <span class="math-inline">$\textbf{W}_{in}$</span> 的每一行对应于各个单词的分布式表示。输出侧的权重 <span class="math-inline">$\textbf{W}_{out}$</span> 也同样保存了对单词含义进行编码的向量。就 word2vec 而言，倾向于只使用 <span class="math-inline">$\textbf{W}_{in}$</span> 作为最终的单词的分布式表示。</p>
+<h1 id="学习数据的准备">学习数据的准备</h1>
+<h2 id="上下文和目标词">上下文和目标词</h2>
+<p>word2vec 中使用的神经网络的输入是上下文，它的正确解标签是被这些上下文包围在中间的单词，即目标词。</p>
+<p><img src="/assets/images/2023-08-07-word2vec/%E8%AF%AD%E6%96%99%E5%BA%93%E7%94%9F%E6%88%90%E4%B8%8A%E4%B8%8B%E6%96%87%E5%92%8C%E7%9B%AE%E6%A0%87%E8%AF%8D.png" alt="从语料库生成上下文和目标词" loading="lazy"></p>
+<p>从语料库生成上下文和目标词</p>
+<h2 id="转化为-one-hot-表示">转化为 one-hot 表示</h2>
+<p><img src="/assets/images/2023-08-07-word2vec/%E8%BD%AC%E5%8C%96%E4%B8%BAone-hot.png" alt="" loading="lazy"></p>
+<h1 id="cbow-模型的实现">CBOW 模型的实现</h1>
+<p><img src="/assets/images/2023-08-07-word2vec/cbow%E6%A8%A1%E5%9E%8B.png" alt="" loading="lazy"></p>
+<h2 id="cbow-模型和概率">CBOW 模型和概率</h2>
+<p>考虑包含单词 <span class="math-inline">$w_1, w_2,\dots w_T$</span> 的语料库，考虑窗口大小为 1。当给定上下文 <span class="math-inline">$w_{t - 1}$</span> 和 <span class="math-inline">$w_{t+1}$</span> 的时候，目标词 <span class="math-inline">$w_t$</span> 的后验概率为</p>
+<div class="math-display">$$
+P(w_t | w_{t - 1}, w_{t + 1})
+$$</div>
+<p>交叉熵误差函数是 <span class="math-inline">$L = -\sum_k t_k \log y_k$</span>，类似的，CBOW 的损失函数为</p>
+<div class="math-display">$$
+L = -\log P(w_t | w_{t - 1}, w_{t + 1})
+$$</div>
+<p>这也称为<strong>负对数似然（negative log likelihood）</strong>。上面只是其中一笔样本数据的损失函数，扩展到整个语料库，损失函数为</p>
+<div class="math-display">$$
+L = -\frac{1}{T} \sum_{t = 1}^T \log P(w_t | w_{t - 1}, w_{t + 1})
+$$</div>
+<h2 id="skip-gram-模型">skip-gram 模型</h2>
+<p>skip-gram 模型是翻转了 CBOW 型处理上下文和目标词的模型。</p>
+<p><img src="/assets/images/2023-08-07-word2vec/cbow-vs-skip-gram.png" alt="" loading="lazy"></p>
+<p><img src="/assets/images/2023-08-07-word2vec/skip-gram.png" alt="skip-gram 模型的例子" loading="lazy"></p>
+<p>skip-gram 模型的例子</p>
+<p>类似地，对于 skip-gram 来说，使用 <span class="math-inline">$w_t$</span> 来预测上下文 <span class="math-inline">$w_{t - 1}$</span> 和 <span class="math-inline">$w_{t + 1}$</span>，其后验概率为</p>
+<div class="math-display">$$
+P(w_{t - 1}, w_{t + 1}| w_t)
+$$</div>
+<p>skip-gram 的一个假设是，上下文的单词之间没有相关性。故上式可以分解为</p>
+<div class="math-display">$$
+P(w_{t - 1}, w_{t + 1}| w_t) = P(w_{t - 1}| w_t)P(w_{t + 1}| w_t)
+$$</div>
+<p>代入交叉熵误差函数，可以得到 skip-gram 的损失函数</p>
+<div class="math-display">$$
+\begin{align*}
+L &amp;= -\log P(w_{t - 1}, w_{t + 1}| w_t) \\
+&amp;= -\log P(w_{t - 1}| w_t)P(w_{t + 1}| w_t) \\
+&amp;= -[\log P(w_{t - 1}| w_t) + \log P(w_{t + 1}| w_t)]
+\end{align*}
+$$</div>
+<p>扩展到整个语料库，可以得到</p>
+<div class="math-display">$$
+L = -\frac{1}{T} \sum_{t = 1}^T [\log P(w_{t - 1}| w_t) + \log P(w_{t + 1}| w_t)]
+$$</div>
+<aside class="editorial-aside"><p>💡 从单词的分布式表示的准确度来看，大多数情况下，skip-gram 模型的结果更好。但就学习速度而言，CBOW 模型比 skip-gram 模型要快，这是因为 skip-gram 模型需要根据上下文数量计算相应个数的损失，计算成本变大。</p>
+</aside>
+<h1 id="高速化">高速化</h1>
+<p>当词汇量数量非常庞大，比如 100 万个，而神经元有 100 个的时候， word2vec 的处理过程如下</p>
+<p><img src="/assets/images/2023-08-07-word2vec/%E8%AE%A1%E7%AE%97%E7%93%B6%E9%A2%88.png" alt="" loading="lazy"></p>
+<p>计算瓶颈会出现在</p>
+<ul>
+<li>输入层的 one-hot 表示和权重矩阵 <span class="math-inline">$\textbf{W}_{in}$</span> 的乘积</li>
+<li>中间层和权重矩阵 <span class="math-inline">$\textbf{W}_{out}$</span> 的乘积以及 Softmax 层的计算。</li>
+</ul>
+<h2 id="embedding-层">Embedding 层</h2>
+<p>由于单词转化为 one-hot 表示，并且输入了 MatMul 层，在计算乘积的时候，实际上只是从 <span class="math-inline">$\textbf{W}_{in}$</span> 里提取出了 one-hot 对应的那一行权重而已，所以这个不需要真的进行矩阵乘积，而只需要创建一个从权重参数中抽取“单词 ID 对应行”的层即可，这里成为 Embedding 层。</p>
+<p><img src="/assets/images/2023-08-07-word2vec/embedding.png" alt="one-hot 表示的上下文和 MatMul 层的权重的乘积" loading="lazy"></p>
+<p>one-hot 表示的上下文和 MatMul 层的权重的乘积</p>
+<p>其正向传播与反向传播如下所示</p>
+<p><img src="/assets/images/2023-08-07-word2vec/embedding-forward-backward.png" alt="Embedding 层的正向传播和反向传播处理的概要" loading="lazy"></p>
+<p>Embedding 层的正向传播和反向传播处理的概要</p>
+<h2 id="使用负采样">使用负采样</h2>
+<p>对 word2vec 的第二个优化在于优化矩阵乘积和 Softmax 层的计算。使用<strong>负采样（negative sampling）</strong>替代 Softmax，可以使得无论词汇量有多大，计算量都能保持较低或恒定。</p>
+<p>考虑当词汇量非常大的时候，中间层往后的处理如下</p>
+<p><img src="/assets/images/2023-08-07-word2vec/%E8%B4%9F%E9%87%87%E6%A0%B7.png" alt="" loading="lazy"></p>
+<p>其中 <span class="math-inline">$\textbf{W}_{out}$</span> 的巨大矩阵乘积与词汇量成正比，另外，对于 Softmax 层来说，其中的第 <span class="math-inline">$k$</span> 个元素需要通过下式计算</p>
+<div class="math-display">$$
+y_k = \frac{\exp(s_k)}{\sum_{i = 1}^{1000000} \exp(s_i)}
+$$</div>
+<p>由此可见，对于每个词都得计算 1000000 次 <span class="math-inline">$\exp$</span>，这是一个巨大的时间消耗，需要优化。</p>
+<h3 id="从多分类到二分类">从多分类到二分类</h3>
+<p>负采样的关键思想在于用二分类拟合多分类。从之前的例子中，我们回答的是概率问题，当给定 you 和 goodbye 时，神经网络预测单词为 say 的概率最高。如果我们改变问题，变成“当上下文是 you 和 goodbye 时，目标词是什么？”，这样，就将多分类问题转化为二分类问题。</p>
+<p><img src="/assets/images/2023-08-07-word2vec/%E5%A4%9A%E5%88%86%E7%B1%BB%E5%88%B0%E4%BA%8C%E5%88%86%E7%B1%BB.png" alt="计算 say 对应的列向量和中间层的内积(图中的“dot”指内积运算)" loading="lazy"></p>
+<p>计算 say 对应的列向量和中间层的内积(图中的“dot”指内积运算)</p>
+<h3 id="sigmoid-函数和交叉熵误差">Sigmoid 函数和交叉熵误差</h3>
+<p>对于多分类来说，使用 Softmax 计算概率，对于二元分类来说，使用 Sigmoid 函数计算概率，然后使用交叉熵计算误差。</p>
+<p><img src="/assets/images/2023-08-07-word2vec/sigmoid-%E4%BA%A4%E5%8F%89%E7%86%B5%E8%AF%AF%E5%B7%AE.png" alt="" loading="lazy"></p>
+<p>Sigmoid 层如上所示。从图可以看出，其输出值是一条从 0 到 1 的 S 型曲线，也可以解释为概率。通过 Sigmoid 函数得到概率 <span class="math-inline">$y$</span> 后，可以由 <span class="math-inline">$y$</span> 计算损失。与多分类一样，用于 Sigmoid 函数的损失函数也是交叉熵误差</p>
+<div class="math-display">$$
+L = -(t \log y + (1 - t)\log(1 - y))
+$$</div>
+<p>其中 <span class="math-inline">$t$</span> 是正确解标签，取值为 0 或 1。当 <span class="math-inline">$t = 1$</span>，输出 <span class="math-inline">$L = -\log y$</span>，当 <span class="math-inline">$t = 0$</span>，输出 <span class="math-inline">$L = - \log(1 - y)$</span>。下图为 Sigmoid 和 Cross Entropy Error 层的计算图，右图整合为 Sigmoid with Loss 层。</p>
+<p><img src="/assets/images/2023-08-07-word2vec/sigmoid-%E4%BA%A4%E5%8F%89%E7%86%B5%E8%AF%AF%E5%B7%AE-%E8%AE%A1%E7%AE%97%E5%9B%BE.png" alt="" loading="lazy"></p>
+<h3 id="多分类到二分类的实现">多分类到二分类的实现</h3>
+<p>综上，可以得到整个实现过程如何从多分类转变为二分类。</p>
+<p><img src="/assets/images/2023-08-07-word2vec/%E5%A4%9A%E5%88%86%E7%B1%BB-%E4%BA%8C%E5%88%86%E7%B1%BB-%E5%AE%9E%E7%8E%B0.png" alt="" loading="lazy">
+<img src="/assets/images/2023-08-07-word2vec/%E5%A4%9A%E5%88%86%E7%B1%BB-%E4%BA%8C%E5%88%86%E7%B1%BB-%E5%AE%9E%E7%8E%B02.png" alt="" loading="lazy"></p>
+
+    </div>
+
+    <div class="post-tags"><a class="tag-inline" href="/tags/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">#深度学习</a><a class="tag-inline" href="/tags/%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/">#自然语言处理</a><a class="tag-inline" href="/tags/RNN/">#RNN</a></div>
+    
+    <div class="post-colophon">
+      <p><strong>bifnudo</strong> · 本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议发布，转载请注明出处。</p>
+    </div>
+    
+    <nav class="post-pager" aria-label="Post navigation">
+      <div class="pager-slot pager-prev">
+        <a href="/2023/08/05/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/index/"><span class="pager-dir">← 上一篇</span><span class="pager-title">深度学习进阶-自然语言处理</span></a>
+      </div>
+      <div class="pager-slot pager-next">
+        <a href="/2023/08/25/reading/grokking-deep-reinforcement-learning/2023-08-25-introduction/"><span class="pager-dir">下一篇 →</span><span class="pager-title">Introduction</span></a>
+      </div>
+    </nav>
+    
+    <section class="post-related">
+      <div class="section-bar">
+        <span class="section-bar-label">RELATED · 相关阅读</span>
+      </div>
+      <div class="related-list">
+        
+        <a class="related-row" href="/2023/08/05/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-08-05-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E4%B8%8E%E5%8D%95%E8%AF%8D%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E8%A1%A8%E7%A4%BA/">
+          <span class="related-date">2023.08.05</span>
+          <span class="related-title">自然语言与单词的分布式表示</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/08/05/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/index/">
+          <span class="related-date">2023.08.05</span>
+          <span class="related-title">深度学习进阶-自然语言处理</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/10/10/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-10-10-rnn/">
+          <span class="related-date">2023.10.10</span>
+          <span class="related-title">RNN</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/10/10/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-10-12-gated-rnn/">
+          <span class="related-date">2023.10.10</span>
+          <span class="related-title">Gated RNN</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2023/10/12/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-10-12-attention/">
+          <span class="related-date">2023.10.12</span>
+          <span class="related-title">Attention</span>
+          <span class="related-cat">Reading</span>
+        </a>
+        <a class="related-row" href="/2025/09/03/reading/GANs-in-Action/index/">
+          <span class="related-date">2025.09.03</span>
+          <span class="related-title">GANs in Action</span>
+          <span class="related-cat">Reading</span>
+        </a>
+      </div>
+    </section>
+    
+    <section class="post-comments" id="comments" data-disqus-shortname="aquietzero-github-io" data-page-url="https://aquietzero.github.io/2023/08/07/reading/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E8%BF%9B%E9%98%B6-%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/2023-08-07-word2vec/" data-page-id="2023/08/07/reading/深度学习进阶-自然语言处理/2023-08-07-word2vec/">
+      <div class="comments-trigger-wrap" id="disqus-trigger-wrap">
+        <button class="comments-load-link" id="load-disqus-btn" type="button">
+          展开评论 · Disqus →
+        </button>
+      </div>
+      <div id="disqus_thread"></div>
+    </section>
+  </article>
+  
+  <button class="toc-fab" id="toc-trigger" type="button" aria-label="Toggle table of contents" aria-expanded="false" title="展开 / 收起目录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+    <span>目录</span>
+  </button>
+
+  <aside class="toc-panel" id="toc-drawer" aria-hidden="true" aria-label="Table of contents">
+    <div class="toc-panel-inner">
+      <div class="toc-panel-head">
+        <span class="toc-heading">CONTENTS · 20</span>
+        <button class="toc-close-btn" type="button" data-close-toc aria-label="Close table of contents">✕</button>
+      </div>
+      <ol class="toc-list" id="toc-list">
+        <li class="toc-item toc-depth-0"><a href="#基于推理的方法和神经网络">基于推理的方法和神经网络</a></li>
+<li class="toc-item toc-depth-1"><a href="#基于计数方法的问题">基于计数方法的问题</a></li>
+<li class="toc-item toc-depth-1"><a href="#基于推理的方法的概要">基于推理的方法的概要</a></li>
+<li class="toc-item toc-depth-1"><a href="#神经网络中单词的处理方法">神经网络中单词的处理方法</a></li>
+<li class="toc-item toc-depth-0"><a href="#简单的-word2vec">简单的 word2vec</a></li>
+<li class="toc-item toc-depth-1"><a href="#cbow-模型的推理">CBOW 模型的推理</a></li>
+<li class="toc-item toc-depth-1"><a href="#cbow-模型的学习">CBOW 模型的学习</a></li>
+<li class="toc-item toc-depth-1"><a href="#word2vec-的权重和分布式表示">word2vec 的权重和分布式表示</a></li>
+<li class="toc-item toc-depth-0"><a href="#学习数据的准备">学习数据的准备</a></li>
+<li class="toc-item toc-depth-1"><a href="#上下文和目标词">上下文和目标词</a></li>
+<li class="toc-item toc-depth-1"><a href="#转化为-one-hot-表示">转化为 one-hot 表示</a></li>
+<li class="toc-item toc-depth-0"><a href="#cbow-模型的实现">CBOW 模型的实现</a></li>
+<li class="toc-item toc-depth-1"><a href="#cbow-模型和概率">CBOW 模型和概率</a></li>
+<li class="toc-item toc-depth-1"><a href="#skip-gram-模型">skip-gram 模型</a></li>
+<li class="toc-item toc-depth-0"><a href="#高速化">高速化</a></li>
+<li class="toc-item toc-depth-1"><a href="#embedding-层">Embedding 层</a></li>
+<li class="toc-item toc-depth-1"><a href="#使用负采样">使用负采样</a></li>
+<li class="toc-item toc-depth-2"><a href="#从多分类到二分类">从多分类到二分类</a></li>
+<li class="toc-item toc-depth-2"><a href="#sigmoid-函数和交叉熵误差">Sigmoid 函数和交叉熵误差</a></li>
+<li class="toc-item toc-depth-2"><a href="#多分类到二分类的实现">多分类到二分类的实现</a></li>
+      </ol>
+    </div>
+  </aside>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">∅</span>
+        <span>© 2012–2026 bifnudo</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-motto">Stay hungry, stay foolish</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/aquietzero" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="https://www.douban.com/people/aquietzero" target="_blank" rel="noopener noreferrer">豆瓣</a>
+          <span class="footer-sep" aria-hidden="true">/</span>
+          <a href="mailto:zhaoyunhaosss@gmail.com">Email</a>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <a href="/atom.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Search Modal -->
+  <div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、标签、分类或关键词…" autocomplete="off" spellcheck="false" />
+        <button class="search-esc" type="button" data-close-search>ESC</button>
+      </div>
+      <div class="search-results" id="search-results">
+        <div class="search-empty">键入关键词以检索全部文章</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photo">‹</button>
+    <img id="lightbox-img" src="" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photo">›</button>
+    <div class="lightbox-bar">
+      <span class="lightbox-caption" id="lightbox-caption"></span>
+      <a class="lightbox-link" id="lightbox-link" href="#">阅读原文 →</a>
+    </div>
+  </div>
+
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    <span class="b2t-arrow">↑</span>
+    <span class="b2t-pct" id="b2t-pct">0%</span>
+  </button>
+
+  <script src="/js/main.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' },
+      startup: {
+        pageReady: function () {
+          return MathJax.startup.defaultPageReady().then(function () {
+            var graphs = document.querySelectorAll('.concept-graph');
+            if (graphs.length && MathJax.typesetPromise) {
+              return MathJax.typesetPromise(Array.from(graphs)).catch(function () {});
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>
