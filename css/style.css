@@ -3370,7 +3370,6 @@ img {
 .book-rating {
   display: inline-flex;
   align-items: baseline;
-  gap: 2px;
   font-size: 0.76rem;
   letter-spacing: 0.04em;
   line-height: 1;
@@ -3380,17 +3379,6 @@ img {
   color: var(--accent);
 }
 
-.book-stars-empty {
-  color: var(--ink-faint);
-}
-
-.book-rating-num {
-  margin-left: 4px;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--ink-muted);
-}
-
 .book-date {
   font-family: var(--font-mono);
   font-size: 0.74rem;
@@ -3398,30 +3386,41 @@ img {
   color: var(--ink-muted);
 }
 
+.book-subhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 3px;
+}
+
+.book-subhead-right {
+  flex-shrink: 0;
+  white-space: nowrap;
+  margin-left: auto;
+  text-align: right;
+}
+
+.book-vol-subhead {
+  margin-top: 2px;
+}
+
 .book-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 7px;
-  margin-top: 3px;
+  min-width: 0;
   font-size: 0.81rem;
   line-height: 1.55;
   color: var(--ink-muted);
-}
-
-.book-source-tag {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--ink-2);
-  padding: 0 5px;
-  border: 1px solid var(--rule);
-  border-radius: 2px;
 }
 
 .book-note-link {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--accent);
+  white-space: nowrap;
   transition: opacity 0.15s ease;
 }
 
@@ -3429,6 +3428,21 @@ img {
   opacity: 0.75;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.book-inline-notes {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-left: 8px;
+}
+
+.book-notes-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
 }
 
 .book-comment {
@@ -3784,9 +3798,18 @@ a.book-vol-title:hover {
   }
 
   .book-head,
+  .book-subhead,
   .book-vol-head {
     flex-direction: column;
     gap: 3px;
+  }
+
+  .book-subhead-right {
+    margin-left: 0;
+  }
+
+  .book-meta:empty {
+    display: none;
   }
 
   .book-series-volumes {

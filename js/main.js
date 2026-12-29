@@ -1045,19 +1045,14 @@
 
     function bStarsPlain(rating) {
       if (typeof rating !== 'number' || rating <= 0) return ''
-      var filled = Math.round(rating)
-      return '★'.repeat(Math.min(5, Math.max(0, filled))) + '☆'.repeat(Math.max(0, 5 - filled))
+      var filled = Math.min(5, Math.max(1, Math.round(rating)))
+      return '★'.repeat(filled)
     }
 
-    function bStarsHtml(rating, showNum) {
+    function bStarsHtml(rating) {
       if (typeof rating !== 'number' || rating <= 0) return ''
-      var filled = Math.round(rating)
-      var full = '★'.repeat(Math.min(5, Math.max(0, filled)))
-      var empty = '☆'.repeat(Math.max(0, 5 - filled))
-      var num = showNum && Math.floor(rating) !== rating
-        ? '<span class="book-rating-num">' + rating.toFixed(1) + '</span>'
-        : ''
-      return '<span class="book-rating" aria-label="评分 ' + rating + ' / 5" title="' + rating + ' / 5"><span class="book-stars-filled">' + full + '</span><span class="book-stars-empty">' + empty + '</span>' + num + '</span>'
+      var filled = Math.min(5, Math.max(1, Math.round(rating)))
+      return '<span class="book-rating" aria-label="评分 ' + filled + ' / 5"><span class="book-stars-filled">' + '★'.repeat(filled) + '</span></span>'
     }
 
     function bNotesHtml(notes) {
@@ -1102,6 +1097,18 @@
       return terms.every(function (t) { return vs.indexOf(t) !== -1 })
     }
 
+    function bCommentAndNotesHtml(comment, notes, isVol) {
+      var notesHtml = bNotesHtml(notes)
+      if (comment) {
+        var inlineNotes = notesHtml ? ' <span class="book-inline-notes">' + notesHtml + '</span>' : ''
+        return '<p class="' + (isVol ? 'book-vol-comment' : 'book-comment') + '">' + bEsc(comment) + inlineNotes + '</p>'
+      }
+      if (notesHtml) {
+        return '<div class="book-notes-row">' + notesHtml + '</div>'
+      }
+      return ''
+    }
+
     function renderSeriesVolumesHtml(entry, terms) {
       var vols = entry.volumes || []
       var blocks = []
@@ -1122,7 +1129,6 @@
             title: fullTitle,
             rating: starsPlain,
             date: vol.readDate || '',
-            url: vol.sourceUrl || '',
           })
 
           return (
@@ -1150,8 +1156,10 @@
             ? '<a class="book-vol-title" href="' + bEsc(vol.sourceUrl) + '" target="_blank" rel="noopener noreferrer">' + bEsc(vol.title) + '</a>'
             : '<span class="book-vol-title">' + bEsc(vol.title) + '</span>'
           var subEl = vol.subtitle ? '<span class="book-subtitle">：' + bEsc(vol.subtitle) + '</span>' : ''
-          var notesEl = bNotesHtml(vol.notes)
-          var commentEl = vol.comment ? '<p class="book-vol-comment">' + bEsc(vol.comment) + '</p>' : ''
+          var volStars = bStarsHtml(vol.rating, false)
+          var volSubhead = volStars
+            ? '<div class="book-subhead book-vol-subhead"><div class="book-meta"></div><div class="book-subhead-right">' + volStars + '</div></div>'
+            : ''
 
           blocks.push(
             '<div class="book-vol-row' + (hit ? ' is-search-match' : '') + '">' +
@@ -1159,18 +1167,14 @@
                 title: fullTitle,
                 rating: bStarsPlain(vol.rating),
                 date: vol.readDate || '',
-                url: vol.sourceUrl || '',
               }) +
               '<div class="book-vol-body">' +
                 '<div class="book-vol-head">' +
                   '<div class="book-vol-title-wrap">' + titleEl + subEl + '</div>' +
-                  '<div class="book-right-meta">' +
-                    bStarsHtml(vol.rating, false) +
-                    (vol.readDate ? '<time class="book-date" datetime="' + bEsc(vol.readDate) + '">' + bEsc(vol.readDate) + '</time>' : '') +
-                  '</div>' +
+                  (vol.readDate ? '<div class="book-right-meta"><time class="book-date" datetime="' + bEsc(vol.readDate) + '">' + bEsc(vol.readDate) + '</time></div>' : '') +
                 '</div>' +
-                (notesEl ? '<div class="book-vol-links">' + notesEl + '</div>' : '') +
-                commentEl +
+                volSubhead +
+                bCommentAndNotesHtml(vol.comment, vol.notes, true) +
               '</div>' +
             '</div>'
           )
@@ -1188,14 +1192,12 @@
       if (entry.authors && entry.authors.length) metaParts.push(bEsc(entry.authors.join(' / ')))
       if (entry.publisher) metaParts.push(bEsc(entry.publisher))
       if (entry.type === 'book' && entry.pubDate) metaParts.push(bEsc(entry.pubDate))
-      if (bookMultiSource && entry.sourceLabel) {
-        metaParts.push('<span class="book-source-tag">' + bEsc(entry.sourceLabel) + '</span>')
-      }
-      var notesHtml = bNotesHtml(entry.notes)
-      var metaRow = metaParts.length || notesHtml
-        ? '<div class="book-meta">' + metaParts.join('<span class="meta-sep" aria-hidden="true">·</span>') + (notesHtml ? (metaParts.length ? '<span class="meta-sep" aria-hidden="true">·</span>' : '') + notesHtml : '') + '</div>'
+
+      var starsHtml = bStarsHtml(entry.rating, entry.type === 'series')
+      var secondRow = metaParts.length || starsHtml
+        ? '<div class="book-subhead"><div class="book-meta">' + metaParts.join('<span class="meta-sep" aria-hidden="true">·</span>') + '</div>' + (starsHtml ? '<div class="book-subhead-right">' + starsHtml + '</div>' : '') + '</div>'
         : ''
-      var commentHtml = entry.comment ? '<p class="book-comment">' + bEsc(entry.comment) + '</p>' : ''
+      var commentAndNotesHtml = bCommentAndNotesHtml(entry.comment, entry.notes, false)
       var tagsHtml = bTagsHtml(entry.tags)
 
       if (entry.type === 'series') {
@@ -1215,7 +1217,6 @@
               title: entry.title + '（共 ' + entry.volCount + ' 册）',
               rating: bStarsPlain(entry.rating),
               date: entry.dateRange || '',
-              url: '',
             }) +
             '<div class="book-body">' +
               '<div class="book-head">' +
@@ -1225,13 +1226,10 @@
                     '<span class="book-series-badge">系列 · ' + entry.volCount + ' 册</span>' +
                   '</button>' +
                 '</div>' +
-                '<div class="book-right-meta">' +
-                  bStarsHtml(entry.rating, true) +
-                  (entry.dateRange ? '<span class="book-date">' + bEsc(entry.dateRange) + '</span>' : '') +
-                '</div>' +
+                (entry.dateRange ? '<div class="book-right-meta"><span class="book-date">' + bEsc(entry.dateRange) + '</span></div>' : '') +
               '</div>' +
-              metaRow +
-              commentHtml +
+              secondRow +
+              commentAndNotesHtml +
               tagsHtml +
               '<div class="book-series-actions">' +
                 '<button class="book-series-toggle" type="button" data-series-toggle aria-expanded="' + (shouldExpand ? 'true' : 'false') + '" data-label-closed="展开全部 ' + entry.volCount + ' 册" data-label-open="收起分册">' +
@@ -1258,18 +1256,14 @@
             title: entry.title + (entry.subtitle ? '：' + entry.subtitle : ''),
             rating: bStarsPlain(entry.rating),
             date: entry.readDate || '',
-            url: entry.sourceUrl || '',
           }) +
           '<div class="book-body">' +
             '<div class="book-head">' +
               '<div class="book-title-wrap">' + titleHtml + subHtml + '</div>' +
-              '<div class="book-right-meta">' +
-                bStarsHtml(entry.rating, false) +
-                (shortDate ? '<time class="book-date" datetime="' + bEsc(entry.readDate) + '" title="' + bEsc(entry.readDate) + '">' + bEsc(shortDate) + '</time>' : '') +
-              '</div>' +
+              (shortDate ? '<div class="book-right-meta"><time class="book-date" datetime="' + bEsc(entry.readDate) + '" title="' + bEsc(entry.readDate) + '">' + bEsc(shortDate) + '</time></div>' : '') +
             '</div>' +
-            metaRow +
-            commentHtml +
+            secondRow +
+            commentAndNotesHtml +
             tagsHtml +
           '</div>' +
         '</article>'
@@ -1348,15 +1342,12 @@
       var title = btn.getAttribute('data-cover-title') || ''
       var rating = btn.getAttribute('data-cover-rating') || ''
       var date = btn.getAttribute('data-cover-date') || ''
-      var url = btn.getAttribute('data-cover-url') || ''
       var parts = [title, rating, date].filter(Boolean)
       return {
         src: btn.getAttribute('data-cover-src') || '',
         alt: title,
         caption: parts.join(' · '),
-        postUrl: url,
-        linkLabel: url ? '豆瓣页面 ↗' : '',
-        external: Boolean(url),
+        postUrl: '',
       }
     }
 
