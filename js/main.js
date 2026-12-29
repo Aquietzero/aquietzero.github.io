@@ -76,6 +76,207 @@
   })
 
   /* ========================================================================
+     0b. Desktop More Menu Popover (Categories & Tags)
+     ======================================================================== */
+  var navMoreWrap = document.getElementById('nav-more-wrap')
+  var navMoreToggle = document.getElementById('nav-more-toggle')
+  var navMoreMenu = document.getElementById('nav-more-menu')
+
+  function closeNavMore() {
+    if (!navMoreMenu) return
+    navMoreMenu.classList.remove('is-open')
+    navMoreMenu.setAttribute('aria-hidden', 'true')
+    if (navMoreToggle) navMoreToggle.setAttribute('aria-expanded', 'false')
+  }
+
+  function openNavMore() {
+    if (!navMoreMenu) return
+    navMoreMenu.classList.add('is-open')
+    navMoreMenu.setAttribute('aria-hidden', 'false')
+    if (navMoreToggle) navMoreToggle.setAttribute('aria-expanded', 'true')
+  }
+
+  if (navMoreToggle && navMoreMenu) {
+    navMoreToggle.addEventListener('click', function (e) {
+      e.stopPropagation()
+      if (navMoreMenu.classList.contains('is-open')) closeNavMore()
+      else openNavMore()
+    })
+    document.addEventListener('click', function (e) {
+      if (navMoreMenu.classList.contains('is-open') && navMoreWrap && !navMoreWrap.contains(e.target)) {
+        closeNavMore()
+      }
+    })
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && navMoreMenu.classList.contains('is-open')) closeNavMore()
+    })
+  }
+
+  /* ========================================================================
+     0c. Unified Sliding Ink Bar & Tactile Press Effect for Tab Menus
+     ======================================================================== */
+  function initSlidingTabBar(container, itemSelector, bottomOffset) {
+    if (!container) return
+    var items = Array.from(container.querySelectorAll(itemSelector))
+    if (!items.length) return
+
+    var bar = document.createElement('span')
+    bar.className = 'tab-ink-bar'
+    bar.setAttribute('aria-hidden', 'true')
+    container.appendChild(bar)
+
+    var isVisible = false
+    var hoveredItem = null
+    var hoverTimer = null
+    var leaveTimer = null
+    var isNavigating = false
+    var HOVER_DWELL_MS = 120
+    var LEAVE_DELAY_MS = 100
+
+    function clearTimers() {
+      if (hoverTimer) { clearTimeout(hoverTimer); hoverTimer = null }
+      if (leaveTimer) { clearTimeout(leaveTimer); leaveTimer = null }
+    }
+
+    function getActiveItem() {
+      return container.querySelector(itemSelector + '.is-active')
+    }
+
+    function moveBarTo(el, instant) {
+      if (!el || el.offsetWidth === 0) {
+        bar.style.opacity = '0'
+        isVisible = false
+        return
+      }
+      var x = el.offsetLeft
+      var y = el.offsetTop + el.offsetHeight - bottomOffset
+      var w = el.offsetWidth
+
+      if (instant) {
+        bar.classList.remove('is-ready')
+        bar.style.transform = 'translate3d(' + x + 'px, ' + y + 'px, 0)'
+        bar.style.width = w + 'px'
+        bar.style.opacity = '1'
+        void bar.offsetWidth
+        bar.classList.add('is-ready')
+        isVisible = true
+        return
+      }
+
+      if (!isVisible) {
+        bar.classList.remove('is-ready')
+        bar.style.transform = 'translate3d(' + x + 'px, ' + y + 'px, 0)'
+        bar.style.width = w + 'px'
+        void bar.offsetWidth
+        bar.classList.add('is-ready')
+        bar.style.opacity = '1'
+        isVisible = true
+        return
+      }
+
+      bar.style.transform = 'translate3d(' + x + 'px, ' + y + 'px, 0)'
+      bar.style.width = w + 'px'
+      bar.style.opacity = '1'
+      isVisible = true
+    }
+
+    function syncToActive(instant) {
+      var active = getActiveItem()
+      if (active) {
+        moveBarTo(active, instant)
+      } else {
+        bar.style.opacity = '0'
+        isVisible = false
+      }
+    }
+
+    items.forEach(function (item) {
+      var isRouteLink = item.tagName === 'A'
+
+      item.addEventListener('mouseenter', function () {
+        if (isNavigating) return
+        clearTimers()
+        hoverTimer = setTimeout(function () {
+          hoverTimer = null
+          hoveredItem = item
+          moveBarTo(item, false)
+        }, HOVER_DWELL_MS)
+      })
+      item.addEventListener('mouseleave', function () {
+        if (hoverTimer) {
+          clearTimeout(hoverTimer)
+          hoverTimer = null
+        }
+      })
+      item.addEventListener('focus', function () {
+        if (isNavigating) return
+        clearTimers()
+        hoveredItem = item
+        moveBarTo(item, false)
+      })
+      item.addEventListener('click', function () {
+        clearTimers()
+        if (isRouteLink) {
+          // Route navigation: freeze bar in place instead of snapping back to the old active link before unload
+          isNavigating = true
+          return
+        }
+        // Same-page tab switch: wait a frame so tab click handlers finish updating .is-active
+        requestAnimationFrame(function () {
+          var nextActive = getActiveItem() || item
+          hoveredItem = nextActive
+          moveBarTo(nextActive, false)
+        })
+      })
+    })
+
+    container.addEventListener('mouseleave', function () {
+      if (isNavigating) return
+      clearTimers()
+      leaveTimer = setTimeout(function () {
+        leaveTimer = null
+        hoveredItem = null
+        syncToActive(false)
+      }, LEAVE_DELAY_MS)
+    })
+
+    container.addEventListener('focusout', function (e) {
+      if (isNavigating) return
+      if (!container.contains(e.relatedTarget)) {
+        clearTimers()
+        hoveredItem = null
+        syncToActive(false)
+      }
+    })
+
+    window.addEventListener('resize', function () {
+      var target = hoveredItem || getActiveItem()
+      if (target) moveBarTo(target, true)
+    })
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        var target = hoveredItem || getActiveItem()
+        if (target) moveBarTo(target, true)
+      })
+    }
+
+    // Position the JS bar identically on top of the SSR underline before hiding the SSR fallback
+    syncToActive(true)
+    container.classList.add('has-ink-bar')
+    requestAnimationFrame(function () {
+      bar.classList.add('is-ready')
+    })
+  }
+
+  document.querySelectorAll('.nav-links').forEach(function (el) {
+    initSlidingTabBar(el, '.nav-link', 1.5)
+  })
+  document.querySelectorAll('.archive-filter-bar').forEach(function (el) {
+    initSlidingTabBar(el, '.filter-tab', 1.5)
+  })
+
+  /* ========================================================================
      1. Theme Toggle (White Gallery ↔ Nocturne)
      ======================================================================== */
   var themeToggle = document.getElementById('theme-toggle')
@@ -261,6 +462,14 @@
       if (lightboxLink) {
         if (item.postUrl) {
           lightboxLink.href = item.postUrl
+          lightboxLink.textContent = item.linkLabel || '阅读原文 →'
+          if (item.external) {
+            lightboxLink.setAttribute('target', '_blank')
+            lightboxLink.setAttribute('rel', 'noopener noreferrer')
+          } else {
+            lightboxLink.removeAttribute('target')
+            lightboxLink.removeAttribute('rel')
+          }
           lightboxLink.classList.add('is-visible')
         } else {
           lightboxLink.classList.remove('is-visible')
@@ -269,8 +478,9 @@
       lightbox.classList.toggle('has-nav', lbItems.length > 1)
     }
 
-    function openLightbox(items, startIdx) {
+    function openLightbox(items, startIdx, opts) {
       lbItems = items
+      lightbox.classList.toggle('is-natural-size', Boolean(opts && opts.naturalSize))
       renderLightboxAt(startIdx || 0)
       lightbox.classList.add('is-open')
       lightbox.setAttribute('aria-hidden', 'false')
@@ -279,6 +489,7 @@
 
     function closeLightbox() {
       lightbox.classList.remove('is-open')
+      lightbox.classList.remove('is-natural-size')
       lightbox.setAttribute('aria-hidden', 'true')
       syncScrollLock()
     }
@@ -716,6 +927,7 @@
 
   function openSearch() {
     if (!searchModal) return
+    closeNavMore()
     if (mobileNav && mobileNav.classList.contains('is-open')) closeMobileNav()
     if (tocDrawer && tocDrawer.classList.contains('is-open') && isMobileViewport()) closeToc()
     searchModal.classList.add('is-open')
@@ -795,6 +1007,431 @@
       if (target) window.location.href = target.getAttribute('href')
     }
   })
+
+  /* ========================================================================
+     8c. Books Page — Infinite Scroll, Filter/Search & On-Demand Series Expansion
+     ======================================================================== */
+  var booksTimeline = document.getElementById('books-timeline')
+  var booksDataEl = document.getElementById('books-data')
+  if (booksTimeline && booksDataEl) {
+    var booksManifest = { batchSize: 20, multiSource: false, entries: [] }
+    try { booksManifest = JSON.parse(booksDataEl.textContent || '{}') } catch (e) {}
+
+    var allBookEntries = Array.isArray(booksManifest.entries) ? booksManifest.entries : []
+    var bookBatchSize = Number(booksManifest.batchSize) || 20
+    var bookMultiSource = Boolean(booksManifest.multiSource)
+    var bookById = {}
+    allBookEntries.forEach(function (e) { bookById[e.id] = e })
+
+    var booksFilterBtns = document.querySelectorAll('[data-books-filter]')
+    var booksSearchInput = document.getElementById('books-filter-input')
+    var booksVisibleCount = document.getElementById('books-visible-count')
+    var booksNoMatch = document.getElementById('books-no-match')
+    var booksSentinel = document.getElementById('books-sentinel')
+    var booksLoadStatus = document.getElementById('books-load-status')
+
+    var activeBookFilter = 'all'
+    var activeBookTerms = []
+    var filteredBookEntries = allBookEntries
+    var renderedBookCount = Number(booksTimeline.getAttribute('data-initial-rendered')) || 0
+
+    function bEsc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+    }
+
+    function bStarsPlain(rating) {
+      if (typeof rating !== 'number' || rating <= 0) return ''
+      var filled = Math.round(rating)
+      return '★'.repeat(Math.min(5, Math.max(0, filled))) + '☆'.repeat(Math.max(0, 5 - filled))
+    }
+
+    function bStarsHtml(rating, showNum) {
+      if (typeof rating !== 'number' || rating <= 0) return ''
+      var filled = Math.round(rating)
+      var full = '★'.repeat(Math.min(5, Math.max(0, filled)))
+      var empty = '☆'.repeat(Math.max(0, 5 - filled))
+      var num = showNum && Math.floor(rating) !== rating
+        ? '<span class="book-rating-num">' + rating.toFixed(1) + '</span>'
+        : ''
+      return '<span class="book-rating" aria-label="评分 ' + rating + ' / 5" title="' + rating + ' / 5"><span class="book-stars-filled">' + full + '</span><span class="book-stars-empty">' + empty + '</span>' + num + '</span>'
+    }
+
+    function bNotesHtml(notes) {
+      if (!notes || !notes.length) return ''
+      return notes.map(function (n) {
+        return '<a class="book-note-link" href="' + bEsc(n.url) + '" title="' + bEsc(n.title) + '">读书笔记 →</a>'
+      }).join('')
+    }
+
+    function bTagsHtml(tags) {
+      if (!tags || !tags.length) return ''
+      return '<div class="book-tags">' + tags.map(function (t) {
+        return '<span class="book-tag">#' + bEsc(t) + '</span>'
+      }).join('') + '</div>'
+    }
+
+    function bCoverHtml(cover, title, extraClass, preview) {
+      var cls = ['book-cover', extraClass || '', cover && preview ? 'is-zoomable' : ''].filter(Boolean).join(' ')
+      if (cover) {
+        var frame = '<span class="book-cover-frame"><img src="' + bEsc(cover) + '" alt="' + bEsc(title) + '" loading="lazy" decoding="async" /></span>'
+        if (preview) {
+          return (
+            '<button class="' + cls + '" type="button" data-book-cover-preview' +
+            ' data-cover-src="' + bEsc(cover) + '"' +
+            ' data-cover-title="' + bEsc(preview.title || title) + '"' +
+            ' data-cover-rating="' + bEsc(preview.rating || '') + '"' +
+            ' data-cover-date="' + bEsc(preview.date || '') + '"' +
+            ' data-cover-url="' + bEsc(preview.url || '') + '"' +
+            ' aria-label="查看《' + bEsc(preview.title || title) + '》封面大图">' +
+            frame + '</button>'
+          )
+        }
+        return '<div class="' + cls + '">' + frame + '</div>'
+      }
+      var shortT = title.length > 16 ? title.slice(0, 16) + '…' : title
+      return '<div class="' + cls + ' is-fallback" aria-hidden="true"><span class="book-cover-frame"><span class="book-cover-fallback-text">' + bEsc(shortT) + '</span></span></div>'
+    }
+
+    function bVolMatch(vol, terms) {
+      if (!terms || !terms.length) return false
+      var vs = vol.q || ''
+      return terms.every(function (t) { return vs.indexOf(t) !== -1 })
+    }
+
+    function renderSeriesVolumesHtml(entry, terms) {
+      var vols = entry.volumes || []
+      var blocks = []
+      var inlineBuf = []
+
+      function flushInline() {
+        if (!inlineBuf.length) return
+        var tiles = inlineBuf.map(function (vol) {
+          var fullTitle = vol.title + (vol.subtitle ? '：' + vol.subtitle : '')
+          var starsPlain = bStarsPlain(vol.rating)
+          var hit = bVolMatch(vol, terms)
+          var tipMeta = [
+            vol.rating ? bStarsHtml(vol.rating, false) : '',
+            vol.readDate ? '<span class="bvt-date">' + bEsc(vol.readDate) + '</span>' : '',
+          ].filter(Boolean).join('')
+
+          var btn = bCoverHtml(vol.cover, fullTitle, 'book-cover-tile', {
+            title: fullTitle,
+            rating: starsPlain,
+            date: vol.readDate || '',
+            url: vol.sourceUrl || '',
+          })
+
+          return (
+            '<div class="book-vol-tile' + (hit ? ' is-search-match' : '') + '">' +
+              btn +
+              '<span class="book-vol-tile-label" title="' + bEsc(fullTitle) + '">' + bEsc(vol.badge || '') + '</span>' +
+              '<div class="book-vol-tip" role="tooltip">' +
+                '<div class="bvt-title">' + bEsc(fullTitle) + '</div>' +
+                (tipMeta ? '<div class="bvt-meta">' + tipMeta + '</div>' : '') +
+              '</div>' +
+            '</div>'
+          )
+        }).join('')
+        blocks.push('<div class="book-vol-strip">' + tiles + '</div>')
+        inlineBuf = []
+      }
+
+      vols.forEach(function (vol) {
+        var hasRow = Boolean(vol.comment) || (vol.notes && vol.notes.length > 0)
+        if (hasRow) {
+          flushInline()
+          var fullTitle = vol.title + (vol.subtitle ? '：' + vol.subtitle : '')
+          var hit = bVolMatch(vol, terms)
+          var titleEl = vol.sourceUrl
+            ? '<a class="book-vol-title" href="' + bEsc(vol.sourceUrl) + '" target="_blank" rel="noopener noreferrer">' + bEsc(vol.title) + '</a>'
+            : '<span class="book-vol-title">' + bEsc(vol.title) + '</span>'
+          var subEl = vol.subtitle ? '<span class="book-subtitle">：' + bEsc(vol.subtitle) + '</span>' : ''
+          var notesEl = bNotesHtml(vol.notes)
+          var commentEl = vol.comment ? '<p class="book-vol-comment">' + bEsc(vol.comment) + '</p>' : ''
+
+          blocks.push(
+            '<div class="book-vol-row' + (hit ? ' is-search-match' : '') + '">' +
+              bCoverHtml(vol.cover, fullTitle, '', {
+                title: fullTitle,
+                rating: bStarsPlain(vol.rating),
+                date: vol.readDate || '',
+                url: vol.sourceUrl || '',
+              }) +
+              '<div class="book-vol-body">' +
+                '<div class="book-vol-head">' +
+                  '<div class="book-vol-title-wrap">' + titleEl + subEl + '</div>' +
+                  '<div class="book-right-meta">' +
+                    bStarsHtml(vol.rating, false) +
+                    (vol.readDate ? '<time class="book-date" datetime="' + bEsc(vol.readDate) + '">' + bEsc(vol.readDate) + '</time>' : '') +
+                  '</div>' +
+                '</div>' +
+                (notesEl ? '<div class="book-vol-links">' + notesEl + '</div>' : '') +
+                commentEl +
+              '</div>' +
+            '</div>'
+          )
+        } else {
+          inlineBuf.push(vol)
+        }
+      })
+
+      flushInline()
+      return blocks.join('')
+    }
+
+    function renderEntryHtml(entry, autoExpandTerms) {
+      var metaParts = []
+      if (entry.authors && entry.authors.length) metaParts.push(bEsc(entry.authors.join(' / ')))
+      if (entry.publisher) metaParts.push(bEsc(entry.publisher))
+      if (entry.type === 'book' && entry.pubDate) metaParts.push(bEsc(entry.pubDate))
+      if (bookMultiSource && entry.sourceLabel) {
+        metaParts.push('<span class="book-source-tag">' + bEsc(entry.sourceLabel) + '</span>')
+      }
+      var notesHtml = bNotesHtml(entry.notes)
+      var metaRow = metaParts.length || notesHtml
+        ? '<div class="book-meta">' + metaParts.join('<span class="meta-sep" aria-hidden="true">·</span>') + (notesHtml ? (metaParts.length ? '<span class="meta-sep" aria-hidden="true">·</span>' : '') + notesHtml : '') + '</div>'
+        : ''
+      var commentHtml = entry.comment ? '<p class="book-comment">' + bEsc(entry.comment) + '</p>' : ''
+      var tagsHtml = bTagsHtml(entry.tags)
+
+      if (entry.type === 'series') {
+        var shouldExpand = Boolean(
+          autoExpandTerms &&
+          autoExpandTerms.length &&
+          (entry.volumes || []).some(function (v) { return bVolMatch(v, autoExpandTerms) })
+        )
+        var commentHint = !entry.comment && entry.volComments > 0
+          ? '<span class="book-series-hint">含 ' + entry.volComments + ' 条分册短评</span>'
+          : ''
+        var panelHtml = shouldExpand ? renderSeriesVolumesHtml(entry, autoExpandTerms) : ''
+
+        return (
+          '<article class="book-item is-series' + (shouldExpand ? ' is-expanded' : '') + '" data-book-entry data-entry-id="' + bEsc(entry.id) + '" data-type="series">' +
+            bCoverHtml(entry.cover, entry.title, 'book-cover-stack', {
+              title: entry.title + '（共 ' + entry.volCount + ' 册）',
+              rating: bStarsPlain(entry.rating),
+              date: entry.dateRange || '',
+              url: '',
+            }) +
+            '<div class="book-body">' +
+              '<div class="book-head">' +
+                '<div class="book-title-wrap">' +
+                  '<button class="book-series-title-btn" type="button" data-series-toggle aria-expanded="' + (shouldExpand ? 'true' : 'false') + '">' +
+                    '<span class="book-title-text">' + bEsc(entry.title) + '</span>' +
+                    '<span class="book-series-badge">系列 · ' + entry.volCount + ' 册</span>' +
+                  '</button>' +
+                '</div>' +
+                '<div class="book-right-meta">' +
+                  bStarsHtml(entry.rating, true) +
+                  (entry.dateRange ? '<span class="book-date">' + bEsc(entry.dateRange) + '</span>' : '') +
+                '</div>' +
+              '</div>' +
+              metaRow +
+              commentHtml +
+              tagsHtml +
+              '<div class="book-series-actions">' +
+                '<button class="book-series-toggle" type="button" data-series-toggle aria-expanded="' + (shouldExpand ? 'true' : 'false') + '" data-label-closed="展开全部 ' + entry.volCount + ' 册" data-label-open="收起分册">' +
+                  '<span class="bst-label">' + (shouldExpand ? '收起分册' : '展开全部 ' + entry.volCount + ' 册') + '</span>' +
+                  '<span class="bst-arrow" aria-hidden="true">▾</span>' +
+                '</button>' +
+                commentHint +
+              '</div>' +
+              '<div class="book-series-volumes" data-series-panel' + (shouldExpand ? ' data-rendered="1"' : ' hidden') + '>' + panelHtml + '</div>' +
+            '</div>' +
+          '</article>'
+        )
+      }
+
+      var titleHtml = entry.sourceUrl
+        ? '<a class="book-title-link" href="' + bEsc(entry.sourceUrl) + '" target="_blank" rel="noopener noreferrer">' + bEsc(entry.title) + '</a>'
+        : '<span class="book-title-text">' + bEsc(entry.title) + '</span>'
+      var subHtml = entry.subtitle ? '<span class="book-subtitle">：' + bEsc(entry.subtitle) + '</span>' : ''
+      var shortDate = entry.readDate ? entry.readDate.slice(5).replace('-', '.') : ''
+
+      return (
+        '<article class="book-item" data-book-entry data-entry-id="' + bEsc(entry.id) + '" data-type="book">' +
+          bCoverHtml(entry.cover, entry.title, '', {
+            title: entry.title + (entry.subtitle ? '：' + entry.subtitle : ''),
+            rating: bStarsPlain(entry.rating),
+            date: entry.readDate || '',
+            url: entry.sourceUrl || '',
+          }) +
+          '<div class="book-body">' +
+            '<div class="book-head">' +
+              '<div class="book-title-wrap">' + titleHtml + subHtml + '</div>' +
+              '<div class="book-right-meta">' +
+                bStarsHtml(entry.rating, false) +
+                (shortDate ? '<time class="book-date" datetime="' + bEsc(entry.readDate) + '" title="' + bEsc(entry.readDate) + '">' + bEsc(shortDate) + '</time>' : '') +
+              '</div>' +
+            '</div>' +
+            metaRow +
+            commentHtml +
+            tagsHtml +
+          '</div>' +
+        '</article>'
+      )
+    }
+
+    function updateSentinelUI() {
+      var total = filteredBookEntries.length
+      if (booksNoMatch) booksNoMatch.classList.toggle('is-hidden', total > 0)
+      if (!booksSentinel || !booksLoadStatus) return
+      booksSentinel.classList.toggle('is-hidden', total === 0)
+      if (renderedBookCount < total) {
+        booksSentinel.classList.remove('is-done')
+        booksLoadStatus.textContent = '已加载 ' + renderedBookCount + ' / ' + total + ' · 向下滚动加载更多'
+      } else {
+        booksSentinel.classList.add('is-done')
+        booksLoadStatus.textContent = total ? '已显示全部 ' + total + ' 条' : ''
+      }
+    }
+
+    function appendNextBatch() {
+      if (renderedBookCount >= filteredBookEntries.length) {
+        updateSentinelUI()
+        return
+      }
+
+      var slice = filteredBookEntries.slice(renderedBookCount, renderedBookCount + bookBatchSize)
+      var lastYearSection = booksTimeline.lastElementChild
+      var lastYear = lastYearSection ? lastYearSection.getAttribute('data-books-year') : null
+      var lastList = lastYearSection ? lastYearSection.querySelector('.books-list') : null
+
+      slice.forEach(function (entry) {
+        if (!lastList || lastYear !== entry.year) {
+          var sec = document.createElement('section')
+          sec.className = 'wm-year-group books-year-group'
+          sec.setAttribute('data-books-year', entry.year)
+          sec.innerHTML =
+            '<div class="wm-year-bg" aria-hidden="true">' + bEsc(entry.year) + '</div>' +
+            '<div class="books-list"></div>'
+          booksTimeline.appendChild(sec)
+          lastYearSection = sec
+          lastYear = entry.year
+          lastList = sec.querySelector('.books-list')
+        }
+        lastList.insertAdjacentHTML('beforeend', renderEntryHtml(entry, activeBookTerms))
+      })
+
+      renderedBookCount += slice.length
+      updateSentinelUI()
+    }
+
+    function setSeriesExpanded(item, expanded) {
+      var panel = item.querySelector('[data-series-panel]')
+      if (!panel) return
+      if (expanded && !panel.getAttribute('data-rendered')) {
+        var entry = bookById[item.getAttribute('data-entry-id')]
+        if (entry) {
+          panel.innerHTML = renderSeriesVolumesHtml(entry, activeBookTerms)
+          panel.setAttribute('data-rendered', '1')
+        }
+      }
+      item.classList.toggle('is-expanded', expanded)
+      panel.hidden = !expanded
+      item.querySelectorAll('[data-series-toggle]').forEach(function (btn) {
+        btn.setAttribute('aria-expanded', expanded ? 'true' : 'false')
+        var labelEl = btn.querySelector('.bst-label')
+        if (labelEl) {
+          labelEl.textContent = expanded
+            ? btn.getAttribute('data-label-open') || '收起'
+            : btn.getAttribute('data-label-closed') || '展开'
+        }
+      })
+    }
+
+    function buildCoverLightboxItem(btn) {
+      var title = btn.getAttribute('data-cover-title') || ''
+      var rating = btn.getAttribute('data-cover-rating') || ''
+      var date = btn.getAttribute('data-cover-date') || ''
+      var url = btn.getAttribute('data-cover-url') || ''
+      var parts = [title, rating, date].filter(Boolean)
+      return {
+        src: btn.getAttribute('data-cover-src') || '',
+        alt: title,
+        caption: parts.join(' · '),
+        postUrl: url,
+        linkLabel: url ? '豆瓣页面 ↗' : '',
+        external: Boolean(url),
+      }
+    }
+
+    booksTimeline.addEventListener('click', function (e) {
+      var coverBtn = e.target.closest('[data-book-cover-preview]')
+      if (coverBtn && window.__openNullSpaceLightbox) {
+        var panel = coverBtn.closest('[data-series-panel]')
+        if (panel) {
+          var siblings = Array.from(panel.querySelectorAll('[data-book-cover-preview]'))
+          var startIdx = siblings.indexOf(coverBtn)
+          var items = siblings.map(buildCoverLightboxItem)
+          window.__openNullSpaceLightbox(items, startIdx >= 0 ? startIdx : 0, { naturalSize: true })
+        } else {
+          window.__openNullSpaceLightbox([buildCoverLightboxItem(coverBtn)], 0, { naturalSize: true })
+        }
+        return
+      }
+
+      var toggle = e.target.closest('[data-series-toggle]')
+      if (!toggle) return
+      var item = toggle.closest('.book-item.is-series')
+      if (!item) return
+      setSeriesExpanded(item, !item.classList.contains('is-expanded'))
+    })
+
+    function applyBooksFilter() {
+      var q = booksSearchInput ? booksSearchInput.value.trim().toLowerCase() : ''
+      activeBookTerms = q ? q.split(/\s+/).filter(Boolean) : []
+
+      filteredBookEntries = allBookEntries.filter(function (entry) {
+        if (activeBookFilter === 'five' && !entry.five) return false
+        if (activeBookFilter === 'series' && entry.type !== 'series') return false
+        if (activeBookFilter === 'commented' && !entry.commented) return false
+        if (activeBookFilter === 'notes' && (!entry.notes || !entry.notes.length)) return false
+        if (activeBookTerms.length) {
+          var hay = entry.q || ''
+          return activeBookTerms.every(function (t) { return hay.indexOf(t) !== -1 })
+        }
+        return true
+      })
+
+      if (booksVisibleCount) booksVisibleCount.textContent = String(filteredBookEntries.length)
+      booksTimeline.innerHTML = ''
+      renderedBookCount = 0
+      appendNextBatch()
+    }
+
+    booksFilterBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeBookFilter = btn.getAttribute('data-books-filter') || 'all'
+        booksFilterBtns.forEach(function (b) { b.classList.toggle('is-active', b === btn) })
+        applyBooksFilter()
+      })
+    })
+
+    if (booksSearchInput) {
+      booksSearchInput.addEventListener('input', applyBooksFilter)
+    }
+
+    // Infinite scroll via IntersectionObserver
+    if (booksSentinel && 'IntersectionObserver' in window) {
+      var booksObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (ent) {
+          if (ent.isIntersecting && renderedBookCount < filteredBookEntries.length) {
+            appendNextBatch()
+          }
+        })
+      }, { rootMargin: '420px 0px' })
+      booksObserver.observe(booksSentinel)
+    } else if (booksSentinel) {
+      booksSentinel.addEventListener('click', appendNextBatch)
+    }
+
+    updateSentinelUI()
+  }
 
   /* ========================================================================
      10. On-Demand Disqus Loader
